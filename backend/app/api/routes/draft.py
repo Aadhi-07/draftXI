@@ -1,0 +1,131 @@
+import uuid
+from typing import Any
+
+from fastapi import APIRouter, Depends, HTTPException, Query, WebSocket, WebSocketDisconnect, status
+from sqlalchemy import select
+from sqlalchemy.ext.asyncio import AsyncSession
+
+from app.api.deps import get_current_user
+from app.core.database import async_session_maker, get_db
+from app.core.security import decode_access_token
+from app.draft.manager import draft_manager
+from app.draft.state_machine import DraftRuleError
+from app.models.league import LeagueTeam
+from app.models.user import User
+
+router = APIRouter(tags=["draft"])
+
+
+@router.post("/api/leagues/{league_id}/draft/start")
+async def start_draft(
+    league_id: uuid.UUID,
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+) -> dict[str, Any]:
+    return await draft_manager.start_draft(db, league_id, current_user)
+
+
+@router.get("/api/leagues/{league_id}/draft")
+async def get_draft(
+    league_id: uuid.UUID,
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+) -> dict[str, Any]:
+    member = await db.scalar(
+        select(LeagueTeam).where(
+            LeagueTeam.league_id == league_id,
+            LeagueTeam.user_id == current_user.id,
+            LeagueTeam.is_kicked.is_(False),
+        )
+    )
+    if member is None:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="You are not a member of this league.",
+        )
+    return await draft_manager.serialize_state(db, league_id)
+
+
+@router.websocket("/ws/leagues/{league_id}/draft")
+async def draft_websocket(
+    websocket: WebSocket,
+    league_id: uuid.UUID,
+    token: str = Query(...),
+) -> None:
+    payload = decode_access_token(token)
+    if payload is None or "sub" not in payload:
+        await websocket.close(code=status.WS_1008_POLICY_VIOLATION)
+        return
+
+    try:
+        user_id = uuid.UUID(payload["sub"])
+    except ValueError:
+        await websocket.close(code=status.WS_1008_POLICY_VIOLATION)
+        return
+
+    async with async_session_maker() as db:
+        user = await db.scalar(select(User).where(User.id == user_id))
+        member = await db.scalar(
+            select(LeagueTeam).where(
+                LeagueTeam.league_id == league_id,
+                LeagueTeam.user_id == user_id,
+                LeagueTeam.is_kicked.is_(False),
+            )
+        )
+        if user is None or member is None:
+            await websocket.close(code=status.WS_1008_POLICY_VIOLATION)
+            return
+        initial_state = await draft_manager.serialize_state(db, league_id)
+
+    await draft_manager.connect(league_id, websocket)
+    try:
+        await websocket.send_json(initial_state)
+        while True:
+            data = await websocket.receive_json()
+            msg_type = data.get("type")
+            try:
+                if msg_type == "pick_player":
+                    pid_raw = data.get("player_id")
+                    if not pid_raw:
+                        raise DraftRuleError("player_id is required.")
+                    await draft_manager.make_pick(
+                        league_id=league_id,
+                        user_id=user.id,
+                        player_id=uuid.UUID(str(pid_raw)),
+                    )
+                elif msg_type == "nominate":
+                    pid_raw = data.get("player_id")
+                    if not pid_raw:
+                        raise DraftRuleError("player_id is required.")
+                    ob = data.get("opening_bid")
+                    await draft_manager.nominate_player(
+                        league_id=league_id,
+                        user_id=user.id,
+                        player_id=uuid.UUID(str(pid_raw)),
+                        opening_bid=int(ob) if ob is not None else None,
+                    )
+                elif msg_type == "place_bid":
+                    amt = data.get("amount")
+                    if amt is None:
+                        raise DraftRuleError("amount is required.")
+                    await draft_manager.place_bid(
+                        league_id=league_id,
+                        user_id=user.id,
+                        amount=int(amt),
+                    )
+                elif msg_type == "close_lot":
+                    await draft_manager.close_auction_lot(league_id=league_id)
+                elif msg_type == "pause_draft":
+                    await draft_manager.pause_or_resume(league_id, user, pause=True)
+                elif msg_type == "resume_draft":
+                    await draft_manager.pause_or_resume(league_id, user, pause=False)
+                elif msg_type == "chat":
+                    await draft_manager.add_chat(league_id, user, str(data.get("message", "")))
+                else:
+                    await websocket.send_json(
+                        {"type": "error", "detail": f"Unknown message type: {msg_type}"}
+                    )
+            except (DraftRuleError, ValueError) as exc:
+                await websocket.send_json({"type": "error", "detail": str(exc)})
+    except WebSocketDisconnect:
+        draft_manager.disconnect(league_id, websocket)

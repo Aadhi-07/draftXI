@@ -1,0 +1,1 @@
+{"root":["./src/App.tsx","./src/main.tsx","./src/vite-env.d.ts","./src/api/client.ts","./src/components/Layout.tsx","./src/pages/AuthPage.tsx","./src/pages/DashboardPage.tsx","./src/pages/DraftRoomPage.tsx","./src/pages/LeagueLobbyPage.tsx","./src/pages/SeasonPage.tsx"],"version":"5.9.3"}

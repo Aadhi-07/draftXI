@@ -1,0 +1,166 @@
+# Role-weighted overall rating formulas and inclusion thresholds per format.
+# Each role maps attribute names (0-99) to relative weights (normalized at runtime).
+# Batting attributes: bat_power, bat_tempo, bat_consistency, bat_anchor, bat_vs_pace, bat_vs_spin, bat_clutch
+# Bowling attributes: bowl_wicket_taking, bowl_control, bowl_powerplay, bowl_death, bowl_stamina
+# Other attributes: fielding, keeping, form
+
+inclusion:
+  below_threshold_mode: "exclude"   # "exclude" or "rookie"
+  rookie_cap: 55                    # max attribute/overall if below_threshold_mode == "rookie"
+  min_year:
+    T20: 2016
+    ODI: 2015
+    TEST: 2014
+
+formats:
+  T20:
+    thresholds:
+      min_bat_innings: 20
+      min_bowl_balls: 300
+    roles:
+      opener:
+        bat_power: 0.25
+        bat_tempo: 0.25
+        bat_consistency: 0.15
+        bat_vs_pace: 0.15
+        bat_vs_spin: 0.08
+        bat_clutch: 0.07
+        fielding: 0.05
+      middle_order:
+        bat_power: 0.20
+        bat_tempo: 0.20
+        bat_consistency: 0.18
+        bat_anchor: 0.10
+        bat_vs_pace: 0.10
+        bat_vs_spin: 0.12
+        bat_clutch: 0.05
+        fielding: 0.05
+      wk:
+        bat_power: 0.16
+        bat_tempo: 0.18
+        bat_consistency: 0.14
+        bat_vs_pace: 0.10
+        bat_vs_spin: 0.10
+        bat_clutch: 0.07
+        keeping: 0.20
+        fielding: 0.05
+      all_rounder:
+        bat_power: 0.14
+        bat_tempo: 0.14
+        bat_consistency: 0.10
+        bat_vs_pace: 0.06
+        bat_vs_spin: 0.06
+        bowl_wicket_taking: 0.16
+        bowl_control: 0.14
+        bowl_powerplay: 0.07
+        bowl_death: 0.08
+        fielding: 0.05
+      pace:
+        bowl_wicket_taking: 0.28
+        bowl_control: 0.24
+        bowl_powerplay: 0.20
+        bowl_death: 0.23
+        fielding: 0.05
+      spin:
+        bowl_wicket_taking: 0.32
+        bowl_control: 0.33
+        bowl_powerplay: 0.15
+        bowl_death: 0.15
+        fielding: 0.05
+
+  ODI:
+    thresholds:
+      min_bat_innings: 20
+      min_bowl_balls: 600
+    roles:
+      opener:
+        bat_consistency: 0.25
+        bat_anchor: 0.20
+        bat_tempo: 0.18
+        bat_power: 0.12
+        bat_vs_pace: 0.12
+        bat_vs_spin: 0.08
+        fielding: 0.05
+      middle_order:
+        bat_consistency: 0.24
+        bat_anchor: 0.18
+        bat_tempo: 0.18
+        bat_power: 0.12
+        bat_vs_spin: 0.13
+        bat_vs_pace: 0.10
+        fielding: 0.05
+      wk:
+        bat_consistency: 0.20
+        bat_anchor: 0.15
+        bat_tempo: 0.15
+        bat_power: 0.10
+        bat_clutch: 0.10
+        keeping: 0.25
+        fielding: 0.05
+      all_rounder:
+        bat_consistency: 0.15
+        bat_tempo: 0.13
+        bat_power: 0.10
+        bat_anchor: 0.10
+        bowl_wicket_taking: 0.18
+        bowl_control: 0.18
+        bowl_death: 0.11
+        fielding: 0.05
+      pace:
+        bowl_wicket_taking: 0.30
+        bowl_control: 0.28
+        bowl_powerplay: 0.20
+        bowl_death: 0.17
+        fielding: 0.05
+      spin:
+        bowl_wicket_taking: 0.34
+        bowl_control: 0.36
+        bowl_powerplay: 0.12
+        bowl_death: 0.13
+        fielding: 0.05
+
+  TEST:
+    thresholds:
+      min_bat_innings: 15
+      min_bowl_balls: 1500
+    roles:
+      opener:
+        bat_anchor: 0.30
+        bat_consistency: 0.28
+        bat_vs_pace: 0.20
+        bat_vs_spin: 0.10
+        bat_clutch: 0.07
+        fielding: 0.05
+      middle_order:
+        bat_anchor: 0.26
+        bat_consistency: 0.28
+        bat_vs_pace: 0.15
+        bat_vs_spin: 0.18
+        bat_clutch: 0.08
+        fielding: 0.05
+      wk:
+        bat_anchor: 0.20
+        bat_consistency: 0.22
+        bat_clutch: 0.10
+        keeping: 0.40
+        fielding: 0.08
+      all_rounder:
+        bat_anchor: 0.15
+        bat_consistency: 0.18
+        bat_vs_pace: 0.08
+        bat_vs_spin: 0.08
+        bowl_wicket_taking: 0.22
+        bowl_control: 0.15
+        bowl_stamina: 0.09
+        fielding: 0.05
+      pace:
+        bowl_wicket_taking: 0.35
+        bowl_control: 0.25
+        bowl_stamina: 0.25
+        bowl_powerplay: 0.10
+        fielding: 0.05
+      spin:
+        bowl_wicket_taking: 0.35
+        bowl_control: 0.30
+        bowl_stamina: 0.25
+        fielding: 0.10

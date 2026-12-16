@@ -1,0 +1,119 @@
+from collections import Counter
+from dataclasses import dataclass, field
+
+from app.draft.state_machine import DraftCandidate, DraftRuleError
+
+
+@dataclass
+class AuctionDraftState:
+    team_ids: list[str]
+    squad_size: int
+    role_minimums: dict[str, int]
+    budget: int = 100
+    min_bid: int = 1
+    status: str = "ACTIVE"  # ACTIVE | PAUSED | COMPLETED
+    nominator_idx: int = 0
+    nominated_player: DraftCandidate | None = None
+    current_bid: int = 0
+    highest_bidder_team_id: str | None = None
+    picked_player_ids: set[str] = field(default_factory=set)
+    team_rosters: dict[str, list[DraftCandidate]] = field(default_factory=dict)
+    team_budgets: dict[str, int] = field(default_factory=dict)
+
+    def __post_init__(self) -> None:
+        if len(self.team_ids) < 2:
+            raise DraftRuleError("At least 2 teams are required for an auction.")
+        for tid in self.team_ids:
+            self.team_rosters.setdefault(tid, [])
+            self.team_budgets.setdefault(tid, self.budget)
+
+    @property
+    def current_nominator_team_id(self) -> str | None:
+        if self.status == "COMPLETED":
+            return None
+        return self.team_ids[self.nominator_idx]
+
+    def max_bid_for_team(self, team_id: str) -> int:
+        roster = self.team_rosters[team_id]
+        if len(roster) >= self.squad_size:
+            return 0
+        remaining_after = self.squad_size - (len(roster) + 1)
+        return max(0, self.team_budgets[team_id] - remaining_after * self.min_bid)
+
+    def can_team_pick_role(self, team_id: str, role: str) -> bool:
+        roster = self.team_rosters[team_id]
+        if len(roster) >= self.squad_size:
+            return False
+        counts = Counter(p.primary_role for p in roster)
+        counts[role] += 1
+        remaining_slots = self.squad_size - (len(roster) + 1)
+        unmet_after = sum(
+            max(0, req - counts.get(r, 0)) for r, req in self.role_minimums.items()
+        )
+        return unmet_after <= remaining_slots
+
+    def nominate(self, team_id: str, candidate: DraftCandidate, opening_bid: int | None = None) -> None:
+        if self.status != "ACTIVE":
+            raise DraftRuleError(f"Cannot nominate when auction is {self.status}.")
+        if self.nominated_player is not None:
+            raise DraftRuleError("A player is already on the block.")
+        if team_id != self.current_nominator_team_id:
+            raise DraftRuleError("It is not this team's turn to nominate.")
+        if candidate.player_id in self.picked_player_ids:
+            raise DraftRuleError("Player has already been drafted.")
+
+        bid = self.min_bid if opening_bid is None else opening_bid
+        if bid < self.min_bid:
+            raise DraftRuleError(f"Opening bid must be at least {self.min_bid}.")
+        if bid > self.max_bid_for_team(team_id):
+            raise DraftRuleError("Opening bid exceeds your max allowable bid.")
+        if not self.can_team_pick_role(team_id, candidate.primary_role):
+            raise DraftRuleError("Nomination violates your squad role minimums.")
+
+        self.nominated_player = candidate
+        self.current_bid = bid
+        self.highest_bidder_team_id = team_id
+
+    def place_bid(self, team_id: str, amount: int) -> None:
+        if self.status != "ACTIVE":
+            raise DraftRuleError(f"Cannot bid when auction is {self.status}.")
+        if self.nominated_player is None:
+            raise DraftRuleError("No player is currently on the block.")
+        if team_id == self.highest_bidder_team_id:
+            raise DraftRuleError("You already hold the highest bid.")
+        if amount <= self.current_bid:
+            raise DraftRuleError(f"Bid must exceed current bid ({self.current_bid}).")
+        if amount > self.max_bid_for_team(team_id):
+            raise DraftRuleError("Bid exceeds your max allowable bid to complete your squad.")
+        if not self.can_team_pick_role(team_id, self.nominated_player.primary_role):
+            raise DraftRuleError("Winning this player would violate your squad role minimums.")
+
+        self.current_bid = amount
+        self.highest_bidder_team_id = team_id
+
+    def close_lot(self) -> tuple[str, DraftCandidate, int]:
+        if self.nominated_player is None or self.highest_bidder_team_id is None:
+            raise DraftRuleError("No active lot to close.")
+
+        winner_id = self.highest_bidder_team_id
+        player = self.nominated_player
+        price = self.current_bid
+
+        self.picked_player_ids.add(player.player_id)
+        self.team_rosters[winner_id].append(player)
+        self.team_budgets[winner_id] -= price
+
+        self.nominated_player = None
+        self.current_bid = 0
+        self.highest_bidder_team_id = None
+
+        if all(len(self.team_rosters[tid]) >= self.squad_size for tid in self.team_ids):
+            self.status = "COMPLETED"
+        else:
+            for offset in range(1, len(self.team_ids) + 1):
+                nxt = (self.nominator_idx + offset) % len(self.team_ids)
+                if len(self.team_rosters[self.team_ids[nxt]]) < self.squad_size:
+                    self.nominator_idx = nxt
+                    break
+
+        return winner_id, player, price
