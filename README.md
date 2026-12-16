@@ -37,6 +37,18 @@ A multiplayer cricket draft & simulation game. Players draft real cricketers int
 docker compose exec backend pytest
 ```
 
+## Deploying to Railway
+
+1. Create a Railway project from this repository and set the backend service **Root Directory** to `backend` (Railway uses [backend/railway.json](file:///z:/draftXI/backend/railway.json) and [backend/Dockerfile](file:///z:/draftXI/backend/Dockerfile)).
+2. Add a **Postgres** service and a **Redis** service in the same Railway project.
+3. On the backend service **Variables** tab, set:
+   - `DATABASE_URL=${{Postgres.DATABASE_URL}}`
+   - `REDIS_URL=${{Redis.REDIS_URL}}`
+   - `JWT_SECRET_KEY` (strong random secret)
+   - `CORS_ORIGINS` (your frontend URL, e.g. your Vercel domain)
+4. Generate a public domain on port `8000` (healthcheck path `/health`).
+5. Deploy `frontend/` to Vercel with `VITE_API_URL` set to your Railway backend URL.
+
 ## Project Phases (All Implemented)
 
 - **Phase 1:** Repo, Docker Compose, DB schema & migrations, Auth (JWT), Create/Join League & Lobby.

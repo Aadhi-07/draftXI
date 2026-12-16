@@ -29,8 +29,6 @@ services:
     build:
       context: ./backend
       dockerfile: Dockerfile
-    env_file:
-      - .env.example
     environment:
       DATABASE_URL: ${DATABASE_URL:-postgresql+asyncpg://draftxi:draftxi_dev_password@postgres:5432/draftxi}
       REDIS_URL: ${REDIS_URL:-redis://redis:6379/0}

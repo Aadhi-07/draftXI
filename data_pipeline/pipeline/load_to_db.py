@@ -7,25 +7,39 @@ from sqlalchemy import create_engine, text
 
 from pipeline.ingest_cricsheet import DEFAULT_DATA_DIR
 
-DEFAULT_SYNC_DB_URL = os.getenv(
-    "SYNC_DATABASE_URL",
-    "postgresql+psycopg://draftxi:draftxi_dev_password@localhost:5432/draftxi",
-)
+
+def normalize_sync_database_url(url: str | None) -> str:
+    if url is None or not url.strip():
+        raise ValueError("DATABASE_URL is not set")
+    cleaned = url.strip()
+    for prefix in (
+        "postgres://",
+        "postgresql://",
+        "postgresql+asyncpg://",
+        "postgresql+psycopg://",
+        "postgresql+psycopg2://",
+    ):
+        if cleaned.startswith(prefix):
+            return f"postgresql+psycopg://{cleaned[len(prefix):]}"
+    return cleaned
 
 
 def load_snapshot(
     fmt: str = "T20",
     data_dir: Path = DEFAULT_DATA_DIR,
     snapshot_label: str | None = None,
-    db_url: str = DEFAULT_SYNC_DB_URL,
+    db_url: str | None = None,
 ) -> None:
+    resolved_url = normalize_sync_database_url(
+        db_url or os.getenv("SYNC_DATABASE_URL") or os.getenv("DATABASE_URL")
+    )
     fmt = fmt.upper()
     if snapshot_label is None:
         snapshot_label = f"{fmt}-latest"
     ratings_path = data_dir / "processed" / f"{fmt.lower()}_ratings.parquet"
     df = pd.read_parquet(ratings_path)
 
-    engine = create_engine(db_url)
+    engine = create_engine(resolved_url)
     with engine.begin() as conn:
         # 1. Fetch existing cricsheet external IDs -> player_id
         existing_ext = dict(
@@ -197,7 +211,7 @@ def load_snapshot(
 def load_t20_snapshot(
     data_dir: Path = DEFAULT_DATA_DIR,
     snapshot_label: str = "T20-latest",
-    db_url: str = DEFAULT_SYNC_DB_URL,
+    db_url: str | None = None,
 ) -> None:
     load_snapshot("T20", data_dir=data_dir, snapshot_label=snapshot_label, db_url=db_url)
 
