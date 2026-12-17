@@ -20,7 +20,7 @@ class LeagueRules(BaseModel):
     role_minimums: RoleMinimums = Field(default_factory=RoleMinimums)
     pick_timer_seconds: int = Field(default=60, ge=15, le=300)
     draft_type: str = Field(default="snake", pattern=r"^(snake|auction)$")
-    auction_budget: int = Field(default=150, ge=50, le=1000)
+    auction_budget: int = Field(default=200, ge=50, le=1000)
     base_price_by_set: dict[str, int] | None = None
     auction_order: str = Field(default="overall", pattern=r"^(overall|random)$")
     set_order: str = Field(default="rating_desc", pattern=r"^(rating_desc|random|rating_asc)$")

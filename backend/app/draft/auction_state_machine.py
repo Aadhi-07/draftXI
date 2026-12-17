@@ -11,7 +11,7 @@ class AuctionDraftState:
     squad_size: int
     role_minimums: dict[str, int]
     role_maximums: dict[str, int] = field(default_factory=dict)
-    budget: int = 150
+    budget: int = 200
     min_bid: int = 2
     min_increment: int = 1
     use_dynamic_increments: bool = True

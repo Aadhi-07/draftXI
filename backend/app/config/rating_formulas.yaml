@@ -178,7 +178,7 @@ formats:
         fielding: 0.10
 
 auction_pool:
-  purse: 150
+  purse: 200
   squad_size: 15
   bid_timer_seconds: 30
   bid_reset_min_seconds: 10

@@ -59,7 +59,7 @@ def load_auction_role_config() -> dict[str, Any]:
 def load_auction_pool_config() -> dict[str, Any]:
     cfg_path = Path(__file__).resolve().parent.parent / "config" / "rating_formulas.yaml"
     default_cfg: dict[str, Any] = {
-        "purse": 150,
+        "purse": 200,
         "squad_size": 15,
         "bid_timer_seconds": 30,
         "bid_reset_min_seconds": 10,

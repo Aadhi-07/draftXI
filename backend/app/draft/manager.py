@@ -268,7 +268,7 @@ class DraftRoomManager:
             squad_size=int(rules.get("squad_size", pool_cfg.get("squad_size", 15))),
             role_minimums=dict(rules.get("role_minimums", {})),
             role_maximums=dict(rules.get("role_maximums") or {}),
-            budget=int(rules.get("auction_budget", pool_cfg.get("purse", 150))),
+            budget=int(rules.get("auction_budget", pool_cfg.get("purse", 200))),
             min_bid=int(rules.get("base_price", 2)),
             min_increment=int(rules.get("auction_min_increment", 1)),
             use_dynamic_increments=bool(rules.get("use_dynamic_increments", True)),

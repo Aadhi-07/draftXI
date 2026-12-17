@@ -62,7 +62,7 @@ export function DashboardPage({ token, onSelectLeague }: DashboardPageProps) {
           role_minimums: { opener: 2, wk: 1, all_rounder: 2, pace: 3, spin: 2 },
           pick_timer_seconds: 60,
           draft_type: draftType,
-          auction_budget: 100,
+          auction_budget: 200,
         },
       });
       onSelectLeague(created.id);
