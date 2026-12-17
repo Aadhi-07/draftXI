@@ -67,7 +67,7 @@ services:
       context: .
       dockerfile: data_pipeline/Dockerfile
     environment:
-      SYNC_DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-draftxi}:${POSTGRES_PASSWORD:-draftxi_dev_password}@postgres:5432/${POSTGRES_DB:-draftxi}
+      SYNC_DATABASE_URL: ${SYNC_DATABASE_URL:-postgresql+psycopg://draftxi:draftxi_dev_password@postgres:5432/draftxi}
     volumes:
       - ./data_pipeline:/workspace/data_pipeline
       - ./backend/app/config:/workspace/backend/app/config
