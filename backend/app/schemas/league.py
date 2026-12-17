@@ -21,6 +21,11 @@ class LeagueRules(BaseModel):
     draft_type: str = Field(default="snake", pattern=r"^(snake|auction)$")
     auction_budget: int = Field(default=100, ge=50, le=1000)
     auction_order: str = Field(default="overall", pattern=r"^(overall|random)$")
+    set_order: str = Field(default="rating_desc", pattern=r"^(rating_desc|random|rating_asc)$")
+    unsold_mode: str = Field(default="end_of_auction", pattern=r"^(end_of_auction|end_of_set)$")
+    unsold_discount_pct: int = Field(default=25, ge=0, le=75)
+    set_break_seconds: int = Field(default=10, ge=0, le=60)
+    role_maximums: dict[str, int] | None = None
     auction_min_increment: int = Field(default=1, ge=1, le=20)
     recycle_unsold_players: bool = Field(default=True)
 

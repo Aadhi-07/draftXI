@@ -421,12 +421,49 @@ def compute_ratings(
         lambda r: r["overall_by_role"].get(r["primary_role"], 50), axis=1
     )
 
+    ar_cfg = cfg.get("auction_roles", {})
+    wk_min_keeping = int(ar_cfg.get("wk_min_keeping", 40))
+    ar_min_bat = int(ar_cfg.get("all_rounder_min_bat_overall", 50))
+    ar_min_bowl = int(ar_cfg.get("all_rounder_min_bowl_overall", 50))
+    ar_min_bat_balls = int(ar_cfg.get("all_rounder_min_bat_balls", 120))
+    ar_min_bowl_balls = int(ar_cfg.get("all_rounder_min_bowl_balls", 180))
+
+    def _derive_auction_role(row: pd.Series) -> str:
+        role_norm = str(row["primary_role"]).strip().lower()
+        btype = str(row["bowling_type"]).strip().lower()
+        if role_norm == "wk" or int(row["keeping"]) >= wk_min_keeping:
+            return "WICKETKEEPER"
+        bat_ovr = int(row["overall_by_role"].get("middle_order", row["primary_overall"]))
+        bowl_ovr = int(
+            row["overall_by_role"].get("pace" if btype != "spin" else "spin", row["primary_overall"])
+        )
+        if role_norm == "all_rounder" or (
+            bat_ovr >= ar_min_bat
+            and bowl_ovr >= ar_min_bowl
+            and int(row["balls_faced"]) >= ar_min_bat_balls
+            and int(row["balls_bowled"]) >= ar_min_bowl_balls
+        ):
+            return "ALL_ROUNDER"
+        if role_norm == "opener":
+            return "OPENER"
+        if role_norm == "middle_order":
+            return "MIDDLE_ORDER"
+        if role_norm == "spin" or btype == "spin":
+            return "SPIN"
+        if role_norm == "pace" or btype == "pace":
+            return "PACE"
+        return "MIDDLE_ORDER"
+
+    df["auction_role"] = df.apply(_derive_auction_role, axis=1)
+
     out_df = df.reset_index()
     out_path = proc_dir / f"{prefix}_ratings.parquet"
     out_df.to_parquet(out_path, index=False)
 
     role_counts = out_df["primary_role"].value_counts().to_dict()
+    set_counts = out_df["auction_role"].value_counts().to_dict()
     print(f"[{fmt}] Qualified pool: {len(out_df):,} players | Role counts: {role_counts}")
+    print(f"[{fmt}] Auction set counts: {set_counts}")
     return out_df
 
 

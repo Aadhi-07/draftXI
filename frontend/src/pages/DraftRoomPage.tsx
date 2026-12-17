@@ -91,19 +91,21 @@ export function DraftRoomPage({
   useEffect(() => {
     if (!draftState) return;
     const { status, pick_deadline, paused_remaining_seconds } = draftState.session;
+    const breakUntil = draftState.auction?.set_break?.break_until;
 
     if (status === "PAUSED") {
       setSecondsLeft(paused_remaining_seconds ?? 0);
       return;
     }
-    if (status !== "ACTIVE" || !pick_deadline) {
+    const targetDeadline = breakUntil || pick_deadline;
+    if (status !== "ACTIVE" || !targetDeadline) {
       setSecondsLeft(0);
       return;
     }
 
     const update = () => {
       const serverNow = Date.now() + serverOffsetMs;
-      const diff = Math.max(0, Math.ceil((new Date(pick_deadline).getTime() - serverNow) / 1000));
+      const diff = Math.max(0, Math.ceil((new Date(targetDeadline).getTime() - serverNow) / 1000));
       setSecondsLeft(diff);
     };
     update();
@@ -323,6 +325,72 @@ export function DraftRoomPage({
       {/* Server-Driven Auction Block */}
       {isAuction && auc && draftState.session.status !== "COMPLETED" && (
         <div className="bg-slate-900 border border-amber-700/70 rounded-xl p-5 space-y-4">
+          {/* 6-Set Progress Bar */}
+          {auc.set_order_list && auc.set_order_list.length > 0 && (
+            <div className="space-y-2 pb-3 border-b border-slate-800">
+              <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
+                <span className="font-semibold text-amber-300">
+                  {auc.current_set?.in_unsold_round
+                    ? "Unsold Re-Auction Round"
+                    : `Set ${(auc.current_set?.set_index ?? 0) + 1} of ${auc.current_set?.total_sets ?? auc.set_order_list.length}: ${auc.current_set?.label ?? ""}`}
+                </span>
+                {auc.current_set && auc.current_set.set_total > 0 && (
+                  <span className="text-slate-400">
+                    Player {auc.current_set.player_position} of {auc.current_set.set_total}
+                  </span>
+                )}
+              </div>
+              <div className="grid grid-cols-3 sm:grid-cols-6 gap-1.5">
+                {auc.set_order_list.map((roleKey, idx) => {
+                  const curIdx = auc.current_set?.set_index ?? 0;
+                  const isActive = !auc.current_set?.in_unsold_round && idx === curIdx;
+                  const isDone = auc.current_set?.in_unsold_round || idx < curIdx;
+                  return (
+                    <div
+                      key={roleKey}
+                      className={`text-[10px] font-medium px-2 py-1 rounded text-center border truncate ${
+                        isActive
+                          ? "bg-amber-600/30 border-amber-400 text-amber-200"
+                          : isDone
+                            ? "bg-emerald-950/50 border-emerald-800 text-emerald-300"
+                            : "bg-slate-950 border-slate-800 text-slate-500"
+                      }`}
+                    >
+                      {roleKey.replace("_", " ")}
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+          )}
+
+          {/* SET_BREAK Screen */}
+          {auc.phase === "SET_BREAK" && auc.set_break ? (
+            <div className="bg-slate-950 border border-sky-700/70 rounded-xl p-5 flex flex-wrap items-center justify-between gap-4">
+              <div>
+                <div className="text-xs uppercase tracking-wider text-sky-400 font-semibold">
+                  Set Break
+                </div>
+                <h3 className="text-lg font-bold text-white mt-1">
+                  Up Next: Set {auc.set_break.set_index + 1} of {auc.set_break.total_sets} &mdash;{" "}
+                  {auc.set_break.label} ({auc.set_break.player_count} players)
+                </h3>
+                <p className="text-xs text-slate-400 mt-1">
+                  First player nominates automatically in {secondsLeft}s.
+                </p>
+              </div>
+              {isCommissioner && (
+                <button
+                  type="button"
+                  onClick={() => send({ type: "skip_set_break" })}
+                  className="px-4 py-2 rounded-lg bg-sky-600 hover:bg-sky-500 text-xs font-semibold text-white transition"
+                >
+                  Skip Break
+                </button>
+              )}
+            </div>
+          ) : (
+            <>
           <div className="flex flex-wrap items-center justify-between gap-4">
             <div className="space-y-1">
               <div className="text-xs text-slate-400">
@@ -429,6 +497,26 @@ export function DraftRoomPage({
                 <strong>{nominatedFull.fielding}</strong>
               </div>
             </div>
+          )}
+
+          {auc.upcoming_players && auc.upcoming_players.length > 0 && (
+            <div className="pt-2 border-t border-slate-800/80">
+              <div className="text-[11px] uppercase tracking-wider text-slate-400 mb-1.5">
+                Upcoming in Current Set
+              </div>
+              <div className="flex flex-wrap gap-2">
+                {auc.upcoming_players.map((up) => (
+                  <span
+                    key={up.player_id}
+                    className="text-xs px-2.5 py-1 rounded-lg bg-slate-950 border border-slate-800 text-slate-300"
+                  >
+                    {up.name} <span className="text-emerald-400 font-semibold">({up.primary_overall})</span>
+                  </span>
+                ))}
+              </div>
+            </div>
+          )}
+            </>
           )}
         </div>
       )}
@@ -597,20 +685,45 @@ export function DraftRoomPage({
               {Object.entries(draftState.rules.role_minimums).map(([role, min]) => {
                 const count = roleCounts[role] || 0;
                 const met = count >= min;
+                const remainingSlots = draftState.rules.squad_size - myPicks.length;
+                const unmetTotal = Object.entries(draftState.rules.role_minimums).reduce(
+                  (sum, [r, m]) => sum + Math.max(0, m - (roleCounts[r] || 0)),
+                  0
+                );
+                const atRisk = !met && remainingSlots <= unmetTotal + 1;
                 return (
                   <span
                     key={role}
                     className={`px-2 py-0.5 rounded border ${
                       met
                         ? "bg-emerald-950/60 text-emerald-300 border-emerald-800"
-                        : "bg-slate-950 text-slate-300 border-slate-800"
+                        : atRisk
+                          ? "bg-rose-950/60 text-rose-300 border-rose-700"
+                          : "bg-slate-950 text-slate-300 border-slate-800"
                     }`}
                   >
                     {role}: {count}/{min}
+                    {atRisk ? " !" : ""}
                   </span>
                 );
               })}
             </div>
+            {(() => {
+              const remainingSlots = draftState.rules.squad_size - myPicks.length;
+              const unmetTotal = Object.entries(draftState.rules.role_minimums).reduce(
+                (sum, [r, m]) => sum + Math.max(0, m - (roleCounts[r] || 0)),
+                0
+              );
+              if (unmetTotal > 0 && remainingSlots <= unmetTotal + 1) {
+                return (
+                  <div className="text-[11px] text-amber-300 bg-amber-950/40 border border-amber-800/70 rounded px-2.5 py-1">
+                    Role minimums at risk: {unmetTotal} mandatory role slots needed in{" "}
+                    {remainingSlots} remaining picks.
+                  </div>
+                );
+              }
+              return null;
+            })()}
             <ul className="max-h-32 overflow-y-auto text-xs divide-y divide-slate-800/60">
               {myPicks.map((pk) => (
                 <li key={pk.pick_number} className="py-1.5 flex justify-between">

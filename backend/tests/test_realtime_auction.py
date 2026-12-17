@@ -237,7 +237,7 @@ async def test_all_others_pass_sells_immediately_to_leader(
     assert len(state["picks"]) == 1
     assert state["picks"][0]["team_id"] == str(team_ids[1])
     assert state["picks"][0]["price"] == 6
-    assert state["auction"]["nominated_player"]["name"] == "Player 1"
+    assert state["auction"]["nominated_player"]["name"] == "Player 3"
 
 
 @pytest.mark.asyncio
@@ -257,7 +257,7 @@ async def test_everyone_passes_no_bids_marks_unsold_immediately(
     state = await mgr.pass_lot(league_id, user_ids[3])
 
     assert len(state["picks"]) == 0
-    assert state["auction"]["nominated_player"]["name"] == "Player 1"
+    assert state["auction"]["nominated_player"]["name"] == "Player 3"
 
 
 @pytest.mark.asyncio
@@ -324,3 +324,271 @@ async def test_insufficient_budget_user_is_auto_passed_and_does_not_block_early_
     assert len(final_state["picks"]) == 2
     assert final_state["picks"][1]["team_id"] == str(team_ids[1])
     assert final_state["picks"][1]["price"] == 5
+
+
+@pytest.mark.asyncio
+async def test_role_order_strict_sets_and_rating_order(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setattr(manager_mod, "NEXT_LOT_DELAY_SECONDS", 0.0)
+    engine = create_async_engine("sqlite+aiosqlite:///:memory:", echo=False)
+    async with engine.begin() as conn:
+        await conn.run_sync(Base.metadata.create_all)
+    session_maker = async_sessionmaker(engine, class_=AsyncSession, expire_on_commit=False)
+    monkeypatch.setattr(manager_mod, "async_session_maker", session_maker)
+    mgr = DraftRoomManager()
+
+    async with session_maker() as db:
+        users = [
+            User(id=uuid.uuid4(), email=f"ro{i}@example.com", username=f"ro_{i}", password_hash="x")
+            for i in range(4)
+        ]
+        db.add_all(users)
+        league = League(
+            id=uuid.uuid4(),
+            name="Role Order Auction",
+            invite_code="ROLE1234",
+            commissioner_id=users[0].id,
+            format=MatchFormat.T20,
+            status=LeagueStatus.LOBBY,
+            max_teams=4,
+            rules={
+                "squad_size": 3,
+                "role_minimums": {},
+                "pick_timer_seconds": 15,
+                "draft_type": "auction",
+                "auction_budget": 100,
+                "set_order": "rating_desc",
+                "set_break_seconds": 0,
+                "unsold_mode": "end_of_auction",
+            },
+        )
+        db.add(league)
+        await db.flush()
+        db.add_all([LeagueTeam(league_id=league.id, user_id=u.id, team_name=f"RO Team {i}") for i, u in enumerate(users)])
+        snap = RatingSnapshot(id=uuid.uuid4(), label="T20-ro", format=MatchFormat.T20)
+        db.add(snap)
+        await db.flush()
+
+        # Add players in scrambled order across all 6 sets, with 2 openers to check rating_desc
+        raw_players = [
+            ("Spinner A", "spin", 80),
+            ("Pacer A", "pace", 82),
+            ("Opener Low", "opener", 70),
+            ("AR A", "all_rounder", 85),
+            ("Keeper A", "wk", 78),
+            ("Middle A", "middle_order", 88),
+            ("Opener High", "opener", 95),
+        ]
+        for pname, prole, ovr in raw_players:
+            p = Player(id=uuid.uuid4(), name=pname, primary_role=prole)
+            db.add(p)
+            await db.flush()
+            db.add(
+                PlayerRating(
+                    snapshot_id=snap.id,
+                    player_id=p.id,
+                    format=MatchFormat.T20,
+                    overall_by_role={prole: ovr},
+                    primary_overall=ovr,
+                )
+            )
+        await db.commit()
+
+        state = await mgr.start_draft(db, league.id, users[0])
+        nominated_names = [state["auction"]["nominated_player"]["name"]]
+
+        # Pass through all 7 players so each goes unsold and we observe strict set nomination order
+        for _ in range(6):
+            for u in users[:-1]:
+                await mgr.pass_lot(league.id, u.id)
+            state = await mgr.pass_lot(league.id, users[-1].id)
+            if state["auction"]["nominated_player"]:
+                nominated_names.append(state["auction"]["nominated_player"]["name"])
+
+        assert nominated_names == [
+            "Opener High",
+            "Opener Low",
+            "Middle A",
+            "Keeper A",
+            "AR A",
+            "Pacer A",
+            "Spinner A",
+        ]
+
+    for t in mgr._timers.values():
+        t.cancel()
+    await engine.dispose()
+
+
+@pytest.mark.asyncio
+async def test_server_restart_mid_set_resumes_at_right_player(
+    auction_env, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(manager_mod, "NEXT_LOT_DELAY_SECONDS", 0.0)
+    mgr, session_maker, league_id, user_ids, _ = auction_env
+    async with session_maker() as db:
+        comm = await db.get(User, user_ids[0])
+        assert comm is not None
+        await mgr.start_draft(db, league_id, comm)
+
+    # Move to 2nd player in queue
+    await mgr.place_bid(league_id, user_ids[1], 3)
+    await mgr.close_auction_lot(league_id)
+
+    async with session_maker() as db:
+        before_restart = await mgr.serialize_state(db, league_id)
+        expected_player = before_restart["auction"]["nominated_player"]["name"]
+        expected_set = before_restart["auction"]["current_set"]
+
+    # Simulate restart with fresh DraftRoomManager
+    mgr2 = DraftRoomManager()
+    await mgr2.recover_active_timers()
+    async with session_maker() as db:
+        after_restart = await mgr2.serialize_state(db, league_id)
+        assert after_restart["auction"]["nominated_player"]["name"] == expected_player
+        assert after_restart["auction"]["current_set"] == expected_set
+
+    for t in mgr2._timers.values():
+        t.cancel()
+
+
+@pytest.mark.asyncio
+async def test_unsold_players_return_only_in_configured_round(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setattr(manager_mod, "NEXT_LOT_DELAY_SECONDS", 0.0)
+    engine = create_async_engine("sqlite+aiosqlite:///:memory:", echo=False)
+    async with engine.begin() as conn:
+        await conn.run_sync(Base.metadata.create_all)
+    session_maker = async_sessionmaker(engine, class_=AsyncSession, expire_on_commit=False)
+    monkeypatch.setattr(manager_mod, "async_session_maker", session_maker)
+    mgr = DraftRoomManager()
+
+    async with session_maker() as db:
+        users = [
+            User(id=uuid.uuid4(), email=f"un{i}@example.com", username=f"un_{i}", password_hash="x")
+            for i in range(4)
+        ]
+        db.add_all(users)
+        league = League(
+            id=uuid.uuid4(),
+            name="Unsold Round Auction",
+            invite_code="UNSD1234",
+            commissioner_id=users[0].id,
+            format=MatchFormat.T20,
+            status=LeagueStatus.LOBBY,
+            max_teams=4,
+            rules={
+                "squad_size": 2,
+                "role_minimums": {},
+                "pick_timer_seconds": 15,
+                "draft_type": "auction",
+                "auction_budget": 100,
+                "set_order": "rating_desc",
+                "set_break_seconds": 0,
+                "unsold_mode": "end_of_auction",
+            },
+        )
+        db.add(league)
+        await db.flush()
+        db.add_all([LeagueTeam(league_id=league.id, user_id=u.id, team_name=f"UN Team {i}") for i, u in enumerate(users)])
+        snap = RatingSnapshot(id=uuid.uuid4(), label="T20-un", format=MatchFormat.T20)
+        db.add(snap)
+        await db.flush()
+
+        for pname, prole, ovr in [("Opener Unsold", "opener", 90), ("Pacer Next", "pace", 85)]:
+            p = Player(id=uuid.uuid4(), name=pname, primary_role=prole)
+            db.add(p)
+            await db.flush()
+            db.add(PlayerRating(snapshot_id=snap.id, player_id=p.id, format=MatchFormat.T20, overall_by_role={prole: ovr}, primary_overall=ovr))
+        await db.commit()
+
+        state = await mgr.start_draft(db, league.id, users[0])
+        assert state["auction"]["nominated_player"]["name"] == "Opener Unsold"
+
+        # Pass Opener Unsold -> should move to Pacer Next (not re-auction immediately)
+        for u in users[:-1]:
+            await mgr.pass_lot(league.id, u.id)
+        state = await mgr.pass_lot(league.id, users[-1].id)
+        assert state["auction"]["nominated_player"]["name"] == "Pacer Next"
+        assert state["auction"]["current_set"]["in_unsold_round"] is False
+
+        # Pass Pacer Next -> now enters end_of_auction UNSOLD round with Opener Unsold
+        for u in users[:-1]:
+            await mgr.pass_lot(league.id, u.id)
+        state = await mgr.pass_lot(league.id, users[-1].id)
+        assert state["auction"]["current_set"]["in_unsold_round"] is True
+        assert state["auction"]["nominated_player"]["name"] == "Opener Unsold"
+
+    for t in mgr._timers.values():
+        t.cancel()
+    await engine.dispose()
+
+
+@pytest.mark.asyncio
+async def test_manager_with_full_opener_slots_auto_passed_on_opener_lot(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setattr(manager_mod, "NEXT_LOT_DELAY_SECONDS", 0.0)
+    engine = create_async_engine("sqlite+aiosqlite:///:memory:", echo=False)
+    async with engine.begin() as conn:
+        await conn.run_sync(Base.metadata.create_all)
+    session_maker = async_sessionmaker(engine, class_=AsyncSession, expire_on_commit=False)
+    monkeypatch.setattr(manager_mod, "async_session_maker", session_maker)
+    mgr = DraftRoomManager()
+
+    async with session_maker() as db:
+        users = [
+            User(id=uuid.uuid4(), email=f"cap{i}@example.com", username=f"cap_{i}", password_hash="x")
+            for i in range(4)
+        ]
+        db.add_all(users)
+        league = League(
+            id=uuid.uuid4(),
+            name="Cap Auction",
+            invite_code="CAP12345",
+            commissioner_id=users[0].id,
+            format=MatchFormat.T20,
+            status=LeagueStatus.LOBBY,
+            max_teams=4,
+            rules={
+                "squad_size": 3,
+                "role_minimums": {"opener": 1},
+                "role_maximums": {"opener": 1},
+                "pick_timer_seconds": 15,
+                "draft_type": "auction",
+                "auction_budget": 100,
+                "set_order": "rating_desc",
+                "set_break_seconds": 0,
+            },
+        )
+        db.add(league)
+        await db.flush()
+        teams = [LeagueTeam(league_id=league.id, user_id=u.id, team_name=f"Cap Team {i}") for i, u in enumerate(users)]
+        db.add_all(teams)
+        snap = RatingSnapshot(id=uuid.uuid4(), label="T20-cap", format=MatchFormat.T20)
+        db.add(snap)
+        await db.flush()
+
+        for pname, prole, ovr in [("Opener 1", "opener", 95), ("Opener 2", "opener", 90), ("Pacer 1", "pace", 85)]:
+            p = Player(id=uuid.uuid4(), name=pname, primary_role=prole)
+            db.add(p)
+            await db.flush()
+            db.add(PlayerRating(snapshot_id=snap.id, player_id=p.id, format=MatchFormat.T20, overall_by_role={prole: ovr}, primary_overall=ovr))
+        await db.commit()
+
+        await mgr.start_draft(db, league.id, users[0])
+        # Team 1 wins Opener 1 (fills its opener cap of 1)
+        await mgr.place_bid(league.id, users[1].id, 5)
+        await mgr.pass_lot(league.id, users[0].id)
+        await mgr.pass_lot(league.id, users[2].id)
+        state = await mgr.pass_lot(league.id, users[3].id)
+
+        # Now Opener 2 is on the block -> Team 1 has full opener slots and must be auto-passed
+        assert state["auction"]["nominated_player"]["name"] == "Opener 2"
+        assert str(teams[1].id) in state["auction"]["ineligible_team_ids"]
+
+    for t in mgr._timers.values():
+        t.cancel()
+    await engine.dispose()

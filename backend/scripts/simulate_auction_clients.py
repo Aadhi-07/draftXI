@@ -63,6 +63,7 @@ async def setup_db():
                 "auction_budget": 50,
                 "auction_order": "overall",
                 "auction_min_increment": 1,
+                "set_break_seconds": 0,
             },
         )
         db.add(league)

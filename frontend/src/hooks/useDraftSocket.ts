@@ -91,6 +91,11 @@ export function useDraftSocket(leagueId: string, token: string): UseDraftSocketR
           setAuctionCall(null);
           setSoldBanner(null);
           pushActivity(`UNSOLD: ${msg.player_name}`);
+        } else if (msg.type === "set_break") {
+          setAuctionCall(null);
+          pushActivity(
+            `Set Break: ${msg.set_label ?? msg.set_role} (${msg.player_count ?? 0} players)`
+          );
         } else if (msg.type === "error") {
           setError(msg.detail || "Draft action rejected");
         }

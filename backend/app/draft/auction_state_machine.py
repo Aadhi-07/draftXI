@@ -9,6 +9,7 @@ class AuctionDraftState:
     team_ids: list[str]
     squad_size: int
     role_minimums: dict[str, int]
+    role_maximums: dict[str, int] = field(default_factory=dict)
     budget: int = 100
     min_bid: int = 1
     min_increment: int = 1
@@ -47,6 +48,8 @@ class AuctionDraftState:
         if len(roster) >= self.squad_size:
             return False
         counts = Counter(p.primary_role for p in roster)
+        if role in self.role_maximums and counts.get(role, 0) >= int(self.role_maximums[role]):
+            return False
         counts[role] += 1
         remaining_slots = self.squad_size - (len(roster) + 1)
         unmet_after = sum(
@@ -99,7 +102,9 @@ class AuctionDraftState:
         self.current_bid = bid
         self.highest_bidder_team_id = team_id
 
-    def server_nominate(self, candidate: DraftCandidate) -> None:
+    def server_nominate(
+        self, candidate: DraftCandidate, base_price: int | None = None
+    ) -> None:
         """Server-driven nomination: put candidate on the block at base price with no leader."""
         if self.status != "ACTIVE":
             raise DraftRuleError(f"Cannot nominate when auction is {self.status}.")
@@ -108,7 +113,7 @@ class AuctionDraftState:
         if candidate.player_id in self.picked_player_ids:
             raise DraftRuleError("Player has already been drafted.")
         self.nominated_player = candidate
-        self.current_bid = self.min_bid
+        self.current_bid = self.min_bid if base_price is None else max(1, base_price)
         self.highest_bidder_team_id = None
 
     def place_bid(self, team_id: str, amount: int) -> None:

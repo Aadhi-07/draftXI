@@ -114,7 +114,7 @@ export interface DraftState {
   draft_type?: "snake" | "auction";
   rules: LeagueRules;
   auction?: {
-    phase: "NOMINATING" | "BIDDING" | "COMPLETED";
+    phase: "NOMINATING" | "BIDDING" | "SET_BREAK" | "COMPLETED";
     nominator_team_id: string | null;
     nominated_player: {
       player_id: string;
@@ -132,6 +132,30 @@ export interface DraftState {
     passed_team_ids?: string[];
     ineligible_team_ids?: string[];
     ineligible_user_ids?: string[];
+    set_order_list?: string[];
+    current_set?: {
+      role: string;
+      label: string;
+      set_index: number;
+      total_sets: number;
+      player_position: number;
+      set_total: number;
+      in_unsold_round: boolean;
+    };
+    upcoming_players?: {
+      player_id: string;
+      name: string;
+      primary_role: string;
+      primary_overall: number;
+    }[];
+    set_break?: {
+      role: string;
+      label: string;
+      player_count: number;
+      set_index: number;
+      total_sets: number;
+      break_until: string;
+    } | null;
   } | null;
   session: {
     id: string;

@@ -12,6 +12,15 @@ inclusion:
     ODI: 2015
     TEST: 2014
 
+auction_roles:
+  opener_positions: [1, 2]
+  middle_positions: [3, 4, 5, 6, 7]
+  wk_min_keeping: 40
+  all_rounder_min_bat_overall: 50
+  all_rounder_min_bowl_overall: 50
+  all_rounder_min_bat_balls: 120
+  all_rounder_min_bowl_balls: 180
+
 formats:
   T20:
     thresholds:
