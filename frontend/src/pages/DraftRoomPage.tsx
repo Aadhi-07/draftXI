@@ -1,13 +1,6 @@
-import { FormEvent, useEffect, useMemo, useRef, useState } from "react";
-import {
-  api,
-  DraftChatItem,
-  DraftState,
-  getDraftWsUrl,
-  MatchFormat,
-  PlayerRating,
-  User,
-} from "../api/client";
+import { FormEvent, useEffect, useMemo, useState } from "react";
+import { api, MatchFormat, PlayerRating, User } from "../api/client";
+import { useDraftSocket } from "../hooks/useDraftSocket";
 
 interface DraftRoomPageProps {
   token: string;
@@ -50,7 +43,16 @@ export function DraftRoomPage({
   currentUser,
   onBack,
 }: DraftRoomPageProps) {
-  const [draftState, setDraftState] = useState<DraftState | null>(null);
+  const {
+    draftState,
+    socketStatus,
+    serverOffsetMs,
+    auctionCall,
+    activityFeed,
+    error: wsError,
+    send,
+  } = useDraftSocket(leagueId, token);
+
   const [players, setPlayers] = useState<PlayerRating[]>([]);
   const [availableFormats, setAvailableFormats] = useState<MatchFormat[]>(["T20", "ODI", "TEST"]);
   const [viewFormat, setViewFormat] = useState<MatchFormat | null>(null);
@@ -58,12 +60,10 @@ export function DraftRoomPage({
   const [sortBy, setSortBy] = useState("primary_overall");
   const [search, setSearch] = useState("");
   const [selectedCard, setSelectedCard] = useState<PlayerRating | null>(null);
+  const [customBid, setCustomBid] = useState("");
   const [chatInput, setChatInput] = useState("");
-  const [error, setError] = useState<string | null>(null);
-  const [connected, setConnected] = useState(false);
+  const [loadError, setLoadError] = useState<string | null>(null);
   const [secondsLeft, setSecondsLeft] = useState<number>(0);
-
-  const wsRef = useRef<WebSocket | null>(null);
 
   useEffect(() => {
     if (!draftState?.format) return;
@@ -80,58 +80,12 @@ export function DraftRoomPage({
         }
       })
       .catch((err) => {
-        if (active) setError(err instanceof Error ? err.message : "Failed to load players");
+        if (active) setLoadError(err instanceof Error ? err.message : "Failed to load players");
       });
     return () => {
       active = false;
     };
   }, [token, draftState?.format, viewFormat, sortBy]);
-
-  useEffect(() => {
-    let cancelled = false;
-    let reconnectTimer: number | undefined;
-
-    function connect() {
-      const ws = new WebSocket(getDraftWsUrl(leagueId, token));
-      wsRef.current = ws;
-
-      ws.onopen = () => {
-        if (!cancelled) {
-          setConnected(true);
-          setError(null);
-        }
-      };
-
-      ws.onmessage = (evt) => {
-        if (cancelled) return;
-        const msg = JSON.parse(evt.data);
-        if (msg.type === "draft_state") {
-          setDraftState(msg as DraftState);
-        } else if (msg.type === "chat_message") {
-          setDraftState((prev) =>
-            prev
-              ? { ...prev, chat: [...prev.chat, msg.message as DraftChatItem] }
-              : prev
-          );
-        } else if (msg.type === "error") {
-          setError(msg.detail || "Draft action rejected");
-        }
-      };
-
-      ws.onclose = () => {
-        if (cancelled) return;
-        setConnected(false);
-        reconnectTimer = window.setTimeout(connect, 2000);
-      };
-    }
-
-    connect();
-    return () => {
-      cancelled = true;
-      if (reconnectTimer) window.clearTimeout(reconnectTimer);
-      wsRef.current?.close();
-    };
-  }, [leagueId, token]);
 
   useEffect(() => {
     if (!draftState) return;
@@ -147,16 +101,14 @@ export function DraftRoomPage({
     }
 
     const update = () => {
-      const diff = Math.max(
-        0,
-        Math.ceil((new Date(pick_deadline).getTime() - Date.now()) / 1000)
-      );
+      const serverNow = Date.now() + serverOffsetMs;
+      const diff = Math.max(0, Math.ceil((new Date(pick_deadline).getTime() - serverNow) / 1000));
       setSecondsLeft(diff);
     };
     update();
-    const id = window.setInterval(update, 500);
+    const id = window.setInterval(update, 250);
     return () => window.clearInterval(id);
-  }, [draftState]);
+  }, [draftState, serverOffsetMs]);
 
   const pickedIds = useMemo(
     () => new Set(draftState?.picks.map((p) => p.player_id) ?? []),
@@ -172,6 +124,8 @@ export function DraftRoomPage({
       return true;
     });
   }, [players, pickedIds, roleFilter, search]);
+
+  const error = wsError || loadError;
 
   if (!draftState) {
     return (
@@ -194,12 +148,6 @@ export function DraftRoomPage({
     draftState.session.status === "ACTIVE" &&
     myTeam !== undefined &&
     myTeam.id === draftState.session.current_team_id;
-  const isMyNomination =
-    isAuction &&
-    draftState.session.status === "ACTIVE" &&
-    myTeam !== undefined &&
-    auc?.nominator_team_id === myTeam.id &&
-    !auc?.nominated_player;
   const isCommissioner = draftState.commissioner_id === currentUser.id;
 
   const myPicks = draftState.picks.filter((p) => p.team_id === myTeam?.id);
@@ -208,17 +156,31 @@ export function DraftRoomPage({
     return acc;
   }, {});
 
-  function sendWs(payload: Record<string, unknown>) {
-    if (wsRef.current?.readyState === WebSocket.OPEN) {
-      setError(null);
-      wsRef.current.send(JSON.stringify(payload));
-    }
-  }
+  // Auction eligibility
+  const nominatedFull = auc?.nominated_player
+    ? players.find((p) => p.player_id === auc.nominated_player?.player_id)
+    : undefined;
+  const minNextBid = auc
+    ? auc.highest_bidder_team_id
+      ? auc.current_bid + (auc.min_increment ?? 1)
+      : auc.current_bid
+    : 1;
+  const myMaxBid = myTeam && auc ? auc.max_bids[myTeam.id] ?? 0 : 0;
+  const myBudget = myTeam && auc ? auc.team_budgets[myTeam.id] ?? 0 : 0;
+  const canBidRole = myTeam && auc ? auc.can_bid_roles?.[myTeam.id] ?? true : false;
+  const isLeading = Boolean(myTeam && auc && auc.highest_bidder_team_id === myTeam.id);
+  const canBidMin =
+    isAuction &&
+    draftState.session.status === "ACTIVE" &&
+    Boolean(auc?.nominated_player) &&
+    !isLeading &&
+    canBidRole &&
+    myMaxBid >= minNextBid;
 
   function handleChatSubmit(e: FormEvent) {
     e.preventDefault();
     if (!chatInput.trim()) return;
-    sendWs({ type: "chat", message: chatInput });
+    send({ type: "chat", message: chatInput });
     setChatInput("");
   }
 
@@ -230,19 +192,23 @@ export function DraftRoomPage({
         </button>
         <span
           className={`text-xs px-2.5 py-1 rounded-full border ${
-            connected
+            socketStatus === "connected"
               ? "bg-emerald-950/60 text-emerald-300 border-emerald-800"
-              : "bg-amber-950/60 text-amber-300 border-amber-800"
+              : "bg-amber-950/60 text-amber-300 border-amber-800 animate-pulse"
           }`}
         >
-          {connected ? "Live Connected" : "Reconnecting..."}
+          {socketStatus === "connected"
+            ? "Live Connected"
+            : socketStatus === "reconnecting"
+              ? "Reconnecting..."
+              : "Connecting..."}
         </span>
       </div>
 
       {/* Top Draft Banner */}
       <div
         className={`rounded-xl p-5 border flex flex-wrap items-center justify-between gap-4 ${
-          isMyTurn
+          isMyTurn && !isAuction
             ? "bg-emerald-950/40 border-emerald-600"
             : "bg-slate-900 border-slate-800"
         }`}
@@ -250,7 +216,7 @@ export function DraftRoomPage({
         <div>
           <div className="text-xs uppercase tracking-wider text-slate-400">
             {draftState.league_name} &middot; {draftState.format}{" "}
-            {isAuction ? "Auction Draft" : "Snake Draft"}
+            {isAuction ? "Live Auction" : "Snake Draft"}
           </div>
           {draftState.session.status === "COMPLETED" ? (
             <h1 className="text-xl font-bold text-emerald-400 mt-1">
@@ -259,10 +225,8 @@ export function DraftRoomPage({
           ) : isAuction ? (
             <h1 className="text-xl font-bold text-white mt-1">
               {auc?.nominated_player
-                ? `On the Block: ${auc.nominated_player.name} (${auc.nominated_player.primary_role}, OVR ${auc.nominated_player.primary_overall}) — Bid: ${auc.current_bid}`
-                : isMyNomination
-                  ? "YOUR TURN TO NOMINATE A PLAYER!"
-                  : `Waiting for ${draftState.teams.find((t) => t.id === auc?.nominator_team_id)?.team_name ?? "..."} to nominate`}
+                ? `On the Block: ${auc.nominated_player.name} (${auc.nominated_player.primary_role}, OVR ${auc.nominated_player.primary_overall})`
+                : "Server nominating next player..."}
             </h1>
           ) : (
             <h1 className="text-xl font-bold text-white mt-1">
@@ -276,7 +240,12 @@ export function DraftRoomPage({
           )}
         </div>
 
-        <div className="flex items-center gap-4">
+        <div className="flex items-center gap-3">
+          {auctionCall && (
+            <span className="px-3 py-1.5 rounded-lg bg-rose-600 text-white text-xs font-bold animate-bounce">
+              {auctionCall}
+            </span>
+          )}
           {draftState.session.status !== "COMPLETED" && (
             <div className="bg-slate-950 border border-slate-800 rounded-lg px-4 py-2 text-center min-w-[84px]">
               <div className="text-[10px] uppercase text-slate-400">
@@ -284,7 +253,7 @@ export function DraftRoomPage({
               </div>
               <div
                 className={`text-2xl font-mono font-bold ${
-                  secondsLeft <= 10 && draftState.session.status === "ACTIVE"
+                  secondsLeft <= 5 && draftState.session.status === "ACTIVE"
                     ? "text-rose-400"
                     : "text-white"
                 }`}
@@ -295,19 +264,29 @@ export function DraftRoomPage({
           )}
 
           {isCommissioner && draftState.session.status !== "COMPLETED" && (
-            <button
-              onClick={() =>
-                sendWs({
-                  type:
-                    draftState.session.status === "ACTIVE"
-                      ? "pause_draft"
-                      : "resume_draft",
-                })
-              }
-              className="px-4 py-2 rounded-lg bg-amber-600 hover:bg-amber-500 text-sm font-medium text-white transition"
-            >
-              {draftState.session.status === "ACTIVE" ? "Pause Draft" : "Resume Draft"}
-            </button>
+            <>
+              <button
+                onClick={() =>
+                  send({
+                    type:
+                      draftState.session.status === "ACTIVE"
+                        ? "pause_draft"
+                        : "resume_draft",
+                  })
+                }
+                className="px-3 py-2 rounded-lg bg-amber-600 hover:bg-amber-500 text-xs font-medium text-white transition"
+              >
+                {draftState.session.status === "ACTIVE" ? "Pause" : "Resume"}
+              </button>
+              {isAuction && auc?.nominated_player && (
+                <button
+                  onClick={() => send({ type: "skip_player" })}
+                  className="px-3 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-medium text-slate-200 transition"
+                >
+                  Skip Player
+                </button>
+              )}
+            </>
           )}
         </div>
       </div>
@@ -318,52 +297,100 @@ export function DraftRoomPage({
         </div>
       )}
 
-      {isAuction && auc && draftState.session.status === "ACTIVE" && (
-        <div className="bg-slate-900 border border-amber-700/70 rounded-xl p-4 flex flex-wrap items-center justify-between gap-4">
-          <div className="text-xs space-y-1">
-            <div className="text-slate-400">
-              Your Budget:{" "}
-              <strong className="text-emerald-400">
-                {myTeam ? auc.team_budgets[myTeam.id] ?? 0 : 0}
-              </strong>{" "}
-              (Max Bid:{" "}
-              <strong className="text-white">
-                {myTeam ? auc.max_bids[myTeam.id] ?? 0 : 0}
-              </strong>
-              )
-            </div>
-            {auc.nominated_player && (
-              <div className="text-slate-300">
-                Highest Bidder:{" "}
-                <strong className="text-sky-400">
-                  {draftState.teams.find((t) => t.id === auc.highest_bidder_team_id)?.team_name ??
-                    "None"}
-                </strong>
+      {/* Server-Driven Auction Block */}
+      {isAuction && auc && draftState.session.status !== "COMPLETED" && (
+        <div className="bg-slate-900 border border-amber-700/70 rounded-xl p-5 space-y-4">
+          <div className="flex flex-wrap items-center justify-between gap-4">
+            <div className="space-y-1">
+              <div className="text-xs text-slate-400">
+                Current Bid:{" "}
+                <span className="text-2xl font-bold text-emerald-400 ml-1">
+                  {auc.current_bid}
+                </span>
+                <span className="ml-3 text-slate-400">
+                  Leader:{" "}
+                  <strong className="text-sky-400">
+                    {draftState.teams.find((t) => t.id === auc.highest_bidder_team_id)
+                      ?.team_name ?? "No bids yet"}
+                  </strong>
+                </span>
               </div>
-            )}
-          </div>
-          {auc.nominated_player && myTeam && auc.highest_bidder_team_id !== myTeam.id && (
-            <div className="flex items-center gap-2">
+              <div className="text-xs text-slate-400">
+                Your Budget: <strong className="text-white">{myBudget}</strong> &middot; Max
+                Allowable Bid: <strong className="text-white">{myMaxBid}</strong>
+                {!canBidRole && auc.nominated_player && (
+                  <span className="ml-2 text-rose-400">
+                    (Cannot bid: role minimums require other positions)
+                  </span>
+                )}
+              </div>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-2">
               <button
-                onClick={() => sendWs({ type: "place_bid", amount: auc.current_bid + 1 })}
-                className="px-3 py-1.5 rounded bg-emerald-600 hover:bg-emerald-500 text-xs font-semibold"
+                disabled={!canBidMin}
+                onClick={() => send({ type: "bid", amount: minNextBid })}
+                className="px-4 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 disabled:bg-slate-800 disabled:text-slate-500 text-xs font-semibold"
               >
-                Bid {auc.current_bid + 1}
+                Bid {minNextBid}
               </button>
               <button
-                onClick={() => sendWs({ type: "place_bid", amount: auc.current_bid + 5 })}
-                className="px-3 py-1.5 rounded bg-sky-600 hover:bg-sky-500 text-xs font-semibold"
+                disabled={!canBidMin || myMaxBid < minNextBid + 4}
+                onClick={() => send({ type: "bid", amount: minNextBid + 4 })}
+                className="px-4 py-2 rounded-lg bg-sky-600 hover:bg-sky-500 disabled:bg-slate-800 disabled:text-slate-500 text-xs font-semibold"
               >
-                Bid {auc.current_bid + 5}
+                Bid {minNextBid + 4}
               </button>
-              {isCommissioner && (
+              <form
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  const val = Number(customBid);
+                  if (!Number.isFinite(val) || val < minNextBid) return;
+                  send({ type: "bid", amount: val });
+                  setCustomBid("");
+                }}
+                className="flex gap-1.5"
+              >
+                <input
+                  type="number"
+                  min={minNextBid}
+                  max={myMaxBid}
+                  value={customBid}
+                  onChange={(e) => setCustomBid(e.target.value)}
+                  placeholder={`${minNextBid}+`}
+                  className="w-20 px-2.5 py-1.5 rounded-lg bg-slate-950 border border-slate-800 text-xs"
+                />
                 <button
-                  onClick={() => sendWs({ type: "close_lot" })}
-                  className="px-3 py-1.5 rounded bg-amber-600 hover:bg-amber-500 text-xs font-semibold"
+                  type="submit"
+                  disabled={!canBidMin || !customBid || Number(customBid) > myMaxBid}
+                  className="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 disabled:opacity-40 text-xs font-medium"
                 >
-                  Sold!
+                  Custom
                 </button>
-              )}
+              </form>
+            </div>
+          </div>
+
+          {nominatedFull && (
+            <div className="bg-slate-950 border border-slate-800 rounded-lg p-3 text-xs grid sm:grid-cols-4 gap-2 text-slate-300">
+              <div>
+                PWR <strong>{nominatedFull.bat_power}</strong> &middot; TMP{" "}
+                <strong>{nominatedFull.bat_tempo}</strong>
+              </div>
+              <div>
+                CON <strong>{nominatedFull.bat_consistency}</strong> &middot; ANC{" "}
+                <strong>{nominatedFull.bat_anchor}</strong>
+              </div>
+              <div>
+                vPC <strong>{nominatedFull.bat_vs_pace}</strong> &middot; vSP{" "}
+                <strong>{nominatedFull.bat_vs_spin}</strong> &middot; CLT{" "}
+                <strong>{nominatedFull.bat_clutch}</strong>
+              </div>
+              <div>
+                WKT <strong>{nominatedFull.bowl_wicket_taking}</strong> &middot; CTL{" "}
+                <strong>{nominatedFull.bowl_control}</strong> &middot; FLD{" "}
+                <strong>{nominatedFull.fielding}</strong>
+              </div>
             </div>
           )}
         </div>
@@ -383,11 +410,13 @@ export function DraftRoomPage({
                 onChange={(e) => setViewFormat(e.target.value as MatchFormat)}
                 className="px-2 py-1.5 rounded-lg bg-slate-950 border border-slate-800 text-xs focus:border-emerald-500 focus:outline-none"
               >
-                {(availableFormats.length > 0 ? availableFormats : [draftState.format]).map((f) => (
-                  <option key={f} value={f}>
-                    {f === "TEST" ? "Test" : f}
-                  </option>
-                ))}
+                {(availableFormats.length > 0 ? availableFormats : [draftState.format]).map(
+                  (f) => (
+                    <option key={f} value={f}>
+                      {f === "TEST" ? "Test" : f}
+                    </option>
+                  )
+                )}
               </select>
               <select
                 value={sortBy}
@@ -456,25 +485,20 @@ export function DraftRoomPage({
                 </div>
                 <div>
                   Anchor <strong>{selectedCard.bat_anchor}</strong> &middot; Clutch{" "}
-                  <strong>{selectedCard.bat_clutch}</strong> ({selectedCard.raw_stats?.clutch_sr ?? 0} SR)
+                  <strong>{selectedCard.bat_clutch}</strong> (
+                  {selectedCard.raw_stats?.clutch_sr ?? 0} SR)
                 </div>
                 <div>
-                  vs Pace <strong>{selectedCard.bat_vs_pace}</strong> ({selectedCard.raw_stats?.vs_pace_sr ?? 0} SR) &middot; vs Spin{" "}
-                  <strong>{selectedCard.bat_vs_spin}</strong> ({selectedCard.raw_stats?.vs_spin_sr ?? 0} SR)
+                  vs Pace <strong>{selectedCard.bat_vs_pace}</strong> (
+                  {selectedCard.raw_stats?.vs_pace_sr ?? 0} SR) &middot; vs Spin{" "}
+                  <strong>{selectedCard.bat_vs_spin}</strong> (
+                  {selectedCard.raw_stats?.vs_spin_sr ?? 0} SR)
                 </div>
                 <div>
                   Wicket-taking <strong>{selectedCard.bowl_wicket_taking}</strong> (SR{" "}
                   {selectedCard.raw_stats?.bowling_sr ?? 0}) &middot; Control{" "}
-                  <strong>{selectedCard.bowl_control}</strong> ({selectedCard.raw_stats?.economy ?? 0} econ)
-                </div>
-                <div>
-                  Powerplay <strong>{selectedCard.bowl_powerplay}</strong> ({selectedCard.raw_stats?.pp_economy ?? 0} econ) &middot; Death{" "}
-                  <strong>{selectedCard.bowl_death}</strong> ({selectedCard.raw_stats?.death_economy ?? 0} econ)
-                </div>
-                <div>
-                  Stamina <strong>{selectedCard.bowl_stamina}</strong> &middot; Fielding{" "}
-                  <strong>{selectedCard.fielding}</strong> ({selectedCard.raw_stats?.catches ?? 0} catches) &middot; Form{" "}
-                  <strong>{selectedCard.form}</strong>
+                  <strong>{selectedCard.bowl_control}</strong> (
+                  {selectedCard.raw_stats?.economy ?? 0} econ)
                 </div>
               </div>
             </div>
@@ -503,27 +527,15 @@ export function DraftRoomPage({
                     </span>
                   </div>
                   <div className="text-[11px] text-slate-400 mt-0.5">
-                    OVR {p.primary_overall} &middot; PWR {p.bat_power} / TMP {p.bat_tempo} /
-                    CON {p.bat_consistency} / ANC {p.bat_anchor} &middot; WKT{" "}
-                    {p.bowl_wicket_taking} / CTL {p.bowl_control} / FLD {p.fielding}
+                    OVR {p.primary_overall} &middot; PWR {p.bat_power} / TMP {p.bat_tempo} / CON{" "}
+                    {p.bat_consistency} / ANC {p.bat_anchor} &middot; WKT {p.bowl_wicket_taking} /
+                    CTL {p.bowl_control} / FLD {p.fielding}
                   </div>
                 </button>
-                {isAuction ? (
-                  <button
-                    disabled={!isMyNomination}
-                    onClick={() =>
-                      sendWs({ type: "nominate", player_id: p.player_id })
-                    }
-                    className="px-3 py-1.5 rounded-md bg-amber-600 hover:bg-amber-500 disabled:bg-slate-800 disabled:text-slate-500 text-xs font-medium transition shrink-0"
-                  >
-                    Nominate
-                  </button>
-                ) : (
+                {!isAuction && (
                   <button
                     disabled={!isMyTurn}
-                    onClick={() =>
-                      sendWs({ type: "pick_player", player_id: p.player_id })
-                    }
+                    onClick={() => send({ type: "pick_player", player_id: p.player_id })}
                     className="px-3 py-1.5 rounded-md bg-emerald-600 hover:bg-emerald-500 disabled:bg-slate-800 disabled:text-slate-500 text-xs font-medium transition shrink-0"
                   >
                     Draft
@@ -534,9 +546,9 @@ export function DraftRoomPage({
           </div>
         </div>
 
-        {/* Right Column: My Squad + Pick Board + Chat (5 cols) */}
+        {/* Right Column (5 cols) */}
         <div className="lg:col-span-5 space-y-5">
-          {/* My Squad & Minimums */}
+          {/* My Squad */}
           <div className="bg-slate-900 border border-slate-800 rounded-xl p-4 space-y-3">
             <div className="flex items-center justify-between">
               <h2 className="text-sm font-semibold text-white">
@@ -562,7 +574,7 @@ export function DraftRoomPage({
                 );
               })}
             </div>
-            <ul className="max-h-36 overflow-y-auto text-xs divide-y divide-slate-800/60">
+            <ul className="max-h-32 overflow-y-auto text-xs divide-y divide-slate-800/60">
               {myPicks.map((pk) => (
                 <li key={pk.pick_number} className="py-1.5 flex justify-between">
                   <span className="text-slate-200">
@@ -570,16 +582,43 @@ export function DraftRoomPage({
                   </span>
                   <span className="text-slate-400">
                     {pk.primary_role} ({pk.primary_overall})
+                    {pk.price ? ` · ${pk.price}` : ""}
                   </span>
                 </li>
               ))}
             </ul>
           </div>
 
-          {/* Live Pick Board */}
+          {/* All Teams Budgets / Rosters */}
           <div className="bg-slate-900 border border-slate-800 rounded-xl p-4 space-y-2">
-            <h2 className="text-sm font-semibold text-white">Recent Picks</h2>
-            <ul className="max-h-40 overflow-y-auto text-xs divide-y divide-slate-800/60">
+            <h2 className="text-sm font-semibold text-white">League Teams</h2>
+            <ul className="text-xs divide-y divide-slate-800/60">
+              {draftState.teams.map((t) => {
+                const count = draftState.picks.filter((p) => p.team_id === t.id).length;
+                return (
+                  <li key={t.id} className="py-1.5 flex justify-between">
+                    <span className="text-slate-200 font-medium">{t.team_name}</span>
+                    <span className="text-slate-400">
+                      {count}/{draftState.rules.squad_size}
+                      {isAuction && auc ? ` · Budget ${auc.team_budgets[t.id] ?? 0}` : ""}
+                    </span>
+                  </li>
+                );
+              })}
+            </ul>
+          </div>
+
+          {/* Activity & Pick Board */}
+          <div className="bg-slate-900 border border-slate-800 rounded-xl p-4 space-y-2">
+            <h2 className="text-sm font-semibold text-white">Live Feed & Picks</h2>
+            {activityFeed.length > 0 && (
+              <ul className="max-h-24 overflow-y-auto text-[11px] text-amber-300 space-y-0.5 pb-1 border-b border-slate-800">
+                {activityFeed.slice(0, 6).map((line, i) => (
+                  <li key={i}>{line}</li>
+                ))}
+              </ul>
+            )}
+            <ul className="max-h-32 overflow-y-auto text-xs divide-y divide-slate-800/60">
               {[...draftState.picks].reverse().map((pk) => {
                 const team = draftState.teams.find((t) => t.id === pk.team_id);
                 return (
@@ -587,7 +626,7 @@ export function DraftRoomPage({
                     <span className="text-slate-300 truncate">
                       <strong className="text-emerald-400">#{pk.pick_number}</strong>{" "}
                       {team?.team_name}: <strong className="text-white">{pk.player_name}</strong>
-                      {pk.is_auto_pick ? " (auto)" : ""}
+                      {pk.price ? ` (${pk.price})` : pk.is_auto_pick ? " (auto)" : ""}
                     </span>
                     <span className="text-slate-400 shrink-0">{pk.primary_role}</span>
                   </li>
@@ -602,7 +641,7 @@ export function DraftRoomPage({
           {/* Draft Chat */}
           <div className="bg-slate-900 border border-slate-800 rounded-xl p-4 space-y-2">
             <h2 className="text-sm font-semibold text-white">Draft Chat</h2>
-            <div className="h-32 overflow-y-auto space-y-1 text-xs bg-slate-950 rounded-lg p-2.5 border border-slate-800">
+            <div className="h-28 overflow-y-auto space-y-1 text-xs bg-slate-950 rounded-lg p-2.5 border border-slate-800">
               {draftState.chat.map((c) => (
                 <div key={c.id}>
                   <span className="font-semibold text-emerald-400">{c.username}: </span>

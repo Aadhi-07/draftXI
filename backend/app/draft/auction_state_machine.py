@@ -11,12 +11,14 @@ class AuctionDraftState:
     role_minimums: dict[str, int]
     budget: int = 100
     min_bid: int = 1
+    min_increment: int = 1
     status: str = "ACTIVE"  # ACTIVE | PAUSED | COMPLETED
     nominator_idx: int = 0
     nominated_player: DraftCandidate | None = None
     current_bid: int = 0
     highest_bidder_team_id: str | None = None
     picked_player_ids: set[str] = field(default_factory=set)
+    unsold_player_ids: set[str] = field(default_factory=set)
     team_rosters: dict[str, list[DraftCandidate]] = field(default_factory=dict)
     team_budgets: dict[str, int] = field(default_factory=dict)
 
@@ -74,6 +76,18 @@ class AuctionDraftState:
         self.current_bid = bid
         self.highest_bidder_team_id = team_id
 
+    def server_nominate(self, candidate: DraftCandidate) -> None:
+        """Server-driven nomination: put candidate on the block at base price with no leader."""
+        if self.status != "ACTIVE":
+            raise DraftRuleError(f"Cannot nominate when auction is {self.status}.")
+        if self.nominated_player is not None:
+            raise DraftRuleError("A player is already on the block.")
+        if candidate.player_id in self.picked_player_ids:
+            raise DraftRuleError("Player has already been drafted.")
+        self.nominated_player = candidate
+        self.current_bid = self.min_bid
+        self.highest_bidder_team_id = None
+
     def place_bid(self, team_id: str, amount: int) -> None:
         if self.status != "ACTIVE":
             raise DraftRuleError(f"Cannot bid when auction is {self.status}.")
@@ -81,8 +95,13 @@ class AuctionDraftState:
             raise DraftRuleError("No player is currently on the block.")
         if team_id == self.highest_bidder_team_id:
             raise DraftRuleError("You already hold the highest bid.")
-        if amount <= self.current_bid:
-            raise DraftRuleError(f"Bid must exceed current bid ({self.current_bid}).")
+        min_required = (
+            self.current_bid
+            if self.highest_bidder_team_id is None
+            else self.current_bid + self.min_increment
+        )
+        if amount < min_required:
+            raise DraftRuleError(f"Bid must be at least {min_required}.")
         if amount > self.max_bid_for_team(team_id):
             raise DraftRuleError("Bid exceeds your max allowable bid to complete your squad.")
         if not self.can_team_pick_role(team_id, self.nominated_player.primary_role):
@@ -90,6 +109,16 @@ class AuctionDraftState:
 
         self.current_bid = amount
         self.highest_bidder_team_id = team_id
+
+    def mark_unsold(self) -> DraftCandidate:
+        if self.nominated_player is None:
+            raise DraftRuleError("No active lot to mark unsold.")
+        player = self.nominated_player
+        self.unsold_player_ids.add(player.player_id)
+        self.nominated_player = None
+        self.current_bid = 0
+        self.highest_bidder_team_id = None
+        return player
 
     def close_lot(self) -> tuple[str, DraftCandidate, int]:
         if self.nominated_player is None or self.highest_bidder_team_id is None:

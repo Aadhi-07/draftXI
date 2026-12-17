@@ -7,6 +7,7 @@ from sqlalchemy import (
     Enum,
     ForeignKey,
     Integer,
+    JSON,
     SmallInteger,
     String,
     Text,
@@ -14,6 +15,7 @@ from sqlalchemy import (
     Uuid,
     func,
 )
+from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.core.database import Base
@@ -47,6 +49,9 @@ class DraftSession(Base):
     nominated_player_id: Mapped[uuid.UUID | None] = mapped_column(Uuid, nullable=True)
     current_bid: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
     highest_bidder_team_id: Mapped[uuid.UUID | None] = mapped_column(Uuid, nullable=True)
+    unsold_player_ids: Mapped[list[str]] = mapped_column(
+        JSON().with_variant(JSONB(), "postgresql"), nullable=False, default=list
+    )
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), nullable=False, server_default=func.now()
     )

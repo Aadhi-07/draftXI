@@ -1,4 +1,6 @@
+import asyncio
 import uuid
+from datetime import UTC, datetime
 from typing import Any
 
 from fastapi import APIRouter, Depends, HTTPException, Query, WebSocket, WebSocketDisconnect, status
@@ -14,6 +16,8 @@ from app.models.league import LeagueTeam
 from app.models.user import User
 
 router = APIRouter(tags=["draft"])
+
+HEARTBEAT_INTERVAL_SECONDS = 20
 
 
 @router.post("/api/leagues/{league_id}/draft/start")
@@ -78,13 +82,22 @@ async def draft_websocket(
         initial_state = await draft_manager.serialize_state(db, league_id)
 
     await draft_manager.connect(league_id, websocket)
+
+    async def _heartbeat() -> None:
+        while True:
+            await asyncio.sleep(HEARTBEAT_INTERVAL_SECONDS)
+            await websocket.send_json(
+                {"type": "ping", "server_time": datetime.now(UTC).isoformat()}
+            )
+
+    hb_task = asyncio.create_task(_heartbeat())
     try:
         await websocket.send_json(initial_state)
         while True:
             data = await websocket.receive_json()
             msg_type = data.get("type")
             try:
-                if msg_type == "pick_player":
+                if msg_type in ("pick_player", "pick"):
                     pid_raw = data.get("player_id")
                     if not pid_raw:
                         raise DraftRuleError("player_id is required.")
@@ -93,18 +106,7 @@ async def draft_websocket(
                         user_id=user.id,
                         player_id=uuid.UUID(str(pid_raw)),
                     )
-                elif msg_type == "nominate":
-                    pid_raw = data.get("player_id")
-                    if not pid_raw:
-                        raise DraftRuleError("player_id is required.")
-                    ob = data.get("opening_bid")
-                    await draft_manager.nominate_player(
-                        league_id=league_id,
-                        user_id=user.id,
-                        player_id=uuid.UUID(str(pid_raw)),
-                        opening_bid=int(ob) if ob is not None else None,
-                    )
-                elif msg_type == "place_bid":
+                elif msg_type in ("place_bid", "bid"):
                     amt = data.get("amount")
                     if amt is None:
                         raise DraftRuleError("amount is required.")
@@ -113,6 +115,8 @@ async def draft_websocket(
                         user_id=user.id,
                         amount=int(amt),
                     )
+                elif msg_type == "skip_player":
+                    await draft_manager.skip_player(league_id, user)
                 elif msg_type == "close_lot":
                     await draft_manager.close_auction_lot(league_id=league_id)
                 elif msg_type == "pause_draft":
@@ -121,6 +125,10 @@ async def draft_websocket(
                     await draft_manager.pause_or_resume(league_id, user, pause=False)
                 elif msg_type == "chat":
                     await draft_manager.add_chat(league_id, user, str(data.get("message", "")))
+                elif msg_type == "ping":
+                    await websocket.send_json(
+                        {"type": "pong", "server_time": datetime.now(UTC).isoformat()}
+                    )
                 else:
                     await websocket.send_json(
                         {"type": "error", "detail": f"Unknown message type: {msg_type}"}
@@ -128,4 +136,7 @@ async def draft_websocket(
             except (DraftRuleError, ValueError) as exc:
                 await websocket.send_json({"type": "error", "detail": str(exc)})
     except WebSocketDisconnect:
+        pass
+    finally:
+        hb_task.cancel()
         draft_manager.disconnect(league_id, websocket)

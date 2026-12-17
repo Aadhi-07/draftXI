@@ -12,6 +12,7 @@ from app.api.routes.season import season_scheduler_loop
 from app.core.config import get_settings
 from app.core.database import async_session_maker, get_db, wait_for_db
 from app.core.redis import close_redis
+from app.draft.manager import draft_manager
 from app.models.player import RatingSnapshot
 
 logger = logging.getLogger(__name__)
@@ -35,9 +36,12 @@ async def lifespan(_app: FastAPI):
             logger.info("Available rating snapshots at startup: %s", [s.value for s in snaps])
     except Exception as exc:
         logger.warning("Could not query rating snapshots at startup: %s", exc)
+    draft_manager.start_bus_listener()
+    await draft_manager.recover_active_timers()
     scheduler_task = asyncio.create_task(season_scheduler_loop())
     yield
     scheduler_task.cancel()
+    await draft_manager.stop_bus_listener()
     await close_redis()
 
 

@@ -20,6 +20,8 @@ class LeagueRules(BaseModel):
     pick_timer_seconds: int = Field(default=60, ge=15, le=300)
     draft_type: str = Field(default="snake", pattern=r"^(snake|auction)$")
     auction_budget: int = Field(default=100, ge=50, le=1000)
+    auction_order: str = Field(default="overall", pattern=r"^(overall|random)$")
+    auction_min_increment: int = Field(default=1, ge=1, le=20)
 
 
 class LeagueCreate(BaseModel):

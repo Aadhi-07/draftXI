@@ -94,6 +94,7 @@ export interface DraftPickItem {
   player_name: string;
   primary_role: string;
   primary_overall: number;
+  price?: number | null;
   is_auto_pick: boolean;
 }
 
@@ -113,6 +114,7 @@ export interface DraftState {
   draft_type?: "snake" | "auction";
   rules: LeagueRules;
   auction?: {
+    phase: "NOMINATING" | "BIDDING" | "COMPLETED";
     nominator_team_id: string | null;
     nominated_player: {
       player_id: string;
@@ -121,9 +123,11 @@ export interface DraftState {
       primary_overall: number;
     } | null;
     current_bid: number;
+    min_increment: number;
     highest_bidder_team_id: string | null;
     team_budgets: Record<string, number>;
     max_bids: Record<string, number>;
+    can_bid_roles: Record<string, boolean>;
   } | null;
   session: {
     id: string;

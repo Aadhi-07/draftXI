@@ -85,15 +85,35 @@ export function SeasonPage({ token, leagueId, currentUser, onBack }: SeasonPageP
   }, [token, leagueId]);
 
   useEffect(() => {
-    const ws = new WebSocket(getSeasonWsUrl(leagueId, token));
-    ws.onmessage = (evt) => {
-      const msg = JSON.parse(evt.data);
-      if (msg.type === "fixture_completed") {
-        setNotice(`Match completed: ${msg.result_summary}`);
-        void loadAll();
-      }
+    let cancelled = false;
+    let ws: WebSocket | null = null;
+    let reconnectTimer: number | undefined;
+
+    function connect() {
+      ws = new WebSocket(getSeasonWsUrl(leagueId, token));
+      ws.onmessage = (evt) => {
+        if (cancelled) return;
+        const msg = JSON.parse(evt.data);
+        if (msg.type === "fixture_completed") {
+          setNotice(`Match completed: ${msg.result_summary}`);
+          void loadAll();
+        }
+      };
+      ws.onclose = () => {
+        if (!cancelled) {
+          reconnectTimer = window.setTimeout(connect, 3000);
+        }
+      };
+    }
+
+    connect();
+    const pollId = window.setInterval(() => void loadAll(), 15000);
+    return () => {
+      cancelled = true;
+      if (reconnectTimer) window.clearTimeout(reconnectTimer);
+      window.clearInterval(pollId);
+      ws?.close();
     };
-    return () => ws.close();
   }, [leagueId, token]);
 
   function openLineupEditor(fx: FixtureItem) {
