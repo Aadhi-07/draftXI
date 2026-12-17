@@ -33,7 +33,7 @@ services:
       DATABASE_URL: ${DATABASE_URL:-postgresql+asyncpg://draftxi:draftxi_dev_password@postgres:5432/draftxi}
       REDIS_URL: ${REDIS_URL:-redis://redis:6379/0}
       JWT_SECRET_KEY: ${JWT_SECRET_KEY:-dev-secret-key-change-me-in-production}
-      CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:5173,http://127.0.0.1:5173}
+      CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:5173,http://127.0.0.1:5173,https://draft-11.vercel.app}
     ports:
       - "8000:8000"
     volumes:

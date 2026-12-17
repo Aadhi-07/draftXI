@@ -1,4 +1,5 @@
 import asyncio
+import logging
 from contextlib import asynccontextmanager
 
 from fastapi import Depends, FastAPI, HTTPException, status
@@ -12,11 +13,20 @@ from app.core.config import get_settings
 from app.core.database import get_db, wait_for_db
 from app.core.redis import close_redis
 
+logger = logging.getLogger(__name__)
+
+CORS_ORIGIN_REGEX = r"https://draft-11-.*-aadhithiyas-projects\.vercel\.app"
+
 settings = get_settings()
 
 
 @asynccontextmanager
 async def lifespan(_app: FastAPI):
+    logger.info(
+        "Configured CORS allow_origins=%s allow_origin_regex=%s",
+        settings.cors_origins_list,
+        CORS_ORIGIN_REGEX,
+    )
     await wait_for_db()
     scheduler_task = asyncio.create_task(season_scheduler_loop())
     yield
@@ -26,9 +36,11 @@ async def lifespan(_app: FastAPI):
 
 app = FastAPI(title=settings.APP_NAME, version="0.1.0", lifespan=lifespan)
 
+# Outermost middleware so error responses also carry CORS headers
 app.add_middleware(
     CORSMiddleware,
     allow_origins=settings.cors_origins_list,
+    allow_origin_regex=CORS_ORIGIN_REGEX,
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],

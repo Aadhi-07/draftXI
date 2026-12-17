@@ -51,7 +51,7 @@ class Settings(BaseSettings):
     JWT_ALGORITHM: str = "HS256"
     JWT_ACCESS_TOKEN_EXPIRE_MINUTES: int = 1440
 
-    CORS_ORIGINS: str = "http://localhost:5173,http://127.0.0.1:5173"
+    CORS_ORIGINS: str = "http://localhost:5173,http://127.0.0.1:5173,https://draft-11.vercel.app"
 
     @field_validator("DATABASE_URL", mode="before")
     @classmethod
@@ -60,7 +60,11 @@ class Settings(BaseSettings):
 
     @property
     def cors_origins_list(self) -> list[str]:
-        return [origin.strip() for origin in self.CORS_ORIGINS.split(",") if origin.strip()]
+        return [
+            cleaned
+            for origin in self.CORS_ORIGINS.split(",")
+            if (cleaned := origin.strip().rstrip("/"))
+        ]
 
 
 @lru_cache
