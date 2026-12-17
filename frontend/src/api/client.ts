@@ -128,6 +128,10 @@ export interface DraftState {
     team_budgets: Record<string, number>;
     max_bids: Record<string, number>;
     can_bid_roles: Record<string, boolean>;
+    passed_user_ids?: string[];
+    passed_team_ids?: string[];
+    ineligible_team_ids?: string[];
+    ineligible_user_ids?: string[];
   } | null;
   session: {
     id: string;

@@ -115,6 +115,8 @@ async def draft_websocket(
                         user_id=user.id,
                         amount=int(amt),
                     )
+                elif msg_type == "pass":
+                    await draft_manager.pass_lot(league_id=league_id, user_id=user.id)
                 elif msg_type == "skip_player":
                     await draft_manager.skip_player(league_id, user)
                 elif msg_type == "close_lot":

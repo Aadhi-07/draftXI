@@ -101,6 +101,7 @@ def main() -> None:
 
     engine, session_maker, league_id, tokens = asyncio.run(setup_db())
     redis_mod._redis_client = None
+    manager_mod.NEXT_LOT_DELAY_SECONDS = 0.0
 
     with TestClient(app) as client:
         sockets = [

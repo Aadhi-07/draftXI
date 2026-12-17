@@ -22,6 +22,7 @@ class LeagueRules(BaseModel):
     auction_budget: int = Field(default=100, ge=50, le=1000)
     auction_order: str = Field(default="overall", pattern=r"^(overall|random)$")
     auction_min_increment: int = Field(default=1, ge=1, le=20)
+    recycle_unsold_players: bool = Field(default=True)
 
 
 class LeagueCreate(BaseModel):

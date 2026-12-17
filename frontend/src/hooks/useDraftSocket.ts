@@ -3,11 +3,18 @@ import { DraftChatItem, DraftState, getDraftWsUrl } from "../api/client";
 
 export type SocketStatus = "connecting" | "connected" | "reconnecting";
 
+export interface SoldBanner {
+  player_name: string;
+  team_name: string;
+  price: number;
+}
+
 interface UseDraftSocketResult {
   draftState: DraftState | null;
   socketStatus: SocketStatus;
   serverOffsetMs: number;
   auctionCall: string | null;
+  soldBanner: SoldBanner | null;
   activityFeed: string[];
   error: string | null;
   send: (payload: Record<string, unknown>) => void;
@@ -19,6 +26,7 @@ export function useDraftSocket(leagueId: string, token: string): UseDraftSocketR
   const [socketStatus, setSocketStatus] = useState<SocketStatus>("connecting");
   const [serverOffsetMs, setServerOffsetMs] = useState(0);
   const [auctionCall, setAuctionCall] = useState<string | null>(null);
+  const [soldBanner, setSoldBanner] = useState<SoldBanner | null>(null);
   const [activityFeed, setActivityFeed] = useState<string[]>([]);
   const [error, setError] = useState<string | null>(null);
 
@@ -52,8 +60,12 @@ export function useDraftSocket(leagueId: string, token: string): UseDraftSocketR
         }
 
         if (msg.type === "draft_state") {
-          setDraftState(msg as DraftState);
+          const nextState = msg as DraftState;
+          setDraftState(nextState);
           setAuctionCall(null);
+          if (nextState.auction?.nominated_player) {
+            setSoldBanner(null);
+          }
         } else if (msg.type === "chat_message") {
           setDraftState((prev) =>
             prev
@@ -63,13 +75,21 @@ export function useDraftSocket(leagueId: string, token: string): UseDraftSocketR
         } else if (msg.type === "bid_placed") {
           setAuctionCall(null);
           pushActivity(`${msg.team_name} bid ${msg.amount}`);
+        } else if (msg.type === "user_passed") {
+          pushActivity(`${msg.team_name || msg.username} passed`);
         } else if (msg.type === "auction_call") {
           setAuctionCall(msg.call === "going_once" ? "GOING ONCE!" : "GOING TWICE!");
         } else if (msg.type === "lot_sold") {
           setAuctionCall(null);
+          setSoldBanner({
+            player_name: msg.player_name,
+            team_name: msg.team_name,
+            price: msg.price,
+          });
           pushActivity(`SOLD: ${msg.player_name} to ${msg.team_name} for ${msg.price}`);
         } else if (msg.type === "lot_unsold") {
           setAuctionCall(null);
+          setSoldBanner(null);
           pushActivity(`UNSOLD: ${msg.player_name}`);
         } else if (msg.type === "error") {
           setError(msg.detail || "Draft action rejected");
@@ -107,6 +127,7 @@ export function useDraftSocket(leagueId: string, token: string): UseDraftSocketR
     socketStatus,
     serverOffsetMs,
     auctionCall,
+    soldBanner,
     activityFeed,
     error,
     send,

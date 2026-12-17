@@ -48,6 +48,7 @@ export function DraftRoomPage({
     socketStatus,
     serverOffsetMs,
     auctionCall,
+    soldBanner,
     activityFeed,
     error: wsError,
     send,
@@ -169,13 +170,26 @@ export function DraftRoomPage({
   const myBudget = myTeam && auc ? auc.team_budgets[myTeam.id] ?? 0 : 0;
   const canBidRole = myTeam && auc ? auc.can_bid_roles?.[myTeam.id] ?? true : false;
   const isLeading = Boolean(myTeam && auc && auc.highest_bidder_team_id === myTeam.id);
+  const passedTeamIds = new Set(auc?.passed_team_ids ?? []);
+  const ineligibleTeamIds = new Set(auc?.ineligible_team_ids ?? []);
+  const hasPassed = Boolean(myTeam && passedTeamIds.has(myTeam.id));
+  const isIneligible = Boolean(myTeam && ineligibleTeamIds.has(myTeam.id));
   const canBidMin =
     isAuction &&
     draftState.session.status === "ACTIVE" &&
     Boolean(auc?.nominated_player) &&
     !isLeading &&
+    !hasPassed &&
+    !isIneligible &&
     canBidRole &&
     myMaxBid >= minNextBid;
+  const canPass =
+    isAuction &&
+    draftState.session.status === "ACTIVE" &&
+    Boolean(auc?.nominated_player) &&
+    !isLeading &&
+    !hasPassed &&
+    !isIneligible;
 
   function handleChatSubmit(e: FormEvent) {
     e.preventDefault();
@@ -297,6 +311,15 @@ export function DraftRoomPage({
         </div>
       )}
 
+      {soldBanner && (
+        <div className="rounded-xl bg-emerald-950/70 border border-emerald-500 px-5 py-3.5 flex flex-wrap items-center justify-between gap-2 animate-pulse">
+          <div className="text-sm font-bold text-emerald-300">
+            SOLD! {soldBanner.player_name} &rarr; {soldBanner.team_name} for {soldBanner.price}
+          </div>
+          <span className="text-xs text-emerald-400">Next lot coming up...</span>
+        </div>
+      )}
+
       {/* Server-Driven Auction Block */}
       {isAuction && auc && draftState.session.status !== "COMPLETED" && (
         <div className="bg-slate-900 border border-amber-700/70 rounded-xl p-5 space-y-4">
@@ -368,8 +391,22 @@ export function DraftRoomPage({
                   Custom
                 </button>
               </form>
+              <button
+                type="button"
+                disabled={!canPass}
+                onClick={() => send({ type: "pass" })}
+                className="px-3.5 py-2 rounded-lg bg-rose-700/80 hover:bg-rose-600 disabled:bg-slate-800 disabled:text-slate-500 text-xs font-semibold transition"
+              >
+                {hasPassed ? "Passed" : "Pass"}
+              </button>
             </div>
           </div>
+
+          {hasPassed && (
+            <div className="text-xs font-medium text-amber-300 bg-amber-950/50 border border-amber-800/70 rounded-lg px-3 py-1.5">
+              You passed on this lot. Bidding is locked until the next player.
+            </div>
+          )}
 
           {nominatedFull && (
             <div className="bg-slate-950 border border-slate-800 rounded-lg p-3 text-xs grid sm:grid-cols-4 gap-2 text-slate-300">
@@ -595,9 +632,29 @@ export function DraftRoomPage({
             <ul className="text-xs divide-y divide-slate-800/60">
               {draftState.teams.map((t) => {
                 const count = draftState.picks.filter((p) => p.team_id === t.id).length;
+                const isTeamLeader = isAuction && auc?.highest_bidder_team_id === t.id;
+                const isTeamPassed = isAuction && passedTeamIds.has(t.id);
+                const isTeamIneligible = isAuction && ineligibleTeamIds.has(t.id);
                 return (
-                  <li key={t.id} className="py-1.5 flex justify-between">
-                    <span className="text-slate-200 font-medium">{t.team_name}</span>
+                  <li key={t.id} className="py-1.5 flex items-center justify-between gap-2">
+                    <div className="flex items-center gap-1.5">
+                      <span className="text-slate-200 font-medium">{t.team_name}</span>
+                      {isTeamLeader && (
+                        <span className="text-[10px] px-1.5 py-0.5 rounded bg-emerald-950 text-emerald-300 border border-emerald-800">
+                          Leader
+                        </span>
+                      )}
+                      {isTeamPassed && (
+                        <span className="text-[10px] px-1.5 py-0.5 rounded bg-amber-950 text-amber-300 border border-amber-800">
+                          Passed
+                        </span>
+                      )}
+                      {!isTeamPassed && isTeamIneligible && (
+                        <span className="text-[10px] px-1.5 py-0.5 rounded bg-slate-800 text-slate-400 border border-slate-700">
+                          Can&apos;t bid
+                        </span>
+                      )}
+                    </div>
                     <span className="text-slate-400">
                       {count}/{draftState.rules.squad_size}
                       {isAuction && auc ? ` · Budget ${auc.team_budgets[t.id] ?? 0}` : ""}

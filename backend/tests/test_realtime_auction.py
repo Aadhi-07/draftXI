@@ -88,6 +88,8 @@ async def auction_env(monkeypatch: pytest.MonkeyPatch):
 
     for task in mgr._timers.values():
         task.cancel()
+    for task in mgr._next_lot_tasks.values():
+        task.cancel()
     await engine.dispose()
 
 
@@ -158,3 +160,167 @@ async def test_reconnect_snapshot_and_timer_recovery(auction_env) -> None:
     assert league_id in mgr2._timers
     for task in mgr2._timers.values():
         task.cancel()
+
+
+@pytest.mark.asyncio
+async def test_highest_bidder_at_deadline_gets_player_once(
+    auction_env, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(manager_mod, "NEXT_LOT_DELAY_SECONDS", 0.0)
+    monkeypatch.setattr(manager_mod, "GOING_CALL_DELAY_SECONDS", 0.0)
+    mgr, session_maker, league_id, user_ids, team_ids = auction_env
+    async with session_maker() as db:
+        comm = await db.get(User, user_ids[0])
+        assert comm is not None
+        await mgr.start_draft(db, league_id, comm)
+
+    await mgr.place_bid(league_id, user_ids[1], 7)
+    async with session_maker() as db:
+        sess = await db.scalar(
+            manager_mod.select(DraftSession).where(DraftSession.league_id == league_id)
+        )
+        assert sess is not None
+        sess.pick_deadline = datetime.now(UTC) - timedelta(seconds=1)
+        await db.commit()
+
+    await mgr.auto_pick_if_expired(league_id)
+
+    async with session_maker() as db:
+        state = await mgr.serialize_state(db, league_id)
+        assert len(state["picks"]) == 1
+        assert state["picks"][0]["team_id"] == str(team_ids[1])
+        assert state["picks"][0]["price"] == 7
+        assert state["auction"]["team_budgets"][str(team_ids[1])] == 13
+
+
+@pytest.mark.asyncio
+async def test_leader_cannot_pass_and_passed_user_blocked_until_next_lot(
+    auction_env, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(manager_mod, "NEXT_LOT_DELAY_SECONDS", 0.0)
+    mgr, session_maker, league_id, user_ids, _ = auction_env
+    async with session_maker() as db:
+        comm = await db.get(User, user_ids[0])
+        assert comm is not None
+        await mgr.start_draft(db, league_id, comm)
+
+    await mgr.place_bid(league_id, user_ids[1], 4)
+    with pytest.raises(DraftRuleError, match="leader cannot pass"):
+        await mgr.pass_lot(league_id, user_ids[1])
+
+    await mgr.pass_lot(league_id, user_ids[2])
+    with pytest.raises(DraftRuleError, match="already passed"):
+        await mgr.place_bid(league_id, user_ids[2], 5)
+
+    # Close lot -> user_ids[2] can bid on the next lot
+    await mgr.close_auction_lot(league_id)
+    state = await mgr.place_bid(league_id, user_ids[2], 2)
+    assert state["auction"]["current_bid"] == 2
+
+
+@pytest.mark.asyncio
+async def test_all_others_pass_sells_immediately_to_leader(
+    auction_env, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(manager_mod, "NEXT_LOT_DELAY_SECONDS", 0.0)
+    mgr, session_maker, league_id, user_ids, team_ids = auction_env
+    async with session_maker() as db:
+        comm = await db.get(User, user_ids[0])
+        assert comm is not None
+        await mgr.start_draft(db, league_id, comm)
+
+    await mgr.place_bid(league_id, user_ids[1], 6)
+    await mgr.pass_lot(league_id, user_ids[0])
+    await mgr.pass_lot(league_id, user_ids[2])
+    state = await mgr.pass_lot(league_id, user_ids[3])
+
+    assert len(state["picks"]) == 1
+    assert state["picks"][0]["team_id"] == str(team_ids[1])
+    assert state["picks"][0]["price"] == 6
+    assert state["auction"]["nominated_player"]["name"] == "Player 1"
+
+
+@pytest.mark.asyncio
+async def test_everyone_passes_no_bids_marks_unsold_immediately(
+    auction_env, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(manager_mod, "NEXT_LOT_DELAY_SECONDS", 0.0)
+    mgr, session_maker, league_id, user_ids, _ = auction_env
+    async with session_maker() as db:
+        comm = await db.get(User, user_ids[0])
+        assert comm is not None
+        await mgr.start_draft(db, league_id, comm)
+
+    await mgr.pass_lot(league_id, user_ids[0])
+    await mgr.pass_lot(league_id, user_ids[1])
+    await mgr.pass_lot(league_id, user_ids[2])
+    state = await mgr.pass_lot(league_id, user_ids[3])
+
+    assert len(state["picks"]) == 0
+    assert state["auction"]["nominated_player"]["name"] == "Player 1"
+
+
+@pytest.mark.asyncio
+async def test_concurrent_timer_expiry_and_pass_records_only_one_sale(
+    auction_env, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(manager_mod, "NEXT_LOT_DELAY_SECONDS", 0.0)
+    monkeypatch.setattr(manager_mod, "GOING_CALL_DELAY_SECONDS", 0.0)
+    mgr, session_maker, league_id, user_ids, team_ids = auction_env
+    async with session_maker() as db:
+        comm = await db.get(User, user_ids[0])
+        assert comm is not None
+        await mgr.start_draft(db, league_id, comm)
+
+    await mgr.place_bid(league_id, user_ids[1], 5)
+    await mgr.pass_lot(league_id, user_ids[0])
+    await mgr.pass_lot(league_id, user_ids[2])
+
+    async with session_maker() as db:
+        sess = await db.scalar(
+            manager_mod.select(DraftSession).where(DraftSession.league_id == league_id)
+        )
+        assert sess is not None
+        sess.pick_deadline = datetime.now(UTC) - timedelta(seconds=1)
+        await db.commit()
+
+    await asyncio.gather(
+        mgr.auto_pick_if_expired(league_id),
+        mgr.pass_lot(league_id, user_ids[3]),
+        return_exceptions=True,
+    )
+
+    async with session_maker() as db:
+        state = await mgr.serialize_state(db, league_id)
+        assert len(state["picks"]) == 1
+        assert state["picks"][0]["team_id"] == str(team_ids[1])
+        assert state["picks"][0]["price"] == 5
+
+
+@pytest.mark.asyncio
+async def test_insufficient_budget_user_is_auto_passed_and_does_not_block_early_close(
+    auction_env, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(manager_mod, "NEXT_LOT_DELAY_SECONDS", 0.0)
+    mgr, session_maker, league_id, user_ids, team_ids = auction_env
+    async with session_maker() as db:
+        comm = await db.get(User, user_ids[0])
+        assert comm is not None
+        await mgr.start_draft(db, league_id, comm)
+
+    # Lot 0: user_ids[3] buys Player 0 for 18 (max_bid on 1st slot out of 20 budget, leaving 2 for 2 slots -> max_bid=1)
+    await mgr.place_bid(league_id, user_ids[3], 18)
+    await mgr.pass_lot(league_id, user_ids[0])
+    await mgr.pass_lot(league_id, user_ids[1])
+    await mgr.pass_lot(league_id, user_ids[2])
+
+    # Lot 1: user_ids[1] bids 5 -> next min bid is 6. user_ids[3] only has max_bid 1, so is ineligible!
+    state = await mgr.place_bid(league_id, user_ids[1], 5)
+    assert str(team_ids[3]) in state["auction"]["ineligible_team_ids"]
+
+    # Only user_ids[0] and user_ids[2] need to pass; user_ids[3] does not block early close!
+    await mgr.pass_lot(league_id, user_ids[0])
+    final_state = await mgr.pass_lot(league_id, user_ids[2])
+    assert len(final_state["picks"]) == 2
+    assert final_state["picks"][1]["team_id"] == str(team_ids[1])
+    assert final_state["picks"][1]["price"] == 5

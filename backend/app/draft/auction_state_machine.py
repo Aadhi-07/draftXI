@@ -54,6 +54,29 @@ class AuctionDraftState:
         )
         return unmet_after <= remaining_slots
 
+    def next_min_bid(self) -> int:
+        if self.highest_bidder_team_id is None:
+            return self.current_bid
+        return self.current_bid + self.min_increment
+
+    def is_team_eligible_for_lot(self, team_id: str) -> bool:
+        if self.status != "ACTIVE" or self.nominated_player is None:
+            return False
+        if len(self.team_rosters[team_id]) >= self.squad_size:
+            return False
+        if not self.can_team_pick_role(team_id, self.nominated_player.primary_role):
+            return False
+        return self.max_bid_for_team(team_id) >= self.next_min_bid()
+
+    def ineligible_team_ids(self) -> set[str]:
+        if self.nominated_player is None:
+            return set()
+        return {
+            tid
+            for tid in self.team_ids
+            if tid != self.highest_bidder_team_id and not self.is_team_eligible_for_lot(tid)
+        }
+
     def nominate(self, team_id: str, candidate: DraftCandidate, opening_bid: int | None = None) -> None:
         if self.status != "ACTIVE":
             raise DraftRuleError(f"Cannot nominate when auction is {self.status}.")
