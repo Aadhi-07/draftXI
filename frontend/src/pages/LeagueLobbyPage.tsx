@@ -19,6 +19,7 @@ export function LeagueLobbyPage({
   onEnterSeason,
 }: LeagueLobbyPageProps) {
   const [league, setLeague] = useState<LeagueDetail | null>(null);
+  const [availableFormats, setAvailableFormats] = useState<MatchFormat[]>(["T20", "ODI", "TEST"]);
   const [editingRules, setEditingRules] = useState(false);
   const [editTimer, setEditTimer] = useState(60);
   const [editFormat, setEditFormat] = useState<MatchFormat>("T20");
@@ -27,8 +28,12 @@ export function LeagueLobbyPage({
 
   async function load() {
     try {
-      const data = await api.getLeague(token, leagueId);
+      const [data, fmtRes] = await Promise.all([
+        api.getLeague(token, leagueId),
+        api.listAvailableFormats(token),
+      ]);
       setLeague(data);
+      setAvailableFormats(fmtRes.available_formats);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Failed to load league");
     }
@@ -165,9 +170,11 @@ export function LeagueLobbyPage({
               onChange={(e) => setEditFormat(e.target.value as MatchFormat)}
               className="px-2.5 py-1.5 rounded bg-slate-950 border border-slate-800 text-slate-200"
             >
-              <option value="T20">T20</option>
-              <option value="ODI">ODI</option>
-              <option value="TEST">Test</option>
+              {(availableFormats.length > 0 ? availableFormats : ["T20", "ODI", "TEST"] as MatchFormat[]).map((f) => (
+                <option key={f} value={f}>
+                  {f === "TEST" ? "Test" : f}
+                </option>
+              ))}
             </select>
           </div>
           <div>

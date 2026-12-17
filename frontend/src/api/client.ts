@@ -340,6 +340,9 @@ export const api = {
       token
     ),
 
+  listAvailableFormats: (token: string) =>
+    request<{ available_formats: MatchFormat[] }>("/api/players/formats", {}, token),
+
   listPlayers: (
     token: string,
     format: MatchFormat = "T20",

@@ -48,6 +48,11 @@ docker compose exec backend pytest
    - `CORS_ORIGINS` (your frontend URL, e.g. your Vercel domain)
 4. Generate a public domain on port `8000` (healthcheck path `/health`).
 5. Deploy `frontend/` to Vercel with `VITE_API_URL` set to your Railway backend URL.
+6. Load all format ratings (`T20`, `ODI`, `TEST`) into Railway Postgres using your Railway Postgres **public** `DATABASE_URL`:
+   ```powershell
+   $env:SYNC_DATABASE_URL="postgresql://USER:PASSWORD@PUBLIC_HOST:PORT/railway"
+   docker compose --profile jobs run --rm -e SYNC_DATABASE_URL data_pipeline python -m pipeline.build_ratings --format all
+   ```
 
 ## Project Phases (All Implemented)
 
@@ -62,8 +67,9 @@ docker compose exec backend pytest
 ## Running Data Pipeline
 
 ```bash
-docker compose --profile jobs run --rm data_pipeline python -m pipeline.ingest_cricsheet --format T20
-docker compose --profile jobs run --rm data_pipeline python -m pipeline.compute_ratings --format T20
-docker compose --profile jobs run --rm data_pipeline python -m pipeline.load_to_db --format T20
-docker compose --profile jobs run --rm data_pipeline python -m pipeline.sanity_check --format ALL --top 10
+# Build all formats (T20, ODI, TEST) and load snapshots to Postgres
+docker compose --profile jobs run --rm data_pipeline python -m pipeline.build_ratings --format all
+
+# Or build a single format (t20 | odi | test | all)
+docker compose --profile jobs run --rm data_pipeline python -m pipeline.build_ratings --format odi --top 10
 ```

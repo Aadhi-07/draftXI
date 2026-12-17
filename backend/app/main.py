@@ -4,14 +4,15 @@ from contextlib import asynccontextmanager
 
 from fastapi import Depends, FastAPI, HTTPException, status
 from fastapi.middleware.cors import CORSMiddleware
-from sqlalchemy import text
+from sqlalchemy import select, text
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.api.routes import auth, draft, leagues, players, season, transactions
 from app.api.routes.season import season_scheduler_loop
 from app.core.config import get_settings
-from app.core.database import get_db, wait_for_db
+from app.core.database import async_session_maker, get_db, wait_for_db
 from app.core.redis import close_redis
+from app.models.player import RatingSnapshot
 
 logger = logging.getLogger(__name__)
 
@@ -28,6 +29,12 @@ async def lifespan(_app: FastAPI):
         CORS_ORIGIN_REGEX,
     )
     await wait_for_db()
+    try:
+        async with async_session_maker() as db:
+            snaps = (await db.scalars(select(RatingSnapshot.format).distinct())).all()
+            logger.info("Available rating snapshots at startup: %s", [s.value for s in snaps])
+    except Exception as exc:
+        logger.warning("Could not query rating snapshots at startup: %s", exc)
     scheduler_task = asyncio.create_task(season_scheduler_loop())
     yield
     scheduler_task.cancel()
@@ -55,12 +62,17 @@ app.include_router(transactions.router)
 
 
 @app.get("/health")
-async def health(db: AsyncSession = Depends(get_db)) -> dict[str, str]:
+async def health(db: AsyncSession = Depends(get_db)) -> dict[str, object]:
     try:
         await db.execute(text("SELECT 1"))
+        snaps = (await db.scalars(select(RatingSnapshot.format).distinct())).all()
     except Exception as exc:
         raise HTTPException(
             status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
             detail="Database unavailable",
         ) from exc
-    return {"status": "ok", "database": "ok"}
+    return {
+        "status": "ok",
+        "database": "ok",
+        "snapshots": sorted(s.value for s in snaps),
+    }

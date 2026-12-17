@@ -313,7 +313,7 @@ class DraftRoomManager:
         if snapshot is None:
             raise HTTPException(
                 status_code=status.HTTP_400_BAD_REQUEST,
-                detail=f"No player ratings snapshot found for {league.format.value}.",
+                detail=f"Ratings not built for {league.format.value} yet.",
             )
 
         random.shuffle(active_teams)

@@ -8,6 +8,7 @@ interface DashboardPageProps {
 
 export function DashboardPage({ token, onSelectLeague }: DashboardPageProps) {
   const [leagues, setLeagues] = useState<League[]>([]);
+  const [availableFormats, setAvailableFormats] = useState<MatchFormat[]>(["T20", "ODI", "TEST"]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
@@ -24,8 +25,18 @@ export function DashboardPage({ token, onSelectLeague }: DashboardPageProps) {
 
   async function loadLeagues() {
     try {
-      const data = await api.listLeagues(token);
+      const [data, fmtRes] = await Promise.all([
+        api.listLeagues(token),
+        api.listAvailableFormats(token),
+      ]);
       setLeagues(data);
+      setAvailableFormats(fmtRes.available_formats);
+      if (
+        fmtRes.available_formats.length > 0 &&
+        !fmtRes.available_formats.includes(format)
+      ) {
+        setFormat(fmtRes.available_formats[0]);
+      }
     } catch (err) {
       setError(err instanceof Error ? err.message : "Failed to load leagues");
     } finally {
@@ -112,15 +123,23 @@ export function DashboardPage({ token, onSelectLeague }: DashboardPageProps) {
           <div className="grid grid-cols-3 gap-3">
             <div>
               <label className="block text-xs text-slate-400 mb-1">Format</label>
-              <select
-                value={format}
-                onChange={(e) => setFormat(e.target.value as MatchFormat)}
-                className="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-800 text-sm focus:border-emerald-500 focus:outline-none"
-              >
-                <option value="T20">T20</option>
-                <option value="ODI">ODI</option>
-                <option value="TEST">Test</option>
-              </select>
+              {availableFormats.length === 0 ? (
+                <div className="px-3 py-2 rounded-lg bg-amber-950/50 border border-amber-800 text-xs text-amber-300">
+                  Ratings not built yet
+                </div>
+              ) : (
+                <select
+                  value={format}
+                  onChange={(e) => setFormat(e.target.value as MatchFormat)}
+                  className="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-800 text-sm focus:border-emerald-500 focus:outline-none"
+                >
+                  {availableFormats.map((f) => (
+                    <option key={f} value={f}>
+                      {f === "TEST" ? "Test" : f}
+                    </option>
+                  ))}
+                </select>
+              )}
             </div>
             <div>
               <label className="block text-xs text-slate-400 mb-1">Draft Type</label>

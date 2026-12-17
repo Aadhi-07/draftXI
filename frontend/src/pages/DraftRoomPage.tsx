@@ -52,6 +52,7 @@ export function DraftRoomPage({
 }: DraftRoomPageProps) {
   const [draftState, setDraftState] = useState<DraftState | null>(null);
   const [players, setPlayers] = useState<PlayerRating[]>([]);
+  const [availableFormats, setAvailableFormats] = useState<MatchFormat[]>(["T20", "ODI", "TEST"]);
   const [viewFormat, setViewFormat] = useState<MatchFormat | null>(null);
   const [roleFilter, setRoleFilter] = useState("");
   const [sortBy, setSortBy] = useState("primary_overall");
@@ -68,10 +69,15 @@ export function DraftRoomPage({
     if (!draftState?.format) return;
     const fmt = viewFormat ?? draftState.format;
     let active = true;
-    api
-      .listPlayers(token, fmt, undefined, undefined, sortBy)
-      .then((list) => {
-        if (active) setPlayers(list);
+    Promise.all([
+      api.listPlayers(token, fmt, undefined, undefined, sortBy),
+      api.listAvailableFormats(token),
+    ])
+      .then(([list, fmtRes]) => {
+        if (active) {
+          setPlayers(list);
+          setAvailableFormats(fmtRes.available_formats);
+        }
       })
       .catch((err) => {
         if (active) setError(err instanceof Error ? err.message : "Failed to load players");
@@ -377,9 +383,11 @@ export function DraftRoomPage({
                 onChange={(e) => setViewFormat(e.target.value as MatchFormat)}
                 className="px-2 py-1.5 rounded-lg bg-slate-950 border border-slate-800 text-xs focus:border-emerald-500 focus:outline-none"
               >
-                <option value="T20">T20</option>
-                <option value="ODI">ODI</option>
-                <option value="TEST">Test</option>
+                {(availableFormats.length > 0 ? availableFormats : [draftState.format]).map((f) => (
+                  <option key={f} value={f}>
+                    {f === "TEST" ? "Test" : f}
+                  </option>
+                ))}
               </select>
               <select
                 value={sortBy}
@@ -473,6 +481,11 @@ export function DraftRoomPage({
           )}
 
           <div className="max-h-[460px] overflow-y-auto divide-y divide-slate-800/70">
+            {players.length === 0 && (
+              <div className="py-6 text-center text-xs text-amber-300">
+                Ratings not built for this format yet.
+              </div>
+            )}
             {filteredPlayers.slice(0, 100).map((p) => (
               <div
                 key={p.player_id}

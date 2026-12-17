@@ -61,6 +61,17 @@ class PlayerRatingOut(BaseModel):
     sample_balls_bowl: int
 
 
+@router.get("/formats")
+async def list_available_formats(
+    db: AsyncSession = Depends(get_db),
+    _user: User = Depends(get_current_user),
+) -> dict[str, list[str]]:
+    rows = (await db.scalars(select(RatingSnapshot.format).distinct())).all()
+    order = {"T20": 0, "ODI": 1, "TEST": 2}
+    available = sorted({r.value for r in rows}, key=lambda f: order.get(f, 99))
+    return {"available_formats": available}
+
+
 @router.get("", response_model=list[PlayerRatingOut])
 async def list_players(
     format: MatchFormat = MatchFormat.T20,
