@@ -82,6 +82,7 @@ class Fixture(Base):
     )
     pitch_type: Mapped[str] = mapped_column(String(16), nullable=False, default="flat")
     scheduled_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
+    lineup_lock_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
     status: Mapped[FixtureStatus] = mapped_column(
         Enum(FixtureStatus, name="fixture_status"), nullable=False, default=FixtureStatus.SCHEDULED
     )
@@ -110,11 +111,17 @@ class Lineup(Base):
     )
 
     id: Mapped[uuid.UUID] = mapped_column(Uuid, primary_key=True, default=uuid.uuid4)
+    league_id: Mapped[uuid.UUID | None] = mapped_column(
+        Uuid, ForeignKey("leagues.id", ondelete="CASCADE"), nullable=True, index=True
+    )
     fixture_id: Mapped[uuid.UUID] = mapped_column(
         Uuid, ForeignKey("fixtures.id", ondelete="CASCADE"), nullable=False, index=True
     )
     team_id: Mapped[uuid.UUID] = mapped_column(
         Uuid, ForeignKey("league_teams.id", ondelete="CASCADE"), nullable=False
+    )
+    user_id: Mapped[uuid.UUID | None] = mapped_column(
+        Uuid, ForeignKey("users.id", ondelete="CASCADE"), nullable=True, index=True
     )
     player_ids: Mapped[list[str]] = mapped_column(
         JSON().with_variant(JSONB(), "postgresql"), nullable=False
@@ -122,6 +129,12 @@ class Lineup(Base):
     bowler_indices: Mapped[list[int]] = mapped_column(
         JSON().with_variant(JSONB(), "postgresql"), nullable=False
     )
+    captain_id: Mapped[str | None] = mapped_column(String(64), nullable=True)
+    vice_captain_id: Mapped[str | None] = mapped_column(String(64), nullable=True)
+    bowling_plan: Mapped[dict[str, Any] | None] = mapped_column(
+        JSON().with_variant(JSONB(), "postgresql"), nullable=True
+    )
+    status: Mapped[str] = mapped_column(String(16), nullable=False, default="DRAFT")
     is_locked: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
     updated_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), nullable=False, server_default=func.now()

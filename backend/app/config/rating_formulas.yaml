@@ -21,6 +21,9 @@ auction_roles:
   all_rounder_min_bat_balls: 120
   all_rounder_min_bowl_balls: 180
 
+lineup_validation:
+  min_bowling_rating: 35
+
 formats:
   T20:
     thresholds:

@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { LineupEditor } from "../components/LineupEditor";
 import {
   api,
   FixtureItem,
@@ -22,8 +23,6 @@ export function SeasonPage({ token, leagueId, currentUser, onBack }: SeasonPageP
   const [myTeamId, setMyTeamId] = useState<string | null>(null);
   const [selectedMatch, setSelectedMatch] = useState<MatchDetail | null>(null);
   const [lineupFixture, setLineupFixture] = useState<FixtureItem | null>(null);
-  const [selectedXi, setSelectedXi] = useState<string[]>([]);
-  const [selectedBowlers, setSelectedBowlers] = useState<number[]>([]);
   const [freeAgents, setFreeAgents] = useState<
     { player_id: string; name: string; primary_role: string; primary_overall: number }[]
   >([]);
@@ -97,6 +96,9 @@ export function SeasonPage({ token, leagueId, currentUser, onBack }: SeasonPageP
         if (msg.type === "fixture_completed") {
           setNotice(`Match completed: ${msg.result_summary}`);
           void loadAll();
+        } else if (msg.type === "lineups_locked") {
+          setNotice("Lineups locked for upcoming match!");
+          void loadAll();
         }
       };
       ws.onclose = () => {
@@ -115,30 +117,6 @@ export function SeasonPage({ token, leagueId, currentUser, onBack }: SeasonPageP
       ws?.close();
     };
   }, [leagueId, token]);
-
-  function openLineupEditor(fx: FixtureItem) {
-    const initial = squad.slice(0, 11).map((p) => p.player_id);
-    const bowlers = squad
-      .slice(0, 11)
-      .map((p, idx) => (p.bowling_type !== "none" || p.primary_role === "all_rounder" ? idx : -1))
-      .filter((i) => i >= 0);
-    setSelectedXi(initial);
-    setSelectedBowlers(bowlers.length >= 5 ? bowlers : [6, 7, 8, 9, 10]);
-    setLineupFixture(fx);
-  }
-
-  async function handleSaveLineup() {
-    if (!lineupFixture) return;
-    setError(null);
-    try {
-      await api.setLineup(token, lineupFixture.id, selectedXi, selectedBowlers);
-      setNotice("Lineup saved!");
-      setLineupFixture(null);
-      await loadAll();
-    } catch (err) {
-      setError(err instanceof Error ? err.message : "Failed to save lineup");
-    }
-  }
 
   async function handleSimulateNow(fixtureId: string) {
     setError(null);
@@ -277,12 +255,23 @@ export function SeasonPage({ token, leagueId, currentUser, onBack }: SeasonPageP
                 </div>
                 <div className="flex items-center gap-2">
                   {fx.status === "SCHEDULED" && isMyMatch && (
-                    <button
-                      onClick={() => openLineupEditor(fx)}
-                      className="px-3 py-1.5 rounded bg-sky-600 hover:bg-sky-500 text-xs font-medium"
-                    >
-                      Set Lineup
-                    </button>
+                    <>
+                      {myTeamId && fx.lineup_team_ids.includes(myTeamId) ? (
+                        <span className="px-2 py-0.5 rounded bg-emerald-950/60 border border-emerald-700 text-emerald-300 text-[11px] font-medium">
+                          {fx.is_lineup_locked ? "Locked" : "Lineup set"}
+                        </span>
+                      ) : (
+                        <span className="px-2 py-0.5 rounded bg-amber-950/60 border border-amber-700 text-amber-300 text-[11px] font-medium">
+                          Lineup missing
+                        </span>
+                      )}
+                      <button
+                        onClick={() => setLineupFixture(fx)}
+                        className="px-3 py-1.5 rounded bg-sky-600 hover:bg-sky-500 text-xs font-medium"
+                      >
+                        {fx.is_lineup_locked ? "View Lineup" : "Set Lineup"}
+                      </button>
+                    </>
                   )}
                   {fx.status === "SCHEDULED" && isCommissioner && (
                     <button
@@ -307,91 +296,15 @@ export function SeasonPage({ token, leagueId, currentUser, onBack }: SeasonPageP
         </div>
       </section>
 
-      {/* Lineup Modal */}
+      {/* Lineup Editor */}
       {lineupFixture && (
-        <div className="bg-slate-900 border border-sky-700 rounded-xl p-5 space-y-4">
-          <div className="flex items-center justify-between">
-            <h3 className="text-base font-semibold text-white">
-              Set Playing XI ({lineupFixture.home_team_name} vs {lineupFixture.away_team_name})
-            </h3>
-            <button
-              onClick={() => setLineupFixture(null)}
-              className="text-xs text-slate-400 hover:text-white"
-            >
-              Close
-            </button>
-          </div>
-          <p className="text-xs text-slate-400">
-            Selected {selectedXi.length}/11 players &middot; Bowlers marked: {selectedBowlers.length}{" "}
-            (min 5)
-          </p>
-          <div className="grid sm:grid-cols-2 gap-2 max-h-72 overflow-y-auto">
-            {squad.map((p) => {
-              const xiIdx = selectedXi.indexOf(p.player_id);
-              const inXi = xiIdx >= 0;
-              const isBowler = inXi && selectedBowlers.includes(xiIdx);
-              return (
-                <div
-                  key={p.player_id}
-                  className={`p-2.5 rounded-lg border text-xs flex items-center justify-between ${
-                    inXi
-                      ? "bg-emerald-950/30 border-emerald-700"
-                      : "bg-slate-950 border-slate-800"
-                  }`}
-                >
-                  <div>
-                    <div className="font-medium text-white">
-                      {inXi ? `#${xiIdx + 1} ` : ""}
-                      {p.name}
-                    </div>
-                    <div className="text-slate-400">
-                      {p.primary_role} &middot; OVR {p.primary_overall}
-                    </div>
-                  </div>
-                  <div className="flex gap-1.5">
-                    {inXi && (
-                      <button
-                        type="button"
-                        onClick={() =>
-                          setSelectedBowlers((prev) =>
-                            prev.includes(xiIdx)
-                              ? prev.filter((i) => i !== xiIdx)
-                              : [...prev, xiIdx]
-                          )
-                        }
-                        className={`px-2 py-1 rounded ${
-                          isBowler ? "bg-amber-600 text-white" : "bg-slate-800 text-slate-300"
-                        }`}
-                      >
-                        Bowl
-                      </button>
-                    )}
-                    <button
-                      type="button"
-                      onClick={() => {
-                        if (inXi) {
-                          setSelectedXi((prev) => prev.filter((id) => id !== p.player_id));
-                        } else if (selectedXi.length < 11) {
-                          setSelectedXi((prev) => [...prev, p.player_id]);
-                        }
-                      }}
-                      className="px-2 py-1 rounded bg-slate-800 hover:bg-slate-700 text-slate-200"
-                    >
-                      {inXi ? "Remove" : "Add"}
-                    </button>
-                  </div>
-                </div>
-              );
-            })}
-          </div>
-          <button
-            onClick={handleSaveLineup}
-            disabled={selectedXi.length !== 11 || selectedBowlers.length < 5}
-            className="px-4 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 disabled:bg-slate-800 disabled:text-slate-500 text-sm font-medium"
-          >
-            Save Lineup
-          </button>
-        </div>
+        <LineupEditor
+          token={token}
+          leagueId={leagueId}
+          fixture={lineupFixture}
+          onSaved={() => void loadAll()}
+          onClose={() => setLineupFixture(null)}
+        />
       )}
 
       {/* Waivers & Trades */}

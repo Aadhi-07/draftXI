@@ -211,10 +211,13 @@ export interface FixtureItem {
   away_team_name: string;
   pitch_type: string;
   scheduled_at: string;
+  lineup_lock_at?: string | null;
   status: "SCHEDULED" | "LIVE" | "COMPLETED";
   winner_team_id: string | null;
   result_summary: string | null;
   lineup_team_ids: string[];
+  lineup_statuses?: Record<string, string>;
+  is_lineup_locked?: boolean;
 }
 
 export interface SeasonData {
@@ -237,6 +240,46 @@ export interface SquadPlayer {
   primary_role: string;
   bowling_type: string;
   primary_overall: number;
+  bat_power?: number;
+  bat_tempo?: number;
+  bat_consistency?: number;
+  bowl_wicket_taking?: number;
+  bowl_control?: number;
+  fielding?: number;
+  keeping?: number;
+  form?: number;
+}
+
+export interface LineupData {
+  id?: string;
+  playing_xi: string[];
+  bowler_indices: number[];
+  captain_id: string | null;
+  vice_captain_id: string | null;
+  bowling_plan: {
+    opening_bowlers?: string[];
+    death_bowlers?: string[];
+    over_assignments?: Record<string, number>;
+  };
+  status: "DRAFT" | "LOCKED" | "AUTO";
+  is_locked: boolean;
+  is_saved?: boolean;
+  players?: { player_id: string; name: string; primary_role: string; primary_overall: number }[];
+}
+
+export interface LineupContext {
+  fixture_id: string;
+  league_id: string;
+  format: MatchFormat;
+  lineup_lock_at: string | null;
+  scheduled_at: string;
+  is_locked: boolean;
+  min_bowling_rating: number;
+  lineup: LineupData;
+  best_xi: Omit<LineupData, "status" | "is_locked">;
+  last_lineup: LineupData | null;
+  opponent_lineup: LineupData | null;
+  squad: SquadPlayer[];
 }
 
 export interface MatchDetail {
@@ -399,6 +442,27 @@ export const api = {
 
   getMySquad: (token: string, leagueId: string) =>
     request<SquadPlayer[]>(`/api/leagues/${leagueId}/squad`, {}, token),
+
+  getMatchLineup: (token: string, leagueId: string, matchId: string) =>
+    request<LineupContext>(`/api/leagues/${leagueId}/matches/${matchId}/lineup`, {}, token),
+
+  saveMatchLineup: (
+    token: string,
+    leagueId: string,
+    matchId: string,
+    payload: {
+      playing_xi: string[];
+      captain_id: string;
+      vice_captain_id: string;
+      bowler_indices: number[];
+      bowling_plan: { opening_bowlers: string[]; death_bowlers: string[]; over_assignments: Record<string, number> };
+    }
+  ) =>
+    request<LineupData>(
+      `/api/leagues/${leagueId}/matches/${matchId}/lineup`,
+      { method: "PUT", body: JSON.stringify(payload) },
+      token
+    ),
 
   setLineup: (
     token: string,

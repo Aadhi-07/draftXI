@@ -17,7 +17,10 @@ from app.models.season import Fixture, FixtureStatus, Lineup, MatchBallEvent, Se
 from app.models.user import User
 from app.services.season_service import (
     compute_standings,
+    get_lineup_context,
     get_team_squad,
+    lock_fixture_lineups,
+    serialize_lineup,
     set_lineup,
     simulate_fixture_and_advance,
     start_season,
@@ -52,7 +55,16 @@ season_hub = SeasonFeedHub()
 
 class LineupSubmit(BaseModel):
     player_ids: list[str] = Field(min_length=11, max_length=11)
-    bowler_indices: list[int] = Field(min_length=5, max_length=11)
+    bowler_indices: list[int] = Field(min_length=4, max_length=11)
+
+
+class MatchLineupPut(BaseModel):
+    user_id: uuid.UUID | None = None
+    playing_xi: list[str]
+    captain_id: str | None = None
+    vice_captain_id: str | None = None
+    bowler_indices: list[int] | None = None
+    bowling_plan: dict[str, Any] | None = None
 
 
 async def _require_member(
@@ -117,10 +129,17 @@ async def _serialize_season(db: AsyncSession, league_id: uuid.UUID) -> dict[str,
                 "away_team_name": team_names.get(f.away_team_id, ""),
                 "pitch_type": f.pitch_type,
                 "scheduled_at": f.scheduled_at.isoformat(),
+                "lineup_lock_at": f.lineup_lock_at.isoformat() if f.lineup_lock_at else None,
                 "status": f.status.value,
                 "winner_team_id": str(f.winner_team_id) if f.winner_team_id else None,
                 "result_summary": f.result_summary,
                 "lineup_team_ids": [str(l.team_id) for l in f.lineups],
+                "lineup_statuses": {str(l.team_id): l.status for l in f.lineups},
+                "is_lineup_locked": bool(
+                    f.status != FixtureStatus.SCHEDULED
+                    or (f.lineup_lock_at is not None and datetime.now(UTC) >= f.lineup_lock_at.replace(tzinfo=UTC) if f.lineup_lock_at.tzinfo is None else datetime.now(UTC) >= f.lineup_lock_at)
+                    or (len(f.lineups) >= 2 and all(l.is_locked for l in f.lineups))
+                ) if f.lineup_lock_at is not None else (f.status != FixtureStatus.SCHEDULED or (len(f.lineups) >= 2 and all(l.is_locked for l in f.lineups))),
             }
             for f in fixtures
         ],
@@ -162,9 +181,64 @@ async def api_get_my_squad(
             "primary_role": s["primary_role"],
             "bowling_type": s["bowling_type"],
             "primary_overall": s["primary_overall"],
+            "bat_power": s["bat_power"],
+            "bat_tempo": s["bat_tempo"],
+            "bat_consistency": s["bat_consistency"],
+            "bowl_wicket_taking": s["bowl_wicket_taking"],
+            "bowl_control": s["bowl_control"],
+            "fielding": s["fielding"],
+            "keeping": s["keeping"],
+            "form": s["form"],
         }
         for s in squad
     ]
+
+
+@router.get("/api/leagues/{league_id}/matches/{match_id}/lineup")
+async def api_get_match_lineup(
+    league_id: uuid.UUID,
+    match_id: uuid.UUID,
+    user_id: uuid.UUID | None = Query(default=None),
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+) -> dict[str, Any]:
+    return await get_lineup_context(
+        db, league_id, match_id, current_user, target_user_id=user_id
+    )
+
+
+@router.put("/api/leagues/{league_id}/matches/{match_id}/lineup")
+async def api_put_match_lineup(
+    league_id: uuid.UUID,
+    match_id: uuid.UUID,
+    payload: MatchLineupPut,
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+) -> dict[str, Any]:
+    await _require_member(db, league_id, current_user.id)
+    if payload.user_id is not None and payload.user_id != current_user.id:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="You can only update your own lineup.",
+        )
+    fixture = await db.scalar(
+        select(Fixture).where(Fixture.id == match_id).options(selectinload(Fixture.season))
+    )
+    if fixture is None or fixture.season.league_id != league_id:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Match not found.")
+
+    lineup = await set_lineup(
+        db,
+        match_id,
+        current_user,
+        payload.playing_xi,
+        payload.bowler_indices,
+        captain_id=payload.captain_id,
+        vice_captain_id=payload.vice_captain_id,
+        bowling_plan=payload.bowling_plan,
+        require_captains=True,
+    )
+    return serialize_lineup(lineup)
 
 
 @router.put("/api/fixtures/{fixture_id}/lineup")
@@ -202,6 +276,17 @@ async def api_simulate_fixture(
             detail="Only the commissioner can trigger immediate simulation.",
         )
 
+    _, home_l, away_l, newly_locked = await lock_fixture_lineups(db, fixture_id)
+    if newly_locked:
+        await season_hub.broadcast(
+            league.id,
+            {
+                "type": "lineups_locked",
+                "fixture_id": str(fixture_id),
+                "home_lineup": serialize_lineup(home_l),
+                "away_lineup": serialize_lineup(away_l),
+            },
+        )
     updated = await simulate_fixture_and_advance(db, fixture_id)
     await season_hub.broadcast(
         league.id,
@@ -301,12 +386,40 @@ async def season_websocket(
 
 
 async def season_scheduler_loop() -> None:
-    """Background job that simulates due SCHEDULED fixtures automatically."""
+    """Background job that locks due lineups and simulates due SCHEDULED fixtures automatically."""
     while True:
         try:
             await asyncio.sleep(10)
             now = datetime.now(UTC)
             async with async_session_maker() as db:
+                # 1. Lock lineups for fixtures past lineup_lock_at
+                to_lock = (
+                    await db.scalars(
+                        select(Fixture)
+                        .where(
+                            Fixture.status == FixtureStatus.SCHEDULED,
+                            Fixture.lineup_lock_at.is_not(None),
+                            Fixture.lineup_lock_at <= now,
+                        )
+                        .options(selectinload(Fixture.season), selectinload(Fixture.lineups))
+                        .limit(10)
+                    )
+                ).all()
+                for fx in to_lock:
+                    if len(fx.lineups) < 2 or any(not l.is_locked for l in fx.lineups):
+                        _, home_l, away_l, newly_locked = await lock_fixture_lineups(db, fx.id)
+                        if newly_locked:
+                            await season_hub.broadcast(
+                                fx.season.league_id,
+                                {
+                                    "type": "lineups_locked",
+                                    "fixture_id": str(fx.id),
+                                    "home_lineup": serialize_lineup(home_l),
+                                    "away_lineup": serialize_lineup(away_l),
+                                },
+                            )
+
+                # 2. Simulate fixtures past scheduled_at
                 due = (
                     await db.scalars(
                         select(Fixture)
@@ -319,6 +432,7 @@ async def season_scheduler_loop() -> None:
                     )
                 ).all()
                 for fx in due:
+                    await lock_fixture_lineups(db, fx.id)
                     updated = await simulate_fixture_and_advance(db, fx.id)
                     await season_hub.broadcast(
                         fx.season.league_id,

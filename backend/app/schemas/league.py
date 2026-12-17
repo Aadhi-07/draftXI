@@ -28,6 +28,7 @@ class LeagueRules(BaseModel):
     role_maximums: dict[str, int] | None = None
     auction_min_increment: int = Field(default=1, ge=1, le=20)
     recycle_unsold_players: bool = Field(default=True)
+    lineup_lock_minutes: int = Field(default=10, ge=0, le=120)
 
 
 class LeagueCreate(BaseModel):
