@@ -1,6 +1,7 @@
 import os
 import uuid
 from pathlib import Path
+from typing import Any
 
 import pandas as pd
 from sqlalchemy import create_engine, text
@@ -50,77 +51,80 @@ def load_snapshot(
             ).fetchall()
         )
 
-        # 2. Upsert players & external IDs
+        # 2. Batch upsert players & external IDs
         player_id_map: dict[str, uuid.UUID] = {}
+        new_players: list[dict[str, Any]] = []
+        update_players: list[dict[str, Any]] = []
+        new_ext_ids: list[dict[str, Any]] = []
+
         for _, row in df.iterrows():
             cs_id = str(row["cricsheet_id"])
             pid = existing_ext.get(cs_id)
+            p_params = {
+                "name": str(row["display_name"]),
+                "batting_hand": row["batting_hand"] if pd.notna(row["batting_hand"]) else None,
+                "bowling_style": row["bowling_style"] if pd.notna(row["bowling_style"]) else None,
+                "bowling_type": str(row["bowling_type"]),
+                "primary_role": str(row["primary_role"]),
+                "metadata_source": str(row["metadata_source"]),
+            }
             if pid is None:
                 pid = uuid.uuid4()
-                conn.execute(
-                    text(
-                        """
-                        INSERT INTO players (id, name, batting_hand, bowling_style, bowling_type, primary_role, metadata_source)
-                        VALUES (:id, :name, :batting_hand, :bowling_style, :bowling_type, :primary_role, :metadata_source)
-                        """
-                    ),
-                    {
-                        "id": pid,
-                        "name": str(row["display_name"]),
-                        "batting_hand": row["batting_hand"] if pd.notna(row["batting_hand"]) else None,
-                        "bowling_style": row["bowling_style"] if pd.notna(row["bowling_style"]) else None,
-                        "bowling_type": str(row["bowling_type"]),
-                        "primary_role": str(row["primary_role"]),
-                        "metadata_source": str(row["metadata_source"]),
-                    },
-                )
-                conn.execute(
-                    text(
-                        """
-                        INSERT INTO player_external_ids (id, player_id, source, external_id)
-                        VALUES (:id, :player_id, 'cricsheet', :ext_id)
-                        ON CONFLICT (source, external_id) DO NOTHING
-                        """
-                    ),
-                    {"id": uuid.uuid4(), "player_id": pid, "ext_id": cs_id},
+                new_players.append({"id": pid, **p_params})
+                new_ext_ids.append(
+                    {"id": uuid.uuid4(), "player_id": pid, "source": "cricsheet", "ext_id": cs_id}
                 )
                 cricinfo_id = row.get("key_cricinfo")
                 if pd.notna(cricinfo_id) and str(cricinfo_id).strip():
-                    conn.execute(
-                        text(
-                            """
-                            INSERT INTO player_external_ids (id, player_id, source, external_id)
-                            VALUES (:id, :player_id, 'cricinfo', :ext_id)
-                            ON CONFLICT (source, external_id) DO NOTHING
-                            """
-                        ),
-                        {"id": uuid.uuid4(), "player_id": pid, "ext_id": str(cricinfo_id).strip()},
+                    new_ext_ids.append(
+                        {
+                            "id": uuid.uuid4(),
+                            "player_id": pid,
+                            "source": "cricinfo",
+                            "ext_id": str(cricinfo_id).strip(),
+                        }
                     )
             else:
-                conn.execute(
-                    text(
-                        """
-                        UPDATE players
-                        SET name = :name,
-                            batting_hand = :batting_hand,
-                            bowling_style = :bowling_style,
-                            bowling_type = :bowling_type,
-                            primary_role = :primary_role,
-                            metadata_source = :metadata_source
-                        WHERE id = :id
-                        """
-                    ),
-                    {
-                        "id": pid,
-                        "name": str(row["display_name"]),
-                        "batting_hand": row["batting_hand"] if pd.notna(row["batting_hand"]) else None,
-                        "bowling_style": row["bowling_style"] if pd.notna(row["bowling_style"]) else None,
-                        "bowling_type": str(row["bowling_type"]),
-                        "primary_role": str(row["primary_role"]),
-                        "metadata_source": str(row["metadata_source"]),
-                    },
-                )
+                update_players.append({"id": pid, **p_params})
             player_id_map[cs_id] = pid
+
+        if new_players:
+            conn.execute(
+                text(
+                    """
+                    INSERT INTO players (id, name, batting_hand, bowling_style, bowling_type, primary_role, metadata_source)
+                    VALUES (:id, :name, :batting_hand, :bowling_style, :bowling_type, :primary_role, :metadata_source)
+                    """
+                ),
+                new_players,
+            )
+        if new_ext_ids:
+            conn.execute(
+                text(
+                    """
+                    INSERT INTO player_external_ids (id, player_id, source, external_id)
+                    VALUES (:id, :player_id, :source, :ext_id)
+                    ON CONFLICT (source, external_id) DO NOTHING
+                    """
+                ),
+                new_ext_ids,
+            )
+        if update_players:
+            conn.execute(
+                text(
+                    """
+                    UPDATE players
+                    SET name = :name,
+                        batting_hand = :batting_hand,
+                        bowling_style = :bowling_style,
+                        bowling_type = :bowling_type,
+                        primary_role = :primary_role,
+                        metadata_source = :metadata_source
+                    WHERE id = :id
+                    """
+                ),
+                update_players,
+            )
 
         # 3. Create or replace snapshot
         conn.execute(
