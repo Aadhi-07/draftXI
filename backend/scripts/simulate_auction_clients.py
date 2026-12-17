@@ -121,10 +121,14 @@ def main() -> None:
                         return msg
 
             for lot in range(20):
-                ws_list[lot % 4].send_json({"type": "bid", "amount": 2})
-                wait_for_event(ws_list[0], ("draft_state",))
-                ws_list[(lot + 1) % 4].send_json({"type": "bid", "amount": 3})
-                wait_for_event(ws_list[0], ("draft_state",))
+                if lot < 16:
+                    ws_list[lot % 4].send_json({"type": "bid", "amount": 2})
+                    wait_for_event(ws_list[0], ("draft_state",))
+                    ws_list[(lot + 1) % 4].send_json({"type": "bid", "amount": 3})
+                    wait_for_event(ws_list[0], ("draft_state",))
+                else:
+                    ws_list[(lot + 1) % 4].send_json({"type": "bid", "amount": 3})
+                    wait_for_event(ws_list[0], ("draft_state",))
                 ws_list[0].send_json({"type": "close_lot"})
                 wait_for_event(ws_list[0], ("lot_sold", "lot_unsold"))
 

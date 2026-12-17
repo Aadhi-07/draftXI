@@ -308,13 +308,13 @@ async def test_insufficient_budget_user_is_auto_passed_and_does_not_block_early_
         assert comm is not None
         await mgr.start_draft(db, league_id, comm)
 
-    # Lot 0: user_ids[3] buys Player 0 for 18 (max_bid on 1st slot out of 20 budget, leaving 2 for 2 slots -> max_bid=1)
-    await mgr.place_bid(league_id, user_ids[3], 18)
+    # Lot 0: user_ids[3] buys Player 0 for 17 (leaving 3 budget for 2 slots -> max_bid=2 on Lot 1)
+    await mgr.place_bid(league_id, user_ids[3], 17)
     await mgr.pass_lot(league_id, user_ids[0])
     await mgr.pass_lot(league_id, user_ids[1])
     await mgr.pass_lot(league_id, user_ids[2])
 
-    # Lot 1: user_ids[1] bids 5 -> next min bid is 6. user_ids[3] only has max_bid 1, so is ineligible!
+    # Lot 1: user_ids[1] bids 5 -> next min bid is 6. user_ids[3] only has max_bid 2, so is ineligible!
     state = await mgr.place_bid(league_id, user_ids[1], 5)
     assert str(team_ids[3]) in state["auction"]["ineligible_team_ids"]
 
