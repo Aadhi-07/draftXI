@@ -5,6 +5,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.api.deps import get_current_user
 from app.core.database import get_db
+from app.draft.manager import draft_manager
 from app.models.user import User
 from app.schemas.league import (
     LeagueCreate,
@@ -40,7 +41,17 @@ async def join(
     db: AsyncSession = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ) -> LeagueDetailOut:
-    return await join_league(db, current_user, payload)
+    detail = await join_league(db, current_user, payload)
+    await draft_manager.broadcast(
+        detail.id,
+        {
+            "type": "MEMBER_JOINED",
+            "user_id": str(current_user.id),
+            "username": current_user.username,
+            "league": detail.model_dump(mode="json"),
+        },
+    )
+    return detail
 
 
 @router.get("", response_model=list[LeagueOut])
@@ -67,7 +78,15 @@ async def patch_rules(
     db: AsyncSession = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ) -> LeagueDetailOut:
-    return await update_league_rules(db, league_id, current_user, payload)
+    detail = await update_league_rules(db, league_id, current_user, payload)
+    await draft_manager.broadcast(
+        league_id,
+        {
+            "type": "SETTINGS_CHANGED",
+            "league": detail.model_dump(mode="json"),
+        },
+    )
+    return detail
 
 
 @router.post("/{league_id}/kick/{team_id}", response_model=LeagueDetailOut)
@@ -77,4 +96,13 @@ async def kick(
     db: AsyncSession = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ) -> LeagueDetailOut:
-    return await kick_team(db, league_id, team_id, current_user)
+    detail = await kick_team(db, league_id, team_id, current_user)
+    await draft_manager.broadcast(
+        league_id,
+        {
+            "type": "MEMBER_LEFT",
+            "team_id": str(team_id),
+            "league": detail.model_dump(mode="json"),
+        },
+    )
+    return detail

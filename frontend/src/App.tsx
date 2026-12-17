@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { api, TokenResponse, User } from "./api/client";
 import { Layout } from "./components/Layout";
+import { useLeagueSocket } from "./hooks/useLeagueSocket";
 import { AuthPage } from "./pages/AuthPage";
 import { DashboardPage } from "./pages/DashboardPage";
 import { DraftRoomPage } from "./pages/DraftRoomPage";
@@ -15,6 +16,9 @@ export function App() {
   const [selectedLeagueId, setSelectedLeagueId] = useState<string | null>(null);
   const [view, setView] = useState<"lobby" | "draft" | "season">("lobby");
   const [checkingAuth, setCheckingAuth] = useState(Boolean(token));
+  const leagueStore = useLeagueSocket(selectedLeagueId, token, () => {
+    setView((prev) => (prev === "season" ? prev : "draft"));
+  });
 
   useEffect(() => {
     if (!token) {
@@ -56,6 +60,15 @@ export function App() {
         setView("lobby");
       }}
     >
+      {selectedLeagueId && leagueStore.socketStatus === "reconnecting" && (
+        <div className="mb-4 rounded-lg bg-amber-950/70 border border-amber-700 px-4 py-2 text-xs text-amber-200 flex items-center justify-between">
+          <span>
+            {leagueStore.isFallbackPolling
+              ? "Live connection lost — polling league state every 3s..."
+              : "Reconnecting to live room..."}
+          </span>
+        </div>
+      )}
       {checkingAuth ? (
         <p className="text-sm text-slate-400">Loading...</p>
       ) : !token || !user ? (
@@ -65,6 +78,7 @@ export function App() {
           token={token}
           leagueId={selectedLeagueId}
           currentUser={user}
+          leagueStore={leagueStore}
           onBack={() => setView("lobby")}
         />
       ) : selectedLeagueId && view === "season" ? (
@@ -79,6 +93,7 @@ export function App() {
           token={token}
           leagueId={selectedLeagueId}
           currentUser={user}
+          leagueStore={leagueStore}
           onBack={() => setSelectedLeagueId(null)}
           onEnterDraft={() => setView("draft")}
           onEnterSeason={() => setView("season")}

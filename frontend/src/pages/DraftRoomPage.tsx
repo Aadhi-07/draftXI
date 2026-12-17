@@ -1,11 +1,12 @@
 import { FormEvent, useEffect, useMemo, useState } from "react";
 import { api, MatchFormat, PlayerRating, User } from "../api/client";
-import { useDraftSocket } from "../hooks/useDraftSocket";
+import { LeagueStoreState } from "../hooks/useLeagueSocket";
 
 interface DraftRoomPageProps {
   token: string;
   leagueId: string;
   currentUser: User;
+  leagueStore: LeagueStoreState;
   onBack: () => void;
 }
 
@@ -39,8 +40,8 @@ const SORT_OPTIONS = [
 
 export function DraftRoomPage({
   token,
-  leagueId,
   currentUser,
+  leagueStore,
   onBack,
 }: DraftRoomPageProps) {
   const {
@@ -52,7 +53,7 @@ export function DraftRoomPage({
     activityFeed,
     error: wsError,
     send,
-  } = useDraftSocket(leagueId, token);
+  } = leagueStore;
 
   const [players, setPlayers] = useState<PlayerRating[]>([]);
   const [availableFormats, setAvailableFormats] = useState<MatchFormat[]>(["T20", "ODI", "TEST"]);
@@ -68,6 +69,8 @@ export function DraftRoomPage({
 
   useEffect(() => {
     if (!draftState?.format) return;
+    const draftType = draftState.draft_type ?? draftState.rules.draft_type;
+    if (draftType === "auction") return; // Never fetch or expose player pool during auction
     const fmt = viewFormat ?? draftState.format;
     let active = true;
     Promise.all([
@@ -160,14 +163,13 @@ export function DraftRoomPage({
   }, {});
 
   // Auction eligibility
-  const nominatedFull = auc?.nominated_player
-    ? players.find((p) => p.player_id === auc.nominated_player?.player_id)
-    : undefined;
+  const nominatedFull = auc?.nominated_player ?? undefined;
   const minNextBid = auc
-    ? auc.highest_bidder_team_id
-      ? auc.current_bid + (auc.min_increment ?? 1)
-      : auc.current_bid
-    : 1;
+    ? auc.next_min_bid ??
+      (auc.highest_bidder_team_id
+        ? auc.current_bid + (auc.min_increment ?? 1)
+        : auc.current_bid)
+    : 2;
   const myMaxBid = myTeam && auc ? auc.max_bids[myTeam.id] ?? 0 : 0;
   const myBudget = myTeam && auc ? auc.team_budgets[myTeam.id] ?? 0 : 0;
   const canBidRole = myTeam && auc ? auc.can_bid_roles?.[myTeam.id] ?? true : false;
@@ -263,7 +265,7 @@ export function DraftRoomPage({
             </span>
           )}
           {draftState.session.status !== "COMPLETED" && (
-            <div className="bg-slate-950 border border-slate-800 rounded-lg px-4 py-2 text-center min-w-[84px]">
+            <div className="bg-slate-950 border border-slate-800 rounded-lg px-4 py-2 text-center min-w-[96px]">
               <div className="text-[10px] uppercase text-slate-400">
                 {draftState.session.status === "PAUSED" ? "Paused" : "Timer"}
               </div>
@@ -276,6 +278,23 @@ export function DraftRoomPage({
               >
                 {secondsLeft}s
               </div>
+              {(() => {
+                const maxSec =
+                  isAuction && auc?.phase === "SET_BREAK"
+                    ? 10
+                    : (auc?.bid_timer_seconds ?? draftState.session.pick_timer_seconds);
+                const pct = Math.min(100, Math.max(0, (secondsLeft / Math.max(1, maxSec)) * 100));
+                return (
+                  <div className="w-full h-1 bg-slate-800 rounded-full overflow-hidden mt-1">
+                    <div
+                      className={`h-full transition-all duration-200 ${
+                        secondsLeft <= 5 ? "bg-rose-500" : "bg-emerald-500"
+                      }`}
+                      style={{ width: `${pct}%` }}
+                    />
+                  </div>
+                );
+              })()}
             </div>
           )}
 
@@ -498,33 +517,15 @@ export function DraftRoomPage({
               </div>
             </div>
           )}
-
-          {auc.upcoming_players && auc.upcoming_players.length > 0 && (
-            <div className="pt-2 border-t border-slate-800/80">
-              <div className="text-[11px] uppercase tracking-wider text-slate-400 mb-1.5">
-                Upcoming in Current Set
-              </div>
-              <div className="flex flex-wrap gap-2">
-                {auc.upcoming_players.map((up) => (
-                  <span
-                    key={up.player_id}
-                    className="text-xs px-2.5 py-1 rounded-lg bg-slate-950 border border-slate-800 text-slate-300"
-                  >
-                    {up.name} <span className="text-emerald-400 font-semibold">({up.primary_overall})</span>
-                  </span>
-                ))}
-              </div>
-            </div>
-          )}
             </>
           )}
         </div>
       )}
 
-      {/* Main 3-column layout */}
+      {/* Main layout: hide Available Players completely during auction */}
       <div className="grid lg:grid-cols-12 gap-5">
-        {/* Player Pool (7 cols) */}
-        <div className="lg:col-span-7 bg-slate-900 border border-slate-800 rounded-xl p-4 space-y-3">
+        {!isAuction && (
+          <div className="lg:col-span-7 bg-slate-900 border border-slate-800 rounded-xl p-4 space-y-3">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <h2 className="text-sm font-semibold text-white">
               Available Players ({filteredPlayers.length})
@@ -670,9 +671,10 @@ export function DraftRoomPage({
             ))}
           </div>
         </div>
+        )}
 
-        {/* Right Column (5 cols) */}
-        <div className="lg:col-span-5 space-y-5">
+        {/* Right Column (5 cols in snake, full 12 cols in 2-col grid during auction) */}
+        <div className={`${isAuction ? "lg:col-span-12 grid md:grid-cols-2 gap-5 items-start" : "lg:col-span-5 space-y-5"}`}>
           {/* My Squad */}
           <div className="bg-slate-900 border border-slate-800 rounded-xl p-4 space-y-3">
             <div className="flex items-center justify-between">

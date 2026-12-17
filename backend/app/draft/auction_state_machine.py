@@ -1,6 +1,7 @@
 from collections import Counter
 from dataclasses import dataclass, field
 
+from app.draft.auction_roles import bid_increment_for
 from app.draft.state_machine import DraftCandidate, DraftRuleError
 
 
@@ -10,9 +11,10 @@ class AuctionDraftState:
     squad_size: int
     role_minimums: dict[str, int]
     role_maximums: dict[str, int] = field(default_factory=dict)
-    budget: int = 100
-    min_bid: int = 1
+    budget: int = 150
+    min_bid: int = 2
     min_increment: int = 1
+    use_dynamic_increments: bool = True
     status: str = "ACTIVE"  # ACTIVE | PAUSED | COMPLETED
     nominator_idx: int = 0
     nominated_player: DraftCandidate | None = None
@@ -60,7 +62,8 @@ class AuctionDraftState:
     def next_min_bid(self) -> int:
         if self.highest_bidder_team_id is None:
             return self.current_bid
-        return self.current_bid + self.min_increment
+        step = bid_increment_for(self.current_bid) if self.use_dynamic_increments else self.min_increment
+        return self.current_bid + max(self.min_increment, step)
 
     def is_team_eligible_for_lot(self, team_id: str) -> bool:
         if self.status != "ACTIVE" or self.nominated_player is None:
@@ -123,11 +126,7 @@ class AuctionDraftState:
             raise DraftRuleError("No player is currently on the block.")
         if team_id == self.highest_bidder_team_id:
             raise DraftRuleError("You already hold the highest bid.")
-        min_required = (
-            self.current_bid
-            if self.highest_bidder_team_id is None
-            else self.current_bid + self.min_increment
-        )
+        min_required = self.next_min_bid()
         if amount < min_required:
             raise DraftRuleError(f"Bid must be at least {min_required}.")
         if amount > self.max_bid_for_team(team_id):

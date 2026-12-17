@@ -176,3 +176,79 @@ formats:
         bowl_control: 0.30
         bowl_stamina: 0.25
         fielding: 0.10
+
+auction_pool:
+  purse: 150
+  squad_size: 15
+  bid_timer_seconds: 30
+  bid_reset_min_seconds: 10
+  slots_per_manager:
+    OPENER: 2
+    MIDDLE_ORDER: 4
+    WICKETKEEPER: 2
+    ALL_ROUNDER: 2
+    PACE: 3
+    SPIN: 2
+  base_price_by_set:
+    OPENER: 2
+    MIDDLE_ORDER: 2
+    WICKETKEEPER: 2
+    ALL_ROUNDER: 2
+    PACE: 2
+    SPIN: 2
+  bid_increments:
+    - max_bid_exclusive: 20
+      step: 1
+    - max_bid_exclusive: 51
+      step: 2
+    - max_bid_exclusive: 999999
+      step: 5
+  pool_multiplier: 2
+  min_pool_buffer: 2
+  classification_window_months: 24
+  active_window_months: 18
+  relaxation_factors: [1.0, 0.7, 0.4, 0.0]
+
+role_classification:
+  T20:
+    min_active_matches: 5
+    opener_min_pct: 0.60
+    opener_min_innings: 15
+    opener_min_runs: 400
+    middle_min_pct: 0.60
+    middle_min_innings: 15
+    middle_min_runs: 400
+    wk_min_innings: 15
+    ar_career_runs: 1000
+    ar_career_wickets: 50
+    bowler_career_wickets: 50
+    bowler_recent_wickets: 20
+    bowler_recent_balls: 300
+  ODI:
+    min_active_matches: 4
+    opener_min_pct: 0.60
+    opener_min_innings: 10
+    opener_min_runs: 350
+    middle_min_pct: 0.60
+    middle_min_innings: 10
+    middle_min_runs: 350
+    wk_min_innings: 10
+    ar_career_runs: 1200
+    ar_career_wickets: 50
+    bowler_career_wickets: 50
+    bowler_recent_wickets: 15
+    bowler_recent_balls: 450
+  TEST:
+    min_active_matches: 3
+    opener_min_pct: 0.60
+    opener_min_innings: 10
+    opener_min_runs: 350
+    middle_min_pct: 0.60
+    middle_min_innings: 10
+    middle_min_runs: 350
+    wk_min_innings: 10
+    ar_career_runs: 1000
+    ar_career_wickets: 45
+    bowler_career_wickets: 50
+    bowler_recent_wickets: 18
+    bowler_recent_balls: 900

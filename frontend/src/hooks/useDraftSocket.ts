@@ -96,6 +96,8 @@ export function useDraftSocket(leagueId: string, token: string): UseDraftSocketR
           pushActivity(
             `Set Break: ${msg.set_label ?? msg.set_role} (${msg.player_count ?? 0} players)`
           );
+        } else if (msg.type === "auto_fill_completed") {
+          pushActivity(`Auto-filled ${msg.picks?.length ?? 0} remaining squad slots at base price`);
         } else if (msg.type === "error") {
           setError(msg.detail || "Draft action rejected");
         }

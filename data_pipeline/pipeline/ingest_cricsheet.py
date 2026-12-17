@@ -124,7 +124,8 @@ def parse_zip(
             dates = info.get("dates", [])
             if not dates:
                 continue
-            year = int(str(dates[0])[:4])
+            match_date = str(dates[0])[:10]
+            year = int(match_date[:4])
             if year < min_year:
                 continue
 
@@ -138,6 +139,7 @@ def parse_zip(
                     continue
                 seen_batters: set[str] = set()
                 opened_in_inn: set[str] = set()
+                batter_pos_map: dict[str, int] = {}
 
                 for over_obj in inning.get("overs", []):
                     over_num = int(over_obj["over"])
@@ -156,6 +158,11 @@ def parse_zip(
                         b_stat = _ensure_player(batter_id, batter)
                         _ensure_player(non_striker_id, non_striker)
                         bw_stat = _ensure_player(bowler_id, bowler)
+
+                        if batter_id not in batter_pos_map:
+                            batter_pos_map[batter_id] = len(batter_pos_map) + 1
+                        if non_striker_id not in batter_pos_map:
+                            batter_pos_map[non_striker_id] = len(batter_pos_map) + 1
 
                         if batter_id not in seen_batters:
                             seen_batters.add(batter_id)
@@ -213,6 +220,7 @@ def parse_zip(
                         rows.append(
                             {
                                 "match_id": match_id,
+                                "match_date": match_date,
                                 "competition": competition,
                                 "season_year": year,
                                 "innings": inn_idx,
@@ -221,6 +229,7 @@ def parse_zip(
                                 "phase": phase,
                                 "batter_id": batter_id,
                                 "batter_name": batter,
+                                "batter_pos": batter_pos_map[batter_id],
                                 "bowler_id": bowler_id,
                                 "bowler_name": bowler,
                                 "runs_batter": runs_batter,

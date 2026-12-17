@@ -14,7 +14,10 @@ from app.draft.auction_roles import (
     AUCTION_SET_ORDER,
     SET_LABELS,
     SET_TO_PRIMARY_ROLE,
+    bid_increment_for,
+    build_league_auction_pool,
     derive_auction_role,
+    load_auction_pool_config,
 )
 from app.draft.auction_state_machine import AuctionDraftState
 from app.draft.redis_bus import RedisRoomBus
@@ -24,7 +27,9 @@ from app.models.league import League, LeagueStatus, LeagueTeam
 from app.models.player import Player, PlayerRating, RatingSnapshot
 from app.models.user import User
 
-SOFT_CLOSE_SECONDS = 8
+_pool_cfg = load_auction_pool_config()
+BID_TIMER_SECONDS = int(_pool_cfg.get("bid_timer_seconds", 30))
+BID_RESET_MIN_SECONDS = int(_pool_cfg.get("bid_reset_min_seconds", 10))
 GOING_CALL_DELAY_SECONDS = 1.0
 NEXT_LOT_DELAY_SECONDS = 3.0
 
@@ -40,19 +45,55 @@ def _ensure_utc(dt: datetime | None) -> datetime | None:
 class DraftRoomManager:
     def __init__(self) -> None:
         self._connections: dict[uuid.UUID, set[WebSocket]] = {}
+        self._socket_users: dict[WebSocket, uuid.UUID] = {}
+        self._online_counts: dict[uuid.UUID, dict[uuid.UUID, int]] = {}
+        self._ready_users: dict[uuid.UUID, set[uuid.UUID]] = {}
         self._timers: dict[uuid.UUID, asyncio.Task[None]] = {}
         self._next_lot_tasks: dict[uuid.UUID, asyncio.Task[None]] = {}
         self._set_break_tasks: dict[uuid.UUID, asyncio.Task[None]] = {}
         self.bus = RedisRoomBus()
 
-    async def connect(self, league_id: uuid.UUID, ws: WebSocket) -> None:
+    async def connect(
+        self, league_id: uuid.UUID, ws: WebSocket, user_id: uuid.UUID | None = None
+    ) -> bool:
         await ws.accept()
         self._connections.setdefault(league_id, set()).add(ws)
+        became_online = False
+        if user_id is not None:
+            self._socket_users[ws] = user_id
+            counts = self._online_counts.setdefault(league_id, {})
+            prev = counts.get(user_id, 0)
+            counts[user_id] = prev + 1
+            became_online = prev == 0
+        return became_online
 
-    def disconnect(self, league_id: uuid.UUID, ws: WebSocket) -> None:
+    def disconnect(self, league_id: uuid.UUID, ws: WebSocket) -> uuid.UUID | None:
         conns = self._connections.get(league_id)
         if conns and ws in conns:
             conns.remove(ws)
+        user_id = self._socket_users.pop(ws, None)
+        if user_id is not None:
+            counts = self._online_counts.get(league_id)
+            if counts and user_id in counts:
+                counts[user_id] -= 1
+                if counts[user_id] <= 0:
+                    counts.pop(user_id, None)
+                    return user_id
+        return None
+
+    def get_online_user_ids(self, league_id: uuid.UUID) -> list[str]:
+        return sorted(str(uid) for uid in self._online_counts.get(league_id, {}).keys())
+
+    def get_ready_user_ids(self, league_id: uuid.UUID) -> list[str]:
+        return sorted(str(uid) for uid in self._ready_users.get(league_id, set()))
+
+    def set_user_ready(self, league_id: uuid.UUID, user_id: uuid.UUID, ready: bool) -> list[str]:
+        rset = self._ready_users.setdefault(league_id, set())
+        if ready:
+            rset.add(user_id)
+        else:
+            rset.discard(user_id)
+        return self.get_ready_user_ids(league_id)
 
     async def _local_broadcast(self, league_id: uuid.UUID, payload: dict[str, Any]) -> None:
         conns = list(self._connections.get(league_id, set()))
@@ -221,13 +262,16 @@ class DraftRoomManager:
             )
         ).all()
         rules = league.rules or {}
+        pool_cfg = load_auction_pool_config()
         state = AuctionDraftState(
             team_ids=[str(t.id) for t in teams],
-            squad_size=int(rules.get("squad_size", 15)),
+            squad_size=int(rules.get("squad_size", pool_cfg.get("squad_size", 15))),
             role_minimums=dict(rules.get("role_minimums", {})),
             role_maximums=dict(rules.get("role_maximums") or {}),
-            budget=int(rules.get("auction_budget", 100)),
+            budget=int(rules.get("auction_budget", pool_cfg.get("purse", 150))),
+            min_bid=int(rules.get("base_price", 2)),
             min_increment=int(rules.get("auction_min_increment", 1)),
+            use_dynamic_increments=bool(rules.get("use_dynamic_increments", True)),
             status=session.status.value,
             nominator_idx=session.nominator_idx,
             nominated_player=candidates.get(session.nominated_player_id)
@@ -259,6 +303,10 @@ class DraftRoomManager:
         db: AsyncSession,
         snapshot_id: uuid.UUID,
         set_order: str,
+        *,
+        num_managers: int = 4,
+        fmt: str = "T20",
+        rules: dict[str, Any] | None = None,
     ) -> dict[str, Any]:
         rows = (
             await db.execute(
@@ -268,9 +316,9 @@ class DraftRoomManager:
             )
         ).all()
 
-        grouped: dict[str, list[tuple[Player, PlayerRating]]] = {r: [] for r in AUCTION_SET_ORDER}
+        entries: list[dict[str, Any]] = []
         for p, r in rows:
-            if not p.auction_role or p.auction_role not in grouped:
+            if not p.auction_role or p.auction_role not in AUCTION_SET_ORDER:
                 p.auction_role = derive_auction_role(
                     p.primary_role,
                     bowling_type=r.bowling_type or p.bowling_type,
@@ -278,25 +326,34 @@ class DraftRoomManager:
                     sample_balls_bat=r.sample_balls_bat,
                     sample_balls_bowl=r.sample_balls_bowl,
                 )
-            grouped[p.auction_role].append((p, r))
-
-        sets: list[dict[str, Any]] = []
-        for set_role in AUCTION_SET_ORDER:
-            items = grouped[set_role]
-            if not items:
-                continue  # Skip empty sets silently
-            if set_order == "random":
-                random.shuffle(items)
-            elif set_order == "rating_asc":
-                items.sort(key=lambda pr: (pr[1].primary_overall, pr[0].name))
-            else:
-                items.sort(key=lambda pr: (-pr[1].primary_overall, pr[0].name))
-            sets.append(
+            entries.append(
                 {
-                    "role": set_role,
-                    "player_ids": [str(p.id) for p, _ in items],
+                    "player_id": str(p.id),
+                    "name": p.name,
+                    "primary_role": p.primary_role,
+                    "auction_role": p.auction_role,
+                    "bowling_type": r.bowling_type or p.bowling_type,
+                    "primary_overall": r.primary_overall,
+                    "raw_stats": r.raw_stats or {},
                 }
             )
+
+        slots_override: dict[str, int] | None = None
+        if rules and isinstance(rules.get("role_maximums"), dict) and rules["role_maximums"]:
+            slots_override = {
+                set_r: int(rules["role_maximums"].get(SET_TO_PRIMARY_ROLE[set_r], 0))
+                for set_r in AUCTION_SET_ORDER
+            }
+
+        sets, relaxation_logs = build_league_auction_pool(
+            entries,
+            num_managers=max(1, num_managers),
+            fmt=fmt,
+            set_order=set_order,
+            slots_override=slots_override,
+        )
+        if relaxation_logs:
+            print(f"[AuctionPool] Threshold relaxations: {relaxation_logs}")
 
         return {
             "sets": sets,
@@ -505,13 +562,90 @@ class DraftRoomManager:
                 session.pick_deadline = next_deadline
                 return {"status": "NOMINATED", "deadline": next_deadline}
 
-        # Completed
+        # All sets & unsold round finished -> auto-fill any unfilled slots with cheapest remaining players
+        auto_filled = self._auto_fill_unfilled_slots_locked(db, session, auc, candidates, q)
         session.auction_queue = q
         session.nominated_player_id = None
         session.status = DraftStatus.COMPLETED
         session.pick_deadline = None
         league.status = LeagueStatus.IN_SEASON
-        return {"status": "COMPLETED", "deadline": None}
+        return {"status": "COMPLETED", "deadline": None, "auto_filled": auto_filled}
+
+    def _auto_fill_unfilled_slots_locked(
+        self,
+        db: AsyncSession,
+        session: DraftSession,
+        auc: AuctionDraftState,
+        candidates: dict[uuid.UUID, DraftCandidate],
+        q: dict[str, Any],
+    ) -> list[dict[str, Any]]:
+        """Fill any remaining open squad slots with cheapest remaining players at base price."""
+        pool_ids: list[str] = []
+        for s in q.get("sets") or []:
+            pool_ids.extend(s.get("player_ids") or [])
+        pool_set = set(pool_ids)
+
+        remaining: list[DraftCandidate] = []
+        for c in candidates.values():
+            if c.player_id in auc.picked_player_ids:
+                continue
+            if not pool_set or c.player_id in pool_set:
+                remaining.append(c)
+        # Cheapest first (lowest overall)
+        remaining.sort(key=lambda c: (c.primary_overall, c.name))
+
+        filled_events: list[dict[str, Any]] = []
+        pick_num = session.current_pick_number
+        num_teams = max(1, len(auc.team_ids))
+
+        for tid in auc.team_ids:
+            while len(auc.team_rosters[tid]) < auc.squad_size and remaining:
+                roster = auc.team_rosters[tid]
+                role_counts: dict[str, int] = {}
+                for p in roster:
+                    role_counts[p.primary_role] = role_counts.get(p.primary_role, 0) + 1
+                needed_roles = [
+                    r for r, req in auc.role_minimums.items() if role_counts.get(r, 0) < req
+                ]
+                chosen_idx = next(
+                    (i for i, c in enumerate(remaining) if c.primary_role in needed_roles),
+                    None,
+                )
+                if chosen_idx is None:
+                    chosen_idx = next(
+                        (i for i, c in enumerate(remaining) if auc.can_team_pick_role(tid, c.primary_role)),
+                        0,
+                    )
+                cand = remaining.pop(chosen_idx)
+                price = min(auc.min_bid, max(0, auc.team_budgets[tid]))
+                auc.picked_player_ids.add(cand.player_id)
+                auc.team_rosters[tid].append(cand)
+                auc.team_budgets[tid] -= price
+
+                round_num = ((pick_num - 1) // num_teams) + 1
+                db.add(
+                    DraftPick(
+                        session_id=session.id,
+                        pick_number=pick_num,
+                        round_number=round_num,
+                        team_id=uuid.UUID(tid),
+                        player_id=uuid.UUID(cand.player_id),
+                        price=price,
+                        is_auto_pick=True,
+                    )
+                )
+                filled_events.append(
+                    {
+                        "team_id": tid,
+                        "player_name": cand.name,
+                        "primary_role": cand.primary_role,
+                        "price": price,
+                    }
+                )
+                pick_num += 1
+
+        session.current_pick_number = pick_num
+        return filled_events
 
     def _should_close_lot_early(
         self,
@@ -598,26 +732,6 @@ class DraftRoomManager:
             elif set_idx < len(sets):
                 active_ids = list(sets[set_idx].get("player_ids") or [])
 
-            upcoming_players: list[dict[str, Any]] = []
-            for pid_str in active_ids[set_pos:]:
-                if pid_str in auc.picked_player_ids:
-                    continue
-                try:
-                    c = auc_candidates.get(uuid.UUID(pid_str))
-                except ValueError:
-                    c = None
-                if c is not None:
-                    upcoming_players.append(
-                        {
-                            "player_id": c.player_id,
-                            "name": c.name,
-                            "primary_role": c.primary_role,
-                            "primary_overall": c.primary_overall,
-                        }
-                    )
-                    if len(upcoming_players) >= 5:
-                        break
-
             set_break_payload = (
                 {
                     "role": q.get("set_break_role"),
@@ -631,6 +745,15 @@ class DraftRoomManager:
                 else None
             )
 
+            nom_rating: PlayerRating | None = None
+            if nom_cand is not None:
+                nom_rating = await db.scalar(
+                    select(PlayerRating).where(
+                        PlayerRating.snapshot_id == session.snapshot_id,
+                        PlayerRating.player_id == uuid.UUID(nom_cand.player_id),
+                    )
+                )
+
             auction_payload = {
                 "phase": phase,
                 "nominator_team_id": auc.current_nominator_team_id,
@@ -639,11 +762,28 @@ class DraftRoomManager:
                     "name": nom_cand.name,
                     "primary_role": nom_cand.primary_role,
                     "primary_overall": nom_cand.primary_overall,
+                    "bat_power": nom_rating.bat_power if nom_rating else 50,
+                    "bat_tempo": nom_rating.bat_tempo if nom_rating else 50,
+                    "bat_consistency": nom_rating.bat_consistency if nom_rating else 50,
+                    "bat_anchor": nom_rating.bat_anchor if nom_rating else 50,
+                    "bat_vs_pace": nom_rating.bat_vs_pace if nom_rating else 50,
+                    "bat_vs_spin": nom_rating.bat_vs_spin if nom_rating else 50,
+                    "bat_clutch": nom_rating.bat_clutch if nom_rating else 50,
+                    "bowl_wicket_taking": nom_rating.bowl_wicket_taking if nom_rating else 50,
+                    "bowl_control": nom_rating.bowl_control if nom_rating else 50,
+                    "fielding": nom_rating.fielding if nom_rating else 50,
                 }
                 if nom_cand
                 else None,
                 "current_bid": auc.current_bid,
+                "next_min_bid": auc.next_min_bid() if nom_cand else auc.min_bid,
+                "next_increment": bid_increment_for(auc.current_bid)
+                if (nom_cand and auc.highest_bidder_team_id)
+                else 0,
                 "min_increment": auc.min_increment,
+                "base_price": auc.min_bid,
+                "bid_timer_seconds": session.pick_timer_seconds,
+                "bid_reset_min_seconds": BID_RESET_MIN_SECONDS,
                 "highest_bidder_team_id": auc.highest_bidder_team_id,
                 "team_budgets": auc.team_budgets,
                 "max_bids": {tid: auc.max_bid_for_team(tid) for tid in auc.team_ids},
@@ -671,7 +811,6 @@ class DraftRoomManager:
                     "set_total": len(active_ids),
                     "in_unsold_round": in_unsold,
                 },
-                "upcoming_players": upcoming_players,
                 "set_break": set_break_payload,
             }
 
@@ -785,8 +924,12 @@ class DraftRoomManager:
 
         rules = league.rules or {}
         squad_size = int(rules.get("squad_size", 15))
-        timer_sec = int(rules.get("pick_timer_seconds", 60))
         draft_type = rules.get("draft_type", "snake")
+        timer_sec = (
+            int(rules.get("bid_timer_seconds", BID_TIMER_SECONDS))
+            if draft_type == "auction"
+            else int(rules.get("pick_timer_seconds", 60))
+        )
         deadline = datetime.now(UTC) + timedelta(seconds=timer_sec)
 
         session = DraftSession(
@@ -804,7 +947,14 @@ class DraftRoomManager:
 
         if draft_type == "auction":
             set_order = self._resolve_set_order(rules)
-            session.auction_queue = await self._build_auction_queue(db, snapshot.id, set_order)
+            session.auction_queue = await self._build_auction_queue(
+                db,
+                snapshot.id,
+                set_order,
+                num_managers=len(active_teams),
+                fmt=league.format.value,
+                rules=rules,
+            )
             auc, _, candidates = await self._build_auction_machine(db, league, session)
             adv = await self._advance_queue_and_nominate_locked(
                 db, league, session, auc, candidates, allow_set_break=False
@@ -816,8 +966,76 @@ class DraftRoomManager:
         await db.commit()
         self._schedule_timer(league.id, deadline)
         payload = await self.serialize_state(db, league.id)
+        await self.broadcast(
+            league.id,
+            {
+                "type": "AUCTION_STARTING",
+                "league_id": str(league.id),
+                "countdown": 0,
+            },
+        )
+        await self.broadcast(
+            league.id,
+            {
+                "type": "AUCTION_STARTED",
+                "league_id": str(league.id),
+                "draft": payload,
+            },
+        )
         await self.broadcast(league.id, payload)
         return payload
+
+    async def serialize_league_snapshot(
+        self, db: AsyncSession, league_id: uuid.UUID
+    ) -> dict[str, Any]:
+        league = await db.scalar(
+            select(League)
+            .where(League.id == league_id)
+            .options(selectinload(League.teams).selectinload(LeagueTeam.user))
+        )
+        if league is None:
+            raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="League not found.")
+
+        active_teams = sorted(
+            [t for t in league.teams if not t.is_kicked],
+            key=lambda t: t.joined_at,
+        )
+        draft_payload: dict[str, Any] | None = None
+        if league.status != LeagueStatus.LOBBY:
+            sess = await db.scalar(select(DraftSession).where(DraftSession.league_id == league_id))
+            if sess is not None:
+                draft_payload = await self.serialize_state(db, league_id)
+
+        return {
+            "type": "league_snapshot",
+            "league": {
+                "id": str(league.id),
+                "name": league.name,
+                "invite_code": league.invite_code,
+                "commissioner_id": str(league.commissioner_id),
+                "format": league.format.value,
+                "status": league.status.value,
+                "max_teams": league.max_teams,
+                "rules": league.rules,
+                "created_at": league.created_at.isoformat(),
+                "team_count": len(active_teams),
+                "teams": [
+                    {
+                        "id": str(t.id),
+                        "user_id": str(t.user_id),
+                        "username": t.user.username,
+                        "team_name": t.team_name,
+                        "draft_position": t.draft_position,
+                        "joined_at": t.joined_at.isoformat(),
+                    }
+                    for t in active_teams
+                ],
+            },
+            "online_user_ids": self.get_online_user_ids(league_id),
+            "ready_user_ids": self.get_ready_user_ids(league_id),
+            "draft": draft_payload,
+            "server_time": datetime.now(UTC).isoformat(),
+        }
 
     async def make_pick(
         self,
@@ -921,9 +1139,9 @@ class DraftRoomManager:
 
                 auc.place_bid(str(team.id), amount)
 
-                soft_close_deadline = now + timedelta(seconds=SOFT_CLOSE_SECONDS)
+                reset_deadline = now + timedelta(seconds=BID_RESET_MIN_SECONDS)
                 next_deadline = (
-                    max(deadline_utc, soft_close_deadline) if deadline_utc else soft_close_deadline
+                    max(deadline_utc, reset_deadline) if deadline_utc else reset_deadline
                 )
                 session.current_bid = auc.current_bid
                 session.highest_bidder_team_id = team.id

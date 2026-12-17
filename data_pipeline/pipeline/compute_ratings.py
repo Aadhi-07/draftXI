@@ -15,6 +15,7 @@ DEFAULT_FORMULAS_PATH = (
     / "rating_formulas.yaml"
 )
 DEFAULT_METADATA_PATH = Path(__file__).resolve().parent.parent / "metadata.csv"
+DEFAULT_OVERRIDES_PATH = Path(__file__).resolve().parent.parent / "role_overrides.csv"
 
 BOWLER_WICKET_KINDS = {
     "caught",
@@ -421,40 +422,196 @@ def compute_ratings(
         lambda r: r["overall_by_role"].get(r["primary_role"], 50), axis=1
     )
 
-    ar_cfg = cfg.get("auction_roles", {})
-    wk_min_keeping = int(ar_cfg.get("wk_min_keeping", 40))
-    ar_min_bat = int(ar_cfg.get("all_rounder_min_bat_overall", 50))
-    ar_min_bowl = int(ar_cfg.get("all_rounder_min_bowl_overall", 50))
-    ar_min_bat_balls = int(ar_cfg.get("all_rounder_min_bat_balls", 120))
-    ar_min_bowl_balls = int(ar_cfg.get("all_rounder_min_bowl_balls", 180))
+    # --- Current-window (24m & 18m) & career stats for role classification + prominence ---
+    pool_cfg = cfg.get("auction_pool", {})
+    rc_cfg = cfg.get("role_classification", {}).get(fmt, {})
+    class_months = int(pool_cfg.get("classification_window_months", 24))
+    active_months = int(pool_cfg.get("active_window_months", 18))
 
-    def _derive_auction_role(row: pd.Series) -> str:
-        role_norm = str(row["primary_role"]).strip().lower()
-        btype = str(row["bowling_type"]).strip().lower()
-        if role_norm == "wk" or int(row["keeping"]) >= wk_min_keeping:
-            return "WICKETKEEPER"
-        bat_ovr = int(row["overall_by_role"].get("middle_order", row["primary_overall"]))
-        bowl_ovr = int(
-            row["overall_by_role"].get("pace" if btype != "spin" else "spin", row["primary_overall"])
+    if "match_date" in balls.columns:
+        balls_dt = balls.copy()
+        balls_dt["_dt"] = pd.to_datetime(balls_dt["match_date"], errors="coerce")
+        max_dt = balls_dt["_dt"].max()
+        cutoff_24m = max_dt - pd.DateOffset(months=class_months)
+        cutoff_18m = max_dt - pd.DateOffset(months=active_months)
+        balls_24m = balls_dt[balls_dt["_dt"] >= cutoff_24m]
+        balls_18m = balls_dt[balls_dt["_dt"] >= cutoff_18m]
+    else:
+        max_yr = int(balls["season_year"].max())
+        balls_24m = balls[balls["season_year"] >= max_yr - 1]
+        balls_18m = balls[balls["season_year"] >= max_yr - 1]
+
+    # Active matches in 18m and 24m (batted or bowled)
+    m_bat_18 = balls_18m[["match_id", "batter_id"]].rename(columns={"batter_id": "pid"})
+    m_bwl_18 = balls_18m[["match_id", "bowler_id"]].rename(columns={"bowler_id": "pid"})
+    matches_18m_map = (
+        pd.concat([m_bat_18, m_bwl_18]).drop_duplicates().groupby("pid")["match_id"].count().to_dict()
+    )
+
+    m_bat_24 = balls_24m[["match_id", "batter_id"]].rename(columns={"batter_id": "pid"})
+    m_bwl_24 = balls_24m[["match_id", "bowler_id"]].rename(columns={"bowler_id": "pid"})
+    matches_24m_map = (
+        pd.concat([m_bat_24, m_bwl_24]).drop_duplicates().groupby("pid")["match_id"].count().to_dict()
+    )
+
+    # Recent 24m batting innings, runs, opener/middle position shares
+    legal_24m = balls_24m[balls_24m["is_legal"]].copy()
+    if "batter_pos" in balls_24m.columns:
+        inn_pos = (
+            balls_24m.groupby(["match_id", "innings", "batter_id"], as_index=False)["batter_pos"]
+            .min()
         )
-        if role_norm == "all_rounder" or (
-            bat_ovr >= ar_min_bat
-            and bowl_ovr >= ar_min_bowl
-            and int(row["balls_faced"]) >= ar_min_bat_balls
-            and int(row["balls_bowled"]) >= ar_min_bowl_balls
+    else:
+        inn_pos = (
+            balls_24m.groupby(["match_id", "innings", "batter_id"], as_index=False)["over"]
+            .min()
+            .assign(batter_pos=lambda x: np.where(x["over"] == 0, 1, 4))
+        )
+    inn_pos["is_open"] = inn_pos["batter_pos"].isin([1, 2]).astype(int)
+    inn_pos["is_mid"] = inn_pos["batter_pos"].isin([3, 4, 5, 6, 7]).astype(int)
+    bat_pos_24m = inn_pos.groupby("batter_id").agg(
+        recent_innings_24m=("match_id", "count"),
+        recent_open_24m=("is_open", "sum"),
+        recent_mid_24m=("is_mid", "sum"),
+    )
+    bat_runs_24m = legal_24m.groupby("batter_id")["runs_batter"].sum().rename("recent_runs_24m")
+
+    # Recent 24m bowling balls & wickets
+    legal_24m["is_bwl_wkt"] = (
+        legal_24m["is_wicket"] & legal_24m["wicket_kind"].isin(BOWLER_WICKET_KINDS)
+    ).astype(int)
+    bwl_24m = legal_24m.groupby("bowler_id").agg(
+        recent_balls_24m=("is_legal", "count"),
+        recent_wickets_24m=("is_bwl_wkt", "sum"),
+    )
+
+    # Recent 24m stumpings / catches
+    stump_24m = (
+        balls_24m[balls_24m["wicket_kind"] == "stumped"]
+        .groupby("fielder_id")["match_id"]
+        .count()
+        .to_dict()
+        if "fielder_id" in balls_24m.columns
+        else {}
+    )
+    catch_24m = (
+        balls_24m[balls_24m["wicket_kind"] == "caught"]
+        .groupby("fielder_id")["match_id"]
+        .count()
+        .to_dict()
+        if "fielder_id" in balls_24m.columns
+        else {}
+    )
+
+    overrides: dict[str, str] = {}
+    if DEFAULT_OVERRIDES_PATH.exists():
+        ov_df = pd.read_csv(DEFAULT_OVERRIDES_PATH, dtype=str)
+        for _, ov_row in ov_df.iterrows():
+            cid = str(ov_row.get("cricsheet_id", "")).strip()
+            arole = str(ov_row.get("auction_role", "")).strip().upper()
+            if cid and arole in {"OPENER", "MIDDLE_ORDER", "WICKETKEEPER", "ALL_ROUNDER", "PACE", "SPIN"}:
+                overrides[cid] = arole
+
+    unclassified_bowlers: list[str] = []
+
+    def _classify_row(r: pd.Series) -> str:
+        cid = str(r.name)
+        if cid in overrides:
+            return overrides[cid]
+
+        rec_inn = int(bat_pos_24m.loc[cid, "recent_innings_24m"]) if cid in bat_pos_24m.index else 0
+        rec_open = int(bat_pos_24m.loc[cid, "recent_open_24m"]) if cid in bat_pos_24m.index else 0
+        rec_mid = int(bat_pos_24m.loc[cid, "recent_mid_24m"]) if cid in bat_pos_24m.index else 0
+        rec_runs = int(bat_runs_24m.get(cid, 0))
+        rec_balls_bwl = int(bwl_24m.loc[cid, "recent_balls_24m"]) if cid in bwl_24m.index else 0
+        rec_wkts = int(bwl_24m.loc[cid, "recent_wickets_24m"]) if cid in bwl_24m.index else 0
+        rec_stump = int(stump_24m.get(cid, 0))
+        rec_catch = int(catch_24m.get(cid, 0))
+
+        car_runs = int(r["bat_runs"]) if pd.notna(r.get("bat_runs")) else 0
+        car_wkts = int(r["bowl_wickets"]) if pd.notna(r.get("bowl_wickets")) else 0
+        btype = str(r.get("bowling_type", "none")).strip().lower()
+        is_designated_wk = str(r.get("primary_role", "")).lower() == "wk" or rec_stump >= 1 or (
+            rec_balls_bwl == 0 and rec_catch >= 5
+        )
+
+        # 1. WICKETKEEPER
+        if is_designated_wk and rec_inn >= int(rc_cfg.get("wk_min_innings", 15)):
+            return "WICKETKEEPER"
+
+        # 2. ALL_ROUNDER
+        if (
+            car_runs >= int(rc_cfg.get("ar_career_runs", 1000))
+            and car_wkts >= int(rc_cfg.get("ar_career_wickets", 50))
+            and rec_inn >= 1
+            and rec_balls_bwl >= 1
         ):
             return "ALL_ROUNDER"
-        if role_norm == "opener":
-            return "OPENER"
-        if role_norm == "middle_order":
-            return "MIDDLE_ORDER"
-        if role_norm == "spin" or btype == "spin":
-            return "SPIN"
-        if role_norm == "pace" or btype == "pace":
-            return "PACE"
-        return "MIDDLE_ORDER"
 
-    df["auction_role"] = df.apply(_derive_auction_role, axis=1)
+        # 3. Batting roles (non-keepers)
+        if not is_designated_wk and rec_inn > 0:
+            if (
+                rec_inn >= int(rc_cfg.get("opener_min_innings", 15))
+                and rec_runs >= int(rc_cfg.get("opener_min_runs", 400))
+                and (rec_open / rec_inn) >= float(rc_cfg.get("opener_min_pct", 0.60))
+            ):
+                return "OPENER"
+            if (
+                rec_inn >= int(rc_cfg.get("middle_min_innings", 15))
+                and rec_runs >= int(rc_cfg.get("middle_min_runs", 400))
+                and (rec_mid / rec_inn) >= float(rc_cfg.get("middle_min_pct", 0.60))
+            ):
+                return "MIDDLE_ORDER"
+
+        # 4. Pure bowlers
+        meets_bowl = (
+            car_wkts >= int(rc_cfg.get("bowler_career_wickets", 50))
+            or rec_wkts >= int(rc_cfg.get("bowler_recent_wickets", 20))
+        ) and rec_balls_bwl >= int(rc_cfg.get("bowler_recent_balls", 300))
+        if meets_bowl:
+            if btype == "spin":
+                return "SPIN"
+            if btype == "pace":
+                return "PACE"
+            unclassified_bowlers.append(f"{r['display_name']} ({cid})")
+            return "unclassified"
+
+        return "unclassified"
+
+    df["auction_role"] = df.apply(_classify_row, axis=1)
+
+    def _enrich_raw_stats(r: pd.Series) -> dict[str, Any]:
+        cid = str(r.name)
+        base = dict(r["raw_stats"])
+        m18 = int(matches_18m_map.get(cid, 0))
+        m24 = int(matches_24m_map.get(cid, 0))
+        rec_inn = int(bat_pos_24m.loc[cid, "recent_innings_24m"]) if cid in bat_pos_24m.index else 0
+        rec_open = int(bat_pos_24m.loc[cid, "recent_open_24m"]) if cid in bat_pos_24m.index else 0
+        rec_mid = int(bat_pos_24m.loc[cid, "recent_mid_24m"]) if cid in bat_pos_24m.index else 0
+        rec_runs = int(bat_runs_24m.get(cid, 0))
+        rec_balls_bwl = int(bwl_24m.loc[cid, "recent_balls_24m"]) if cid in bwl_24m.index else 0
+        rec_wkts = int(bwl_24m.loc[cid, "recent_wickets_24m"]) if cid in bwl_24m.index else 0
+        ovr = int(r["primary_overall"])
+        prominence = round(0.7 * ovr + 0.3 * min(100.0, m24 * 4.0), 2)
+        base.update(
+            {
+                "matches_18m": m18,
+                "matches_24m": m24,
+                "recent_innings_24m": rec_inn,
+                "recent_open_24m": rec_open,
+                "recent_mid_24m": rec_mid,
+                "recent_runs_24m": rec_runs,
+                "recent_balls_bowled_24m": rec_balls_bwl,
+                "recent_wickets_24m": rec_wkts,
+                "career_runs": int(r["bat_runs"]) if pd.notna(r.get("bat_runs")) else 0,
+                "career_wickets": int(r["bowl_wickets"]) if pd.notna(r.get("bowl_wickets")) else 0,
+                "prominence": prominence,
+            }
+        )
+        return base
+
+    df["raw_stats"] = df.apply(_enrich_raw_stats, axis=1)
+    df["prominence"] = df["raw_stats"].apply(lambda s: s["prominence"])
 
     out_df = df.reset_index()
     out_path = proc_dir / f"{prefix}_ratings.parquet"
@@ -464,6 +621,19 @@ def compute_ratings(
     set_counts = out_df["auction_role"].value_counts().to_dict()
     print(f"[{fmt}] Qualified pool: {len(out_df):,} players | Role counts: {role_counts}")
     print(f"[{fmt}] Auction set counts: {set_counts}")
+    if unclassified_bowlers:
+        print(f"[{fmt}] Unclassified bowlers missing bowling_type ({len(unclassified_bowlers)}): {unclassified_bowlers[:25]}")
+
+    for set_name in ("OPENER", "MIDDLE_ORDER", "WICKETKEEPER", "ALL_ROUNDER", "PACE", "SPIN"):
+        sub = out_df[out_df["auction_role"] == set_name].sort_values("prominence", ascending=False).head(15)
+        print(f"\n[{fmt}] Top {len(sub)} in {set_name}:")
+        for _, pr in sub.iterrows():
+            rs = pr["raw_stats"]
+            print(
+                f"  - {pr['display_name']} | OVR {pr['primary_overall']} | Prom {rs['prominence']} | "
+                f"M24 {rs['matches_24m']} | Inn24 {rs['recent_innings_24m']} | R24 {rs['recent_runs_24m']} | "
+                f"W24 {rs['recent_wickets_24m']} | B24 {rs['recent_balls_bowled_24m']}"
+            )
     return out_df
 
 

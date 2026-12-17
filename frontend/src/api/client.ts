@@ -121,8 +121,23 @@ export interface DraftState {
       name: string;
       primary_role: string;
       primary_overall: number;
+      bat_power?: number;
+      bat_tempo?: number;
+      bat_consistency?: number;
+      bat_anchor?: number;
+      bat_vs_pace?: number;
+      bat_vs_spin?: number;
+      bat_clutch?: number;
+      bowl_wicket_taking?: number;
+      bowl_control?: number;
+      fielding?: number;
     } | null;
     current_bid: number;
+    next_min_bid?: number;
+    next_increment?: number;
+    base_price?: number;
+    bid_timer_seconds?: number;
+    bid_reset_min_seconds?: number;
     min_increment: number;
     highest_bidder_team_id: string | null;
     team_budgets: Record<string, number>;
@@ -142,12 +157,6 @@ export interface DraftState {
       set_total: number;
       in_unsold_round: boolean;
     };
-    upcoming_players?: {
-      player_id: string;
-      name: string;
-      primary_role: string;
-      primary_overall: number;
-    }[];
     set_break?: {
       role: string;
       label: string;
@@ -178,6 +187,11 @@ export interface DraftState {
   picks: DraftPickItem[];
   chat: DraftChatItem[];
   server_time: string;
+}
+
+export function getLeagueWsUrl(leagueId: string, token: string): string {
+  const base = API_URL.replace(/^http/, "ws");
+  return `${base}/ws/leagues/${leagueId}?token=${encodeURIComponent(token)}`;
 }
 
 export function getDraftWsUrl(leagueId: string, token: string): string {

@@ -308,13 +308,13 @@ async def test_insufficient_budget_user_is_auto_passed_and_does_not_block_early_
         assert comm is not None
         await mgr.start_draft(db, league_id, comm)
 
-    # Lot 0: user_ids[3] buys Player 0 for 17 (leaving 3 budget for 2 slots -> max_bid=2 on Lot 1)
-    await mgr.place_bid(league_id, user_ids[3], 17)
+    # Lot 0: user_ids[3] buys Player 0 for 15 (leaving 5 budget for 2 slots -> max_bid=3 on Lot 1 with base_price=2)
+    await mgr.place_bid(league_id, user_ids[3], 15)
     await mgr.pass_lot(league_id, user_ids[0])
     await mgr.pass_lot(league_id, user_ids[1])
     await mgr.pass_lot(league_id, user_ids[2])
 
-    # Lot 1: user_ids[1] bids 5 -> next min bid is 6. user_ids[3] only has max_bid 2, so is ineligible!
+    # Lot 1: user_ids[1] bids 5 -> next min bid is 6. user_ids[3] only has max_bid 3, so is ineligible!
     state = await mgr.place_bid(league_id, user_ids[1], 5)
     assert str(team_ids[3]) in state["auction"]["ineligible_team_ids"]
 
@@ -592,3 +592,38 @@ async def test_manager_with_full_opener_slots_auto_passed_on_opener_lot(
     for t in mgr._timers.values():
         t.cancel()
     await engine.dispose()
+
+
+@pytest.mark.asyncio
+async def test_lot_deadline_30s_and_bid_reset_10s(
+    auction_env,
+) -> None:
+    mgr, session_maker, league_id, user_ids, _ = auction_env
+    before = datetime.now(UTC)
+    async with session_maker() as db:
+        comm = await db.get(User, user_ids[0])
+        assert comm is not None
+        state = await mgr.start_draft(db, league_id, comm)
+    after = datetime.now(UTC)
+
+    # New lot deadline must be ~now + 30s (BID_TIMER_SECONDS)
+    assert manager_mod.BID_TIMER_SECONDS == 30
+    assert manager_mod.BID_RESET_MIN_SECONDS == 10
+    assert state["auction"]["bid_timer_seconds"] == 30
+    dl = datetime.fromisoformat(state["session"]["pick_deadline"])
+    assert 28 <= (dl - before).total_seconds() <= 32
+    assert 28 <= (dl - after).total_seconds() <= 32
+
+    # Set deadline to 5s remaining and place a valid bid -> resets to ~now + 10s
+    async with session_maker() as db:
+        sess = await db.scalar(
+            manager_mod.select(DraftSession).where(DraftSession.league_id == league_id)
+        )
+        assert sess is not None
+        sess.pick_deadline = datetime.now(UTC) + timedelta(seconds=5)
+        await db.commit()
+
+    bid_before = datetime.now(UTC)
+    after_bid_state = await mgr.place_bid(league_id, user_ids[1], 3)
+    new_dl = datetime.fromisoformat(after_bid_state["session"]["pick_deadline"])
+    assert 8.5 <= (new_dl - bid_before).total_seconds() <= 11.5

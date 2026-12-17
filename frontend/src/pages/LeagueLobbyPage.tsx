@@ -1,10 +1,12 @@
 import { useEffect, useState } from "react";
-import { api, LeagueDetail, MatchFormat, User } from "../api/client";
+import { api, MatchFormat, User } from "../api/client";
+import { LeagueStoreState } from "../hooks/useLeagueSocket";
 
 interface LeagueLobbyPageProps {
   token: string;
   leagueId: string;
   currentUser: User;
+  leagueStore: LeagueStoreState;
   onBack: () => void;
   onEnterDraft: () => void;
   onEnterSeason: () => void;
@@ -14,11 +16,12 @@ export function LeagueLobbyPage({
   token,
   leagueId,
   currentUser,
+  leagueStore,
   onBack,
   onEnterDraft,
   onEnterSeason,
 }: LeagueLobbyPageProps) {
-  const [league, setLeague] = useState<LeagueDetail | null>(null);
+  const { league, onlineUserIds, readyUserIds, socketStatus, send, setLeagueLocal } = leagueStore;
   const [availableFormats, setAvailableFormats] = useState<MatchFormat[]>(["T20", "ODI", "TEST"]);
   const [editingRules, setEditingRules] = useState(false);
   const [editTimer, setEditTimer] = useState(60);
@@ -26,27 +29,17 @@ export function LeagueLobbyPage({
   const [editMaxTeams, setEditMaxTeams] = useState(8);
   const [error, setError] = useState<string | null>(null);
 
-  async function load() {
-    try {
-      const [data, fmtRes] = await Promise.all([
-        api.getLeague(token, leagueId),
-        api.listAvailableFormats(token),
-      ]);
-      setLeague(data);
-      setAvailableFormats(fmtRes.available_formats);
-    } catch (err) {
-      setError(err instanceof Error ? err.message : "Failed to load league");
-    }
-  }
-
   useEffect(() => {
-    void load();
-  }, [token, leagueId]);
+    api
+      .listAvailableFormats(token)
+      .then((fmtRes) => setAvailableFormats(fmtRes.available_formats))
+      .catch(() => {});
+  }, [token]);
 
   async function handleKick(teamId: string) {
     try {
       const updated = await api.kickTeam(token, leagueId, teamId);
-      setLeague(updated);
+      setLeagueLocal(updated);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Failed to kick team");
     }
@@ -207,7 +200,7 @@ export function LeagueLobbyPage({
                   max_teams: editMaxTeams,
                   rules: { ...league.rules, pick_timer_seconds: editTimer },
                 });
-                setLeague(updated);
+                setLeagueLocal(updated);
                 setEditingRules(false);
               } catch (err) {
                 setError(err instanceof Error ? err.message : "Failed to update rules");
@@ -222,31 +215,72 @@ export function LeagueLobbyPage({
 
       <div className="grid md:grid-cols-3 gap-6">
         <div className="md:col-span-2 bg-slate-900 border border-slate-800 rounded-xl p-5 space-y-3">
-          <h2 className="text-base font-semibold text-white">Teams in Lobby</h2>
+          <div className="flex items-center justify-between">
+            <h2 className="text-base font-semibold text-white">Teams in Lobby</h2>
+            <div className="flex items-center gap-2">
+              <span
+                className={`text-[11px] px-2 py-0.5 rounded-full border ${
+                  socketStatus === "connected"
+                    ? "bg-emerald-950/60 text-emerald-300 border-emerald-800"
+                    : "bg-amber-950/60 text-amber-300 border-amber-800"
+                }`}
+              >
+                {socketStatus === "connected" ? "Live" : "Reconnecting..."}
+              </span>
+              {league.status === "LOBBY" && (
+                <button
+                  type="button"
+                  onClick={() => send({ type: "toggle_ready" })}
+                  className={`text-xs px-3 py-1 rounded-lg font-medium transition ${
+                    readyUserIds.includes(currentUser.id)
+                      ? "bg-emerald-600 text-white"
+                      : "bg-slate-800 hover:bg-slate-700 text-slate-200"
+                  }`}
+                >
+                  {readyUserIds.includes(currentUser.id) ? "Ready ✓" : "Ready Up"}
+                </button>
+              )}
+            </div>
+          </div>
           <ul className="divide-y divide-slate-800">
-            {league.teams.map((team) => (
-              <li key={team.id} className="py-3 flex items-center justify-between">
-                <div>
-                  <div className="font-medium text-white">
-                    {team.team_name}
-                    {team.user_id === league.commissioner_id && (
-                      <span className="ml-2 text-[11px] px-2 py-0.5 rounded bg-amber-950 text-amber-300 border border-amber-800">
-                        Commissioner
-                      </span>
-                    )}
+            {league.teams.map((team) => {
+              const isOnline = onlineUserIds.includes(team.user_id);
+              const isReady = readyUserIds.includes(team.user_id);
+              return (
+                <li key={team.id} className="py-3 flex items-center justify-between">
+                  <div>
+                    <div className="font-medium text-white flex items-center gap-2">
+                      <span
+                        title={isOnline ? "Online" : "Offline"}
+                        className={`inline-block w-2 h-2 rounded-full ${
+                          isOnline ? "bg-emerald-400" : "bg-slate-600"
+                        }`}
+                      />
+                      {team.team_name}
+                      {team.user_id === league.commissioner_id && (
+                        <span className="text-[11px] px-2 py-0.5 rounded bg-amber-950 text-amber-300 border border-amber-800">
+                          Commissioner
+                        </span>
+                      )}
+                      {isReady && (
+                        <span className="text-[11px] px-2 py-0.5 rounded bg-emerald-950 text-emerald-300 border border-emerald-800">
+                          Ready
+                        </span>
+                      )}
+                    </div>
+                    <div className="text-xs text-slate-400 ml-4">Manager: {team.username}</div>
                   </div>
-                  <div className="text-xs text-slate-400">Manager: {team.username}</div>
-                </div>
-                {isCommissioner && team.user_id !== currentUser.id && league.status === "LOBBY" && (
-                  <button
-                    onClick={() => handleKick(team.id)}
-                    className="text-xs px-2.5 py-1 rounded bg-rose-950 hover:bg-rose-900 text-rose-300 border border-rose-800"
-                  >
-                    Kick
-                  </button>
-                )}
-              </li>
-            ))}
+                  {isCommissioner && team.user_id !== currentUser.id && league.status === "LOBBY" && (
+                    <button
+                      onClick={() => handleKick(team.id)}
+                      className="text-xs px-2.5 py-1 rounded bg-rose-950 hover:bg-rose-900 text-rose-300 border border-rose-800"
+                    >
+                      Kick
+                    </button>
+                  )}
+                </li>
+              );
+            })}
           </ul>
         </div>
 

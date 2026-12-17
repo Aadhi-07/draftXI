@@ -8,7 +8,8 @@ from app.models.league import LeagueStatus, MatchFormat
 
 class RoleMinimums(BaseModel):
     opener: int = Field(default=2, ge=0, le=5)
-    wk: int = Field(default=1, ge=1, le=3)
+    middle_order: int = Field(default=4, ge=0, le=6)
+    wk: int = Field(default=2, ge=1, le=4)
     all_rounder: int = Field(default=2, ge=0, le=6)
     pace: int = Field(default=3, ge=0, le=8)
     spin: int = Field(default=2, ge=0, le=8)
@@ -19,7 +20,8 @@ class LeagueRules(BaseModel):
     role_minimums: RoleMinimums = Field(default_factory=RoleMinimums)
     pick_timer_seconds: int = Field(default=60, ge=15, le=300)
     draft_type: str = Field(default="snake", pattern=r"^(snake|auction)$")
-    auction_budget: int = Field(default=100, ge=50, le=1000)
+    auction_budget: int = Field(default=150, ge=50, le=1000)
+    base_price_by_set: dict[str, int] | None = None
     auction_order: str = Field(default="overall", pattern=r"^(overall|random)$")
     set_order: str = Field(default="rating_desc", pattern=r"^(rating_desc|random|rating_asc)$")
     unsold_mode: str = Field(default="end_of_auction", pattern=r"^(end_of_auction|end_of_set)$")

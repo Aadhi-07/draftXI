@@ -50,11 +50,30 @@ async def get_draft(
     return await draft_manager.serialize_state(db, league_id)
 
 
+@router.websocket("/ws/leagues/{league_id}")
+async def league_websocket(
+    websocket: WebSocket,
+    league_id: uuid.UUID,
+    token: str = Query(...),
+) -> None:
+    await _run_league_socket(websocket, league_id, token, send_league_snapshot=True)
+
+
 @router.websocket("/ws/leagues/{league_id}/draft")
 async def draft_websocket(
     websocket: WebSocket,
     league_id: uuid.UUID,
     token: str = Query(...),
+) -> None:
+    await _run_league_socket(websocket, league_id, token, send_league_snapshot=False)
+
+
+async def _run_league_socket(
+    websocket: WebSocket,
+    league_id: uuid.UUID,
+    token: str,
+    *,
+    send_league_snapshot: bool,
 ) -> None:
     payload = decode_access_token(token)
     if payload is None or "sub" not in payload:
@@ -79,9 +98,26 @@ async def draft_websocket(
         if user is None or member is None:
             await websocket.close(code=status.WS_1008_POLICY_VIOLATION)
             return
-        initial_state = await draft_manager.serialize_state(db, league_id)
 
-    await draft_manager.connect(league_id, websocket)
+        became_online = await draft_manager.connect(league_id, websocket, user_id=user.id)
+        if send_league_snapshot:
+            initial_state = await draft_manager.serialize_league_snapshot(db, league_id)
+        else:
+            try:
+                initial_state = await draft_manager.serialize_state(db, league_id)
+            except HTTPException:
+                initial_state = await draft_manager.serialize_league_snapshot(db, league_id)
+
+    if became_online:
+        await draft_manager.broadcast(
+            league_id,
+            {
+                "type": "PRESENCE_ONLINE",
+                "user_id": str(user.id),
+                "username": user.username,
+                "online_user_ids": draft_manager.get_online_user_ids(league_id),
+            },
+        )
 
     async def _heartbeat() -> None:
         while True:
@@ -97,7 +133,24 @@ async def draft_websocket(
             data = await websocket.receive_json()
             msg_type = data.get("type")
             try:
-                if msg_type in ("pick_player", "pick"):
+                if msg_type in ("set_ready", "ready", "toggle_ready"):
+                    if msg_type == "toggle_ready":
+                        cur_ready = str(user.id) in draft_manager.get_ready_user_ids(league_id)
+                        new_ready = not cur_ready
+                    else:
+                        new_ready = bool(data.get("ready", True))
+                    ready_ids = draft_manager.set_user_ready(league_id, user.id, new_ready)
+                    await draft_manager.broadcast(
+                        league_id,
+                        {
+                            "type": "READY_CHANGED",
+                            "user_id": str(user.id),
+                            "username": user.username,
+                            "ready": new_ready,
+                            "ready_user_ids": ready_ids,
+                        },
+                    )
+                elif msg_type in ("pick_player", "pick"):
                     pid_raw = data.get("player_id")
                     if not pid_raw:
                         raise DraftRuleError("player_id is required.")
@@ -139,8 +192,17 @@ async def draft_websocket(
                     )
             except (DraftRuleError, ValueError) as exc:
                 await websocket.send_json({"type": "error", "detail": str(exc)})
-    except WebSocketDisconnect:
+    except (WebSocketDisconnect, Exception):
         pass
     finally:
         hb_task.cancel()
-        draft_manager.disconnect(league_id, websocket)
+        went_offline_uid = draft_manager.disconnect(league_id, websocket)
+        if went_offline_uid is not None:
+            await draft_manager.broadcast(
+                league_id,
+                {
+                    "type": "PRESENCE_OFFLINE",
+                    "user_id": str(went_offline_uid),
+                    "online_user_ids": draft_manager.get_online_user_ids(league_id),
+                },
+            )

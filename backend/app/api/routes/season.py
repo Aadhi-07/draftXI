@@ -12,6 +12,7 @@ from sqlalchemy.orm import selectinload
 from app.api.deps import get_current_user
 from app.core.database import async_session_maker, get_db
 from app.core.security import decode_access_token
+from app.draft.manager import draft_manager
 from app.models.league import League, LeagueTeam
 from app.models.season import Fixture, FixtureStatus, Lineup, MatchBallEvent, Season
 from app.models.user import User
@@ -43,6 +44,7 @@ class SeasonFeedHub:
             conns.remove(ws)
 
     async def broadcast(self, league_id: uuid.UUID, payload: dict[str, Any]) -> None:
+        await draft_manager.broadcast(league_id, payload)
         for ws in list(self._connections.get(league_id, set())):
             try:
                 await ws.send_json(payload)
