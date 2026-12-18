@@ -98,7 +98,7 @@ export function LineupEditor({
     return groups;
   }, [ctx]);
 
-  const isLocked = Boolean(ctx?.is_locked || ctx?.lineup.is_locked);
+  const isLocked = Boolean(ctx?.is_locked || ctx?.lineup?.is_locked);
   const reqBowlers = ctx?.format === "TEST" ? 4 : 5;
   const minBwlRating = ctx?.min_bowling_rating ?? 35;
 
@@ -230,7 +230,7 @@ export function LineupEditor({
           </h3>
           <div className="text-xs text-slate-400 mt-0.5">
             {ctx.format} &middot; Status:{" "}
-            <strong className="text-emerald-400">{ctx.lineup.status}</strong>
+            <strong className="text-emerald-400">{ctx.lineup?.status ?? "MISSING"}</strong>
             {ctx.lineup_lock_at && (
               <span className="ml-2">
                 &middot; Lock:{" "}
