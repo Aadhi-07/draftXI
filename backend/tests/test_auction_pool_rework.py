@@ -62,7 +62,7 @@ def _make_pool_entries(per_set: int = 40) -> list[dict]:
 
 @pytest.mark.parametrize("n_managers", [3, 5, 8])
 def test_pool_size_matches_2x_slots_x_n_and_disjoint_active(n_managers: int) -> None:
-    entries = _make_pool_entries(per_set=70)
+    entries = _make_pool_entries(per_set=100)
     sets, _ = build_league_auction_pool(entries, num_managers=n_managers, fmt="T20")
     expected_slots = {
         "OPENER": 2,
@@ -77,7 +77,7 @@ def test_pool_size_matches_2x_slots_x_n_and_disjoint_active(n_managers: int) -> 
 
     all_ids: list[str] = []
     for role, slots in expected_slots.items():
-        assert len(by_role[role]) == 2 * slots * n_managers
+        assert len(by_role[role]) == (2 * slots + 1) * n_managers
         all_ids.extend(by_role[role])
 
     # No player appears in two sets

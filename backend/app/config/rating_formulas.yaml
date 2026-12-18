@@ -178,8 +178,15 @@ formats:
         fielding: 0.10
 
 auction_pool:
-  purse: 200
-  squad_size: 15
+  purse: 150
+  min_purse: 50
+  max_purse: 1000
+  purse_presets: [100, 150, 200, 250]
+  min_squad: 15
+  max_squad: 20
+  squad_size: 20
+  role_cap_extra: 2
+  extra_buffer_per_manager: 1
   bid_timer_seconds: 30
   bid_reset_min_seconds: 10
   slots_per_manager:
@@ -208,6 +215,23 @@ auction_pool:
   classification_window_months: 24
   active_window_months: 18
   relaxation_factors: [1.0, 0.7, 0.4, 0.0]
+
+fame_filter:
+  active_window_months: 18
+  min_active_matches_any_format: 8
+  min_intl_caps: 25
+  min_ipl_matches: 30
+  require_latest_ipl_season: true
+  relax_steps:
+    - min_intl_caps: 20
+      min_ipl_matches: 20
+    - min_intl_caps: 15
+      min_ipl_matches: 15
+  fame_weights:
+    intl_caps: 0.35
+    ipl_matches: 0.25
+    recent_24m: 0.20
+    overall: 0.20
 
 role_classification:
   T20:

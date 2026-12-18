@@ -17,7 +17,9 @@ export interface TokenResponse {
 }
 
 export interface RoleMinimums {
+export interface RoleMinimums {
   opener: number;
+  middle_order?: number;
   wk: number;
   all_rounder: number;
   pace: number;
@@ -26,9 +28,12 @@ export interface RoleMinimums {
 
 export interface LeagueRules {
   squad_size: number;
+  min_squad?: number;
+  max_squad?: number;
   role_minimums: RoleMinimums;
   pick_timer_seconds: number;
   draft_type: "snake" | "auction";
+  purse?: number;
   auction_budget?: number;
 }
 
@@ -119,6 +124,7 @@ export interface DraftState {
     nominated_player: {
       player_id: string;
       name: string;
+      country?: string | null;
       primary_role: string;
       primary_overall: number;
       bat_power?: number;
@@ -136,6 +142,13 @@ export interface DraftState {
     next_min_bid?: number;
     next_increment?: number;
     base_price?: number;
+    purse?: number;
+    min_squad?: number;
+    max_squad?: number;
+    done_user_ids?: string[];
+    done_team_ids?: string[];
+    unmet_minimums?: Record<string, Record<string, number>>;
+    can_mark_done?: Record<string, boolean>;
     bid_timer_seconds?: number;
     bid_reset_min_seconds?: number;
     min_increment: number;

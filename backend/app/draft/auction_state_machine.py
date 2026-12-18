@@ -11,7 +11,8 @@ class AuctionDraftState:
     squad_size: int
     role_minimums: dict[str, int]
     role_maximums: dict[str, int] = field(default_factory=dict)
-    budget: int = 200
+    min_squad: int | None = None
+    budget: int = 150
     min_bid: int = 2
     min_increment: int = 1
     use_dynamic_increments: bool = True
@@ -22,12 +23,15 @@ class AuctionDraftState:
     highest_bidder_team_id: str | None = None
     picked_player_ids: set[str] = field(default_factory=set)
     unsold_player_ids: set[str] = field(default_factory=set)
+    done_team_ids: set[str] = field(default_factory=set)
     team_rosters: dict[str, list[DraftCandidate]] = field(default_factory=dict)
     team_budgets: dict[str, int] = field(default_factory=dict)
 
     def __post_init__(self) -> None:
         if len(self.team_ids) < 2:
             raise DraftRuleError("At least 2 teams are required for an auction.")
+        if self.min_squad is None:
+            self.min_squad = min(self.squad_size, sum(self.role_minimums.values()) or self.squad_size)
         for tid in self.team_ids:
             self.team_rosters.setdefault(tid, [])
             self.team_budgets.setdefault(tid, self.budget)
@@ -38,16 +42,38 @@ class AuctionDraftState:
             return None
         return self.team_ids[self.nominator_idx]
 
+    def unmet_role_minimums(self, team_id: str) -> dict[str, int]:
+        counts = Counter(p.primary_role for p in self.team_rosters[team_id])
+        return {
+            r: max(0, req - counts.get(r, 0))
+            for r, req in self.role_minimums.items()
+            if req > counts.get(r, 0)
+        }
+
+    def can_team_mark_done(self, team_id: str) -> bool:
+        roster = self.team_rosters[team_id]
+        min_sq = self.min_squad if self.min_squad is not None else self.squad_size
+        return len(roster) >= min_sq and sum(self.unmet_role_minimums(team_id).values()) == 0
+
     def max_bid_for_team(self, team_id: str) -> int:
         roster = self.team_rosters[team_id]
-        if len(roster) >= self.squad_size:
+        if len(roster) >= self.squad_size or team_id in self.done_team_ids:
             return 0
-        remaining_after = self.squad_size - (len(roster) + 1)
-        return max(0, self.team_budgets[team_id] - remaining_after * self.min_bid)
+        min_sq = self.min_squad if self.min_squad is not None else self.squad_size
+        slots_to_min = max(0, min_sq - (len(roster) + 1))
+
+        counts = Counter(p.primary_role for p in roster)
+        if self.nominated_player is not None:
+            counts[self.nominated_player.primary_role] += 1
+        unmet_after = sum(
+            max(0, req - counts.get(r, 0)) for r, req in self.role_minimums.items()
+        )
+        required_future = max(slots_to_min, unmet_after)
+        return max(0, self.team_budgets[team_id] - required_future * self.min_bid)
 
     def can_team_pick_role(self, team_id: str, role: str) -> bool:
         roster = self.team_rosters[team_id]
-        if len(roster) >= self.squad_size:
+        if len(roster) >= self.squad_size or team_id in self.done_team_ids:
             return False
         counts = Counter(p.primary_role for p in roster)
         if role in self.role_maximums and counts.get(role, 0) >= int(self.role_maximums[role]):
@@ -62,11 +88,17 @@ class AuctionDraftState:
     def next_min_bid(self) -> int:
         if self.highest_bidder_team_id is None:
             return self.current_bid
-        step = bid_increment_for(self.current_bid) if self.use_dynamic_increments else self.min_increment
+        step = (
+            bid_increment_for(self.current_bid, purse=self.budget)
+            if self.use_dynamic_increments
+            else self.min_increment
+        )
         return self.current_bid + max(self.min_increment, step)
 
     def is_team_eligible_for_lot(self, team_id: str) -> bool:
         if self.status != "ACTIVE" or self.nominated_player is None:
+            return False
+        if team_id in self.done_team_ids:
             return False
         if len(self.team_rosters[team_id]) >= self.squad_size:
             return False
@@ -163,7 +195,10 @@ class AuctionDraftState:
         self.current_bid = 0
         self.highest_bidder_team_id = None
 
-        if all(len(self.team_rosters[tid]) >= self.squad_size for tid in self.team_ids):
+        if all(
+            len(self.team_rosters[tid]) >= self.squad_size or tid in self.done_team_ids
+            for tid in self.team_ids
+        ):
             self.status = "COMPLETED"
         else:
             for offset in range(1, len(self.team_ids) + 1):

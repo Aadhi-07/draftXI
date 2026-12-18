@@ -27,6 +27,7 @@ export function LeagueLobbyPage({
   const [editTimer, setEditTimer] = useState(60);
   const [editFormat, setEditFormat] = useState<MatchFormat>("T20");
   const [editMaxTeams, setEditMaxTeams] = useState(8);
+  const [editPurse, setEditPurse] = useState(150);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
@@ -91,8 +92,23 @@ export function LeagueLobbyPage({
             </span>
           </div>
           <p className="text-sm text-slate-400 mt-1">
-            {league.team_count} of {league.max_teams} teams joined &middot; Squad size{" "}
-            {league.rules.squad_size} &middot; {league.rules.pick_timer_seconds}s pick timer
+            {league.team_count} of {league.max_teams} teams joined &middot; Squad{" "}
+            {league.rules.min_squad ?? 15}&ndash;{league.rules.max_squad ?? league.rules.squad_size}
+            {league.rules.draft_type === "auction" && (
+              <>
+                {" "}
+                &middot; Purse{" "}
+                <strong className="text-emerald-400">
+                  {league.rules.purse ?? league.rules.auction_budget ?? 150}
+                </strong>
+                {league.status !== "LOBBY" && (
+                  <span className="ml-1.5" title="Purse locked after start">
+                    &#128274;
+                  </span>
+                )}
+              </>
+            )}{" "}
+            &middot; {league.rules.pick_timer_seconds}s timer
           </p>
         </div>
 
@@ -135,6 +151,7 @@ export function LeagueLobbyPage({
                   setEditTimer(league.rules.pick_timer_seconds);
                   setEditFormat(league.format);
                   setEditMaxTeams(league.max_teams);
+                  setEditPurse(league.rules.purse ?? league.rules.auction_budget ?? 150);
                   setEditingRules((v) => !v);
                 }}
                 className="px-3 py-2.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-medium text-slate-200 transition"
@@ -192,13 +209,45 @@ export function LeagueLobbyPage({
               className="w-24 px-2.5 py-1.5 rounded bg-slate-950 border border-slate-800 text-slate-200"
             />
           </div>
+          <div>
+            <label className="block text-slate-400 mb-1">Purse (50&ndash;1000)</label>
+            <div className="flex flex-wrap items-center gap-1.5">
+              {[100, 150, 200, 250].map((preset) => (
+                <button
+                  key={preset}
+                  type="button"
+                  onClick={() => setEditPurse(preset)}
+                  className={`px-2.5 py-1.5 rounded border ${
+                    editPurse === preset
+                      ? "bg-emerald-600 border-emerald-500 text-white font-semibold"
+                      : "bg-slate-950 border-slate-800 text-slate-300"
+                  }`}
+                >
+                  {preset}
+                </button>
+              ))}
+              <input
+                type="number"
+                min={50}
+                max={1000}
+                value={editPurse}
+                onChange={(e) => setEditPurse(Number(e.target.value))}
+                className="w-20 px-2.5 py-1.5 rounded bg-slate-950 border border-slate-800 text-slate-200"
+              />
+            </div>
+          </div>
           <button
             onClick={async () => {
               try {
                 const updated = await api.updateLeagueRules(token, leagueId, {
                   format: editFormat,
                   max_teams: editMaxTeams,
-                  rules: { ...league.rules, pick_timer_seconds: editTimer },
+                  rules: {
+                    ...league.rules,
+                    pick_timer_seconds: editTimer,
+                    purse: editPurse,
+                    auction_budget: editPurse,
+                  },
                 });
                 setLeagueLocal(updated);
                 setEditingRules(false);

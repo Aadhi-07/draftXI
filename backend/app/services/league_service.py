@@ -209,7 +209,7 @@ async def update_league_rules(
 
     if league.status != LeagueStatus.LOBBY:
         raise HTTPException(
-            status_code=status.HTTP_400_BAD_REQUEST,
+            status_code=status.HTTP_409_CONFLICT,
             detail="Rules can only be edited while the league is in the lobby.",
         )
 

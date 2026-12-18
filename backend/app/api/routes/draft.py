@@ -12,6 +12,7 @@ from app.core.database import async_session_maker, get_db
 from app.core.security import decode_access_token
 from app.draft.manager import draft_manager
 from app.draft.state_machine import DraftRuleError
+from app.models.draft import DraftSession
 from app.models.league import LeagueTeam
 from app.models.user import User
 
@@ -170,6 +171,19 @@ async def _run_league_socket(
                     )
                 elif msg_type == "pass":
                     await draft_manager.pass_lot(league_id=league_id, user_id=user.id)
+                elif msg_type in ("mark_done", "toggle_done"):
+                    if msg_type == "toggle_done":
+                        async with async_session_maker() as db:
+                            sess = await db.scalar(
+                                select(DraftSession).where(DraftSession.league_id == league_id)
+                            )
+                            already = sess is not None and str(user.id) in (sess.done_user_ids or [])
+                        want_done = not already
+                    else:
+                        want_done = bool(data.get("done", True))
+                    await draft_manager.mark_done(
+                        league_id=league_id, user_id=user.id, done=want_done
+                    )
                 elif msg_type == "skip_player":
                     await draft_manager.skip_player(league_id, user)
                 elif msg_type == "skip_set_break":

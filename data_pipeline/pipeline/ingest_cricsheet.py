@@ -105,6 +105,11 @@ def parse_zip(
                 "pp_balls_bowled": 0,
                 "mid_balls_bowled": 0,
                 "bowl_matches": 0,
+                "intl_matches": 0,
+                "ipl_matches": 0,
+                "latest_ipl_year": 0,
+                "country": None,
+                "ipl_team": None,
             }
         return player_stats[pid]
 
@@ -133,6 +138,20 @@ def parse_zip(
             match_id = Path(name).stem
             bowled_in_match: set[str] = set()
             max_innings = 4 if fmt == "TEST" else 2
+
+            for team_name, plist in (info.get("players") or {}).items():
+                for pname in plist:
+                    pid = registry.get(pname, pname)
+                    pst = _ensure_player(pid, pname)
+                    if competition in {"t20i", "odi", "test"}:
+                        pst["intl_matches"] += 1
+                        if team_name in FULL_MEMBER_TEAMS:
+                            pst["country"] = team_name
+                    elif competition == "ipl":
+                        pst["ipl_matches"] += 1
+                        pst["ipl_team"] = team_name
+                        if year > int(pst["latest_ipl_year"]):
+                            pst["latest_ipl_year"] = year
 
             for inn_idx, inning in enumerate(match.get("innings", []), start=1):
                 if inn_idx > max_innings:
@@ -289,8 +308,16 @@ def ingest_format(
                     "pp_balls_bowled",
                     "mid_balls_bowled",
                     "bowl_matches",
+                    "intl_matches",
+                    "ipl_matches",
                 ):
                     merged_players[pid][k] += st[k]
+                if st.get("latest_ipl_year", 0) > merged_players[pid].get("latest_ipl_year", 0):
+                    merged_players[pid]["latest_ipl_year"] = st["latest_ipl_year"]
+                if st.get("country"):
+                    merged_players[pid]["country"] = st["country"]
+                if st.get("ipl_team"):
+                    merged_players[pid]["ipl_team"] = st["ipl_team"]
 
     balls_df = pd.DataFrame(all_rows)
     players_df = pd.DataFrame(list(merged_players.values()))

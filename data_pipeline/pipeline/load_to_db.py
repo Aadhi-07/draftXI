@@ -62,6 +62,7 @@ def load_snapshot(
             pid = existing_ext.get(cs_id)
             p_params = {
                 "name": str(row["display_name"]),
+                "country": str(row["country"]) if "country" in row and pd.notna(row["country"]) else None,
                 "batting_hand": row["batting_hand"] if pd.notna(row["batting_hand"]) else None,
                 "bowling_style": row["bowling_style"] if pd.notna(row["bowling_style"]) else None,
                 "bowling_type": str(row["bowling_type"]),
@@ -93,8 +94,8 @@ def load_snapshot(
             conn.execute(
                 text(
                     """
-                    INSERT INTO players (id, name, batting_hand, bowling_style, bowling_type, primary_role, auction_role, metadata_source)
-                    VALUES (:id, :name, :batting_hand, :bowling_style, :bowling_type, :primary_role, :auction_role, :metadata_source)
+                    INSERT INTO players (id, name, country, batting_hand, bowling_style, bowling_type, primary_role, auction_role, metadata_source)
+                    VALUES (:id, :name, :country, :batting_hand, :bowling_style, :bowling_type, :primary_role, :auction_role, :metadata_source)
                     """
                 ),
                 new_players,
@@ -116,6 +117,7 @@ def load_snapshot(
                     """
                     UPDATE players
                     SET name = :name,
+                        country = COALESCE(:country, country),
                         batting_hand = :batting_hand,
                         bowling_style = :bowling_style,
                         bowling_type = :bowling_type,

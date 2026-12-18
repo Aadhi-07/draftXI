@@ -14,6 +14,7 @@ from app.draft.auction_roles import (
     AUCTION_SET_ORDER,
     SET_LABELS,
     SET_TO_PRIMARY_ROLE,
+    base_price_for_purse,
     bid_increment_for,
     build_league_auction_pool,
     derive_auction_role,
@@ -24,7 +25,7 @@ from app.draft.redis_bus import RedisRoomBus
 from app.draft.state_machine import DraftCandidate, DraftRuleError, SnakeDraftState
 from app.models.draft import DraftChatMessage, DraftPick, DraftSession, DraftStatus
 from app.models.league import League, LeagueStatus, LeagueTeam
-from app.models.player import Player, PlayerRating, RatingSnapshot
+from app.models.player import Player, PlayerExternalId, PlayerRating, RatingSnapshot
 from app.models.user import User
 
 _pool_cfg = load_auction_pool_config()
@@ -263,15 +264,34 @@ class DraftRoomManager:
         ).all()
         rules = league.rules or {}
         pool_cfg = load_auction_pool_config()
+        purse = int(rules.get("purse", rules.get("auction_budget", pool_cfg.get("purse", 150))))
+        max_squad = int(rules.get("max_squad", rules.get("squad_size", pool_cfg.get("max_squad", 20))))
+        role_mins = dict(rules.get("role_minimums", {}))
+        min_squad = int(
+            rules.get(
+                "min_squad",
+                min(max_squad, sum(role_mins.values()) or int(pool_cfg.get("min_squad", 15))),
+            )
+        )
+        role_maxs = dict(rules.get("role_maximums") or {})
+        if not role_maxs and max_squad > min_squad:
+            cap_extra = int(pool_cfg.get("role_cap_extra", 2))
+            role_maxs = {r: v + cap_extra for r, v in role_mins.items()}
+        base_price = int(rules.get("base_price", base_price_for_purse(purse)))
+        done_uids = set(session.done_user_ids or [])
+        done_tids = {str(t.id) for t in teams if str(t.user_id) in done_uids}
+
         state = AuctionDraftState(
             team_ids=[str(t.id) for t in teams],
-            squad_size=int(rules.get("squad_size", pool_cfg.get("squad_size", 15))),
-            role_minimums=dict(rules.get("role_minimums", {})),
-            role_maximums=dict(rules.get("role_maximums") or {}),
-            budget=int(rules.get("auction_budget", pool_cfg.get("purse", 200))),
-            min_bid=int(rules.get("base_price", 2)),
+            squad_size=max_squad,
+            min_squad=min_squad,
+            role_minimums=role_mins,
+            role_maximums=role_maxs,
+            budget=purse,
+            min_bid=base_price,
             min_increment=int(rules.get("auction_min_increment", 1)),
             use_dynamic_increments=bool(rules.get("use_dynamic_increments", True)),
+            done_team_ids=done_tids,
             status=session.status.value,
             nominator_idx=session.nominator_idx,
             nominated_player=candidates.get(session.nominated_player_id)
@@ -316,6 +336,15 @@ class DraftRoomManager:
             )
         ).all()
 
+        ext_rows = (
+            await db.execute(
+                select(PlayerExternalId.player_id, PlayerExternalId.external_id).where(
+                    PlayerExternalId.source == "cricsheet"
+                )
+            )
+        ).all()
+        cs_by_pid = {str(pid): ext for pid, ext in ext_rows}
+
         entries: list[dict[str, Any]] = []
         for p, r in rows:
             if not p.auction_role or p.auction_role not in AUCTION_SET_ORDER:
@@ -329,7 +358,9 @@ class DraftRoomManager:
             entries.append(
                 {
                     "player_id": str(p.id),
+                    "cricsheet_id": cs_by_pid.get(str(p.id), ""),
                     "name": p.name,
+                    "country": p.country or (r.raw_stats or {}).get("country"),
                     "primary_role": p.primary_role,
                     "auction_role": p.auction_role,
                     "bowling_type": r.bowling_type or p.bowling_type,
@@ -598,8 +629,9 @@ class DraftRoomManager:
         pick_num = session.current_pick_number
         num_teams = max(1, len(auc.team_ids))
 
+        target_min = auc.min_squad if auc.min_squad is not None else auc.squad_size
         for tid in auc.team_ids:
-            while len(auc.team_rosters[tid]) < auc.squad_size and remaining:
+            while len(auc.team_rosters[tid]) < target_min and remaining:
                 roster = auc.team_rosters[tid]
                 role_counts: dict[str, int] = {}
                 for p in roster:
@@ -746,7 +778,9 @@ class DraftRoomManager:
             )
 
             nom_rating: PlayerRating | None = None
+            nom_player_obj: Player | None = None
             if nom_cand is not None:
+                nom_player_obj = await db.get(Player, uuid.UUID(nom_cand.player_id))
                 nom_rating = await db.scalar(
                     select(PlayerRating).where(
                         PlayerRating.snapshot_id == session.snapshot_id,
@@ -760,6 +794,8 @@ class DraftRoomManager:
                 "nominated_player": {
                     "player_id": nom_cand.player_id,
                     "name": nom_cand.name,
+                    "country": (nom_player_obj.country if nom_player_obj else None)
+                    or ((nom_rating.raw_stats or {}).get("country") if nom_rating else None),
                     "primary_role": nom_cand.primary_role,
                     "primary_overall": nom_cand.primary_overall,
                     "bat_power": nom_rating.bat_power if nom_rating else 50,
@@ -777,11 +813,18 @@ class DraftRoomManager:
                 else None,
                 "current_bid": auc.current_bid,
                 "next_min_bid": auc.next_min_bid() if nom_cand else auc.min_bid,
-                "next_increment": bid_increment_for(auc.current_bid)
+                "next_increment": bid_increment_for(auc.current_bid, purse=auc.budget)
                 if (nom_cand and auc.highest_bidder_team_id)
                 else 0,
                 "min_increment": auc.min_increment,
                 "base_price": auc.min_bid,
+                "purse": auc.budget,
+                "min_squad": auc.min_squad,
+                "max_squad": auc.squad_size,
+                "done_user_ids": sorted(session.done_user_ids or []),
+                "done_team_ids": sorted(auc.done_team_ids),
+                "unmet_minimums": {tid: auc.unmet_role_minimums(tid) for tid in auc.team_ids},
+                "can_mark_done": {tid: auc.can_team_mark_done(tid) for tid in auc.team_ids},
                 "bid_timer_seconds": session.pick_timer_seconds,
                 "bid_reset_min_seconds": BID_RESET_MIN_SECONDS,
                 "highest_bidder_team_id": auc.highest_bidder_team_id,
@@ -1167,6 +1210,95 @@ class DraftRoomManager:
             return early_close_payload
 
         await self.broadcast(league_id, bid_event)
+        await self.broadcast(league_id, payload)
+        return payload
+
+    async def mark_done(
+        self, league_id: uuid.UUID, user_id: uuid.UUID, done: bool = True
+    ) -> dict[str, Any]:
+        early_close_payload: dict[str, Any] | None = None
+        async with self.bus.room_lock(league_id):
+            async with async_session_maker() as db:
+                league = await db.scalar(
+                    select(League)
+                    .where(League.id == league_id)
+                    .options(selectinload(League.teams).selectinload(LeagueTeam.user))
+                )
+                session = await db.scalar(
+                    select(DraftSession).where(DraftSession.league_id == league_id)
+                )
+                if league is None or session is None:
+                    raise DraftRuleError("Draft session not found.")
+                if session.status != DraftStatus.ACTIVE:
+                    raise DraftRuleError("Auction is not active.")
+
+                auc, teams, candidates = await self._build_auction_machine(db, league, session)
+                team = next((t for t in teams if t.user_id == user_id), None)
+                if team is None:
+                    raise DraftRuleError("You do not have a team in this league.")
+
+                done_list = list(session.done_user_ids or [])
+                uid_str = str(user_id)
+                if done:
+                    if not auc.can_team_mark_done(str(team.id)):
+                        raise DraftRuleError(
+                            f"Cannot finish yet: need at least {auc.min_squad} players and all role minimums met."
+                        )
+                    if uid_str not in done_list:
+                        done_list.append(uid_str)
+                    auc.done_team_ids.add(str(team.id))
+                    # Auto-pass on current lot if not leading
+                    passed = list(session.passed_user_ids or [])
+                    if (
+                        auc.nominated_player is not None
+                        and str(team.id) != auc.highest_bidder_team_id
+                        and uid_str not in passed
+                    ):
+                        passed.append(uid_str)
+                        session.passed_user_ids = passed
+                else:
+                    if uid_str in done_list:
+                        done_list.remove(uid_str)
+                    auc.done_team_ids.discard(str(team.id))
+
+                session.done_user_ids = done_list
+                done_event = {
+                    "type": "manager_done_changed",
+                    "user_id": uid_str,
+                    "team_id": str(team.id),
+                    "done": done,
+                    "done_user_ids": sorted(done_list),
+                }
+
+                # Complete auction immediately if every team is at max_squad or marked done
+                if all(
+                    len(auc.team_rosters[tid]) >= auc.squad_size or tid in auc.done_team_ids
+                    for tid in auc.team_ids
+                ):
+                    session.nominated_player_id = None
+                    session.status = DraftStatus.COMPLETED
+                    session.pick_deadline = None
+                    league.status = LeagueStatus.IN_SEASON
+                    await db.commit()
+                    self._schedule_timer(league_id, None)
+                    payload = await self.serialize_state(db, league_id)
+                    await self.broadcast(league_id, done_event)
+                    await self.broadcast(league_id, payload)
+                    return payload
+
+                if auc.nominated_player is not None and self._should_close_lot_early(
+                    auc, teams, set(session.passed_user_ids or [])
+                ):
+                    await self.broadcast(league_id, done_event)
+                    early_close_payload = await self._close_auction_lot_locked(db, league, session)
+                else:
+                    await db.commit()
+                    payload = await self.serialize_state(db, league_id)
+
+        if early_close_payload is not None:
+            return early_close_payload
+
+        await self.broadcast(league_id, done_event)
         await self.broadcast(league_id, payload)
         return payload
 

@@ -26,6 +26,7 @@ class Player(Base):
 
     id: Mapped[uuid.UUID] = mapped_column(Uuid, primary_key=True, default=uuid.uuid4)
     name: Mapped[str] = mapped_column(String(120), nullable=False, index=True)
+    country: Mapped[str | None] = mapped_column(String(64), nullable=True)
     batting_hand: Mapped[str | None] = mapped_column(String(16), nullable=True)
     bowling_style: Mapped[str | None] = mapped_column(String(64), nullable=True)
     bowling_type: Mapped[str | None] = mapped_column(String(16), nullable=True)

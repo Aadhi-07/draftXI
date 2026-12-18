@@ -59,8 +59,15 @@ def load_auction_role_config() -> dict[str, Any]:
 def load_auction_pool_config() -> dict[str, Any]:
     cfg_path = Path(__file__).resolve().parent.parent / "config" / "rating_formulas.yaml"
     default_cfg: dict[str, Any] = {
-        "purse": 200,
-        "squad_size": 15,
+        "purse": 150,
+        "min_purse": 50,
+        "max_purse": 1000,
+        "purse_presets": [100, 150, 200, 250],
+        "min_squad": 15,
+        "max_squad": 20,
+        "squad_size": 20,
+        "role_cap_extra": 2,
+        "extra_buffer_per_manager": 1,
         "bid_timer_seconds": 30,
         "bid_reset_min_seconds": 10,
         "slots_per_manager": {
@@ -117,12 +124,23 @@ def load_role_classification_config(fmt: str) -> dict[str, Any]:
     return defaults
 
 
-def bid_increment_for(current_bid: int, pool_cfg: dict[str, Any] | None = None) -> int:
-    cfg = pool_cfg or load_auction_pool_config()
-    for band in cfg.get("bid_increments", []):
-        if current_bid < int(band["max_bid_exclusive"]):
-            return int(band["step"])
-    return 5
+def base_price_for_purse(purse: int) -> int:
+    return max(1, round(purse * 0.013))
+
+
+def bid_increment_for(
+    current_bid: int,
+    pool_cfg: dict[str, Any] | None = None,
+    *,
+    purse: int = 150,
+) -> int:
+    t1 = round(purse * 0.13)
+    t2 = round(purse * 0.33)
+    if current_bid < t1:
+        return max(1, round(purse * 0.0067))
+    if current_bid <= t2:
+        return max(1, round(purse * 0.0133))
+    return max(2, round(purse * 0.0333))
 
 
 def classify_player_from_stats(
@@ -194,6 +212,108 @@ def classify_player_from_stats(
     return "unclassified"
 
 
+def load_fame_filter_config() -> dict[str, Any]:
+    cfg_path = Path(__file__).resolve().parent.parent / "config" / "rating_formulas.yaml"
+    defaults: dict[str, Any] = {
+        "active_window_months": 18,
+        "min_active_matches_any_format": 8,
+        "min_intl_caps": 25,
+        "min_ipl_matches": 30,
+        "require_latest_ipl_season": True,
+        "relax_steps": [
+            {"min_intl_caps": 20, "min_ipl_matches": 20},
+            {"min_intl_caps": 15, "min_ipl_matches": 15},
+        ],
+        "fame_weights": {
+            "intl_caps": 0.35,
+            "ipl_matches": 0.25,
+            "recent_24m": 0.20,
+            "overall": 0.20,
+        },
+    }
+    if cfg_path.exists():
+        with open(cfg_path, encoding="utf-8") as f:
+            data = yaml.safe_load(f) or {}
+        if isinstance(data.get("fame_filter"), dict):
+            defaults.update(data["fame_filter"])
+    return defaults
+
+
+def load_manual_player_lists() -> tuple[set[str], set[str], dict[str, str]]:
+    """Return (featured_ids, blocked_ids, full_names_map) from backend/data CSVs."""
+    import csv
+
+    data_dir = Path(__file__).resolve().parent.parent.parent / "data"
+    featured: set[str] = set()
+    blocked: set[str] = set()
+    full_names: dict[str, str] = {}
+
+    feat_path = data_dir / "featured_players.csv"
+    if feat_path.exists():
+        with open(feat_path, encoding="utf-8", newline="") as f:
+            for row in csv.DictReader(f):
+                pid = (row.get("player_id") or "").strip()
+                if pid:
+                    featured.add(pid)
+                    fn = (row.get("full_name") or "").strip()
+                    if fn:
+                        full_names[pid] = fn
+
+    blk_path = data_dir / "blocked_players.csv"
+    if blk_path.exists():
+        with open(blk_path, encoding="utf-8", newline="") as f:
+            for row in csv.DictReader(f):
+                pid = (row.get("player_id") or "").strip()
+                if pid:
+                    blocked.add(pid)
+
+    return featured, blocked, full_names
+
+
+def is_entry_fame_eligible(
+    entry: dict[str, Any],
+    *,
+    min_intl_caps: int,
+    min_ipl_matches: int,
+    min_active_matches: int,
+    req_latest_ipl: bool,
+    featured_ids: set[str],
+    blocked_ids: set[str],
+) -> bool:
+    stats = entry.get("raw_stats") or {}
+    pid = str(entry.get("player_id", ""))
+    cs_id = str(entry.get("cricsheet_id") or stats.get("cricsheet_id") or "")
+
+    # Blocklist always wins
+    if pid in blocked_ids or (cs_id and cs_id in blocked_ids) or stats.get("is_blocked"):
+        return False
+
+    # Missing metadata (name or country/team) excluded
+    name = str(entry.get("name", "")).strip()
+    country = entry.get("country") or stats.get("country")
+    if not name or not country or stats.get("missing_metadata"):
+        return False
+
+    # Whitelist bypasses fame/activity gates (but not blocklist or missing metadata)
+    if pid in featured_ids or (cs_id and cs_id in featured_ids) or stats.get("is_whitelisted"):
+        return True
+
+    # Active gate: >= min_active_matches in last 18m across any format
+    m18_any = int(stats.get("matches_18m_any", stats.get("matches_18m", 0)))
+    if m18_any < min_active_matches:
+        return False
+
+    # Famous gate: >= min_intl_caps OR (>= min_ipl_matches AND played in latest IPL season)
+    caps = int(stats.get("intl_caps", 0))
+    ipl_m = int(stats.get("ipl_matches", 0))
+    played_latest_ipl = bool(stats.get("played_latest_ipl", False))
+    if caps >= min_intl_caps:
+        return True
+    if ipl_m >= min_ipl_matches and (played_latest_ipl or not req_latest_ipl):
+        return True
+    return False
+
+
 def build_league_auction_pool(
     player_entries: list[dict[str, Any]],
     num_managers: int,
@@ -202,44 +322,128 @@ def build_league_auction_pool(
     set_order: str = "prominence_desc",
     slots_override: dict[str, int] | None = None,
     pool_cfg: dict[str, Any] | None = None,
+    fame_cfg: dict[str, Any] | None = None,
+    featured_ids: set[str] | None = None,
+    blocked_ids: set[str] | None = None,
 ) -> tuple[list[dict[str, Any]], list[str]]:
-    """Build disjoint 2*slots*N pools per set, ordered by prominence, with threshold step-down."""
+    """Build disjoint pools per set using the hard fame+activity gate and fame_score ranking."""
     import random
 
     cfg = pool_cfg or load_auction_pool_config()
+    fcfg = fame_cfg or load_fame_filter_config()
     rc = load_role_classification_config(fmt)
     slots_map = slots_override or cfg["slots_per_manager"]
     multiplier = int(cfg.get("pool_multiplier", 2))
-    min_active = int(rc.get("min_active_matches", 5))
-    relaxations = list(cfg.get("relaxation_factors", [1.0, 0.7, 0.4, 0.0]))
+    extra_buf = int(cfg.get("extra_buffer_per_manager", 1))
+
+    if featured_ids is None or blocked_ids is None:
+        feat_csv, blk_csv, _ = load_manual_player_lists()
+        featured_ids = featured_ids if featured_ids is not None else feat_csv
+        blocked_ids = blocked_ids if blocked_ids is not None else blk_csv
+
+    has_fame_metadata = any(
+        "intl_caps" in (e.get("raw_stats") or {})
+        or "is_fame_eligible" in (e.get("raw_stats") or {})
+        for e in player_entries
+    )
 
     used_ids: set[str] = set()
     sets_out: list[dict[str, Any]] = []
     logs: list[str] = []
 
+    if has_fame_metadata:
+        min_active_any = int(fcfg.get("min_active_matches_any_format", 8))
+        req_latest_ipl = bool(fcfg.get("require_latest_ipl_season", True))
+        steps: list[tuple[int, int]] = [
+            (int(fcfg.get("min_intl_caps", 25)), int(fcfg.get("min_ipl_matches", 30)))
+        ]
+        for st in fcfg.get("relax_steps", []):
+            steps.append((int(st["min_intl_caps"]), int(st["min_ipl_matches"])))
+
+        for set_role in AUCTION_SET_ORDER:
+            slots = int(slots_map.get(set_role, 0))
+            if slots <= 0:
+                continue
+            target_size = (multiplier * slots + extra_buf) * num_managers
+            chosen: list[dict[str, Any]] = []
+
+            for step_idx, (caps_req, ipl_req) in enumerate(steps):
+                candidates = [
+                    e
+                    for e in player_entries
+                    if str(e["player_id"]) not in used_ids
+                    and e.get("auction_role") == set_role
+                    and is_entry_fame_eligible(
+                        e,
+                        min_intl_caps=caps_req,
+                        min_ipl_matches=ipl_req,
+                        min_active_matches=min_active_any,
+                        req_latest_ipl=req_latest_ipl,
+                        featured_ids=featured_ids,
+                        blocked_ids=blocked_ids,
+                    )
+                ]
+                if set_order == "random":
+                    random.shuffle(candidates)
+                elif set_order == "rating_asc":
+                    candidates.sort(
+                        key=lambda e: (int(e.get("primary_overall", 0)), e.get("name", ""))
+                    )
+                else:
+                    candidates.sort(
+                        key=lambda e: (
+                            -float(
+                                (e.get("raw_stats") or {}).get(
+                                    "fame_score", e.get("primary_overall", 0)
+                                )
+                            ),
+                            -int(e.get("primary_overall", 0)),
+                            e.get("name", ""),
+                        )
+                    )
+                chosen = candidates[:target_size]
+                if step_idx > 0:
+                    logs.append(
+                        f"{set_role}: relaxed fame gate (caps>={caps_req}, ipl>={ipl_req}) -> {len(chosen)}/{target_size}"
+                    )
+                if len(chosen) >= target_size:
+                    break
+
+            if len(chosen) < target_size:
+                logs.append(
+                    f"{set_role}: shrunk pool to {len(chosen)}/{target_size} (no unfiltered fallback)"
+                )
+
+            for c in chosen:
+                used_ids.add(str(c["player_id"]))
+            if chosen:
+                sets_out.append(
+                    {"role": set_role, "player_ids": [str(c["player_id"]) for c in chosen]}
+                )
+        return sets_out, logs
+
+    # Synthetic unit test fixtures without fame metadata
+    min_active = int(rc.get("min_active_matches", 5))
+    relaxations = list(cfg.get("relaxation_factors", [1.0, 0.7, 0.4, 0.0]))
     for set_role in AUCTION_SET_ORDER:
         slots = int(slots_map.get(set_role, 0))
         if slots <= 0:
             continue
-        target_size = multiplier * slots * num_managers
-        chosen: list[dict[str, Any]] = []
-
+        target_size = (multiplier * slots + extra_buf) * num_managers
+        chosen = []
         for factor in relaxations:
             active_min = int(min_active * factor) if factor > 0 else 1
-            candidates: list[dict[str, Any]] = []
+            candidates = []
             for entry in player_entries:
                 pid = str(entry["player_id"])
                 if pid in used_ids:
                     continue
                 stats = entry.get("raw_stats") or {}
-                has_activity_stats = "matches_18m" in stats
-                if has_activity_stats and int(stats.get("matches_18m", 0)) < active_min:
+                if "matches_18m" in stats and int(stats.get("matches_18m", 0)) < active_min:
                     continue
-
                 if factor == 1.0 and entry.get("auction_role") == set_role:
                     candidates.append(entry)
                 elif factor < 1.0:
-                    # Re-classify with relaxed thresholds or fallback to primary_role
                     derived = (
                         classify_player_from_stats(
                             stats,
@@ -257,7 +461,6 @@ def build_league_auction_pool(
                         == set_role
                     ):
                         candidates.append(entry)
-
             if set_order == "random":
                 random.shuffle(candidates)
             elif set_order == "rating_asc":
@@ -271,16 +474,12 @@ def build_league_auction_pool(
                     )
                 )
             chosen = candidates[:target_size]
-            if factor < 1.0 and chosen:
-                logs.append(f"{set_role}: relaxed thresholds (factor={factor}) -> {len(chosen)}/{target_size}")
             if len(chosen) >= target_size:
                 break
-
         for c in chosen:
             used_ids.add(str(c["player_id"]))
         if chosen:
             sets_out.append({"role": set_role, "player_ids": [str(c["player_id"]) for c in chosen]})
-
     return sets_out, logs
 
 

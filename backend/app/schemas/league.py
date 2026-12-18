@@ -1,7 +1,7 @@
 import uuid
 from datetime import datetime
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, model_validator
 
 from app.models.league import LeagueStatus, MatchFormat
 
@@ -16,11 +16,14 @@ class RoleMinimums(BaseModel):
 
 
 class LeagueRules(BaseModel):
-    squad_size: int = Field(default=15, ge=11, le=20)
+    squad_size: int = Field(default=20, ge=11, le=25)
+    min_squad: int = Field(default=15, ge=11, le=20)
+    max_squad: int = Field(default=20, ge=11, le=25)
     role_minimums: RoleMinimums = Field(default_factory=RoleMinimums)
     pick_timer_seconds: int = Field(default=60, ge=15, le=300)
     draft_type: str = Field(default="snake", pattern=r"^(snake|auction)$")
-    auction_budget: int = Field(default=200, ge=50, le=1000)
+    purse: int | None = Field(default=None, ge=50, le=1000)
+    auction_budget: int = Field(default=150, ge=50, le=1000)
     base_price_by_set: dict[str, int] | None = None
     auction_order: str = Field(default="overall", pattern=r"^(overall|random)$")
     set_order: str = Field(default="rating_desc", pattern=r"^(rating_desc|random|rating_asc)$")
@@ -31,6 +34,29 @@ class LeagueRules(BaseModel):
     auction_min_increment: int = Field(default=1, ge=1, le=20)
     recycle_unsold_players: bool = Field(default=True)
     lineup_lock_minutes: int = Field(default=10, ge=0, le=120)
+
+    @model_validator(mode="after")
+    def _sync_and_validate(self) -> "LeagueRules":
+        if self.purse is not None:
+            self.auction_budget = self.purse
+        else:
+            self.purse = self.auction_budget
+
+        if self.min_squad > self.max_squad:
+            raise ValueError("min_squad cannot exceed max_squad.")
+        min_sum = (
+            self.role_minimums.opener
+            + self.role_minimums.middle_order
+            + self.role_minimums.wk
+            + self.role_minimums.all_rounder
+            + self.role_minimums.pace
+            + self.role_minimums.spin
+        )
+        if self.min_squad < min_sum:
+            raise ValueError(
+                f"min_squad ({self.min_squad}) must be at least sum of role minimums ({min_sum})."
+            )
+        return self
 
 
 class LeagueCreate(BaseModel):

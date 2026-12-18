@@ -58,11 +58,14 @@ export function DashboardPage({ token, onSelectLeague }: DashboardPageProps) {
         format,
         max_teams: maxTeams,
         rules: {
-          squad_size: 15,
-          role_minimums: { opener: 2, wk: 1, all_rounder: 2, pace: 3, spin: 2 },
+          squad_size: 20,
+          min_squad: 15,
+          max_squad: 20,
+          role_minimums: { opener: 2, middle_order: 4, wk: 2, all_rounder: 2, pace: 3, spin: 2 },
           pick_timer_seconds: 60,
           draft_type: draftType,
-          auction_budget: 200,
+          purse: 150,
+          auction_budget: 150,
         },
       });
       onSelectLeague(created.id);

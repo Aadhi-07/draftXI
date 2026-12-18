@@ -16,6 +16,9 @@ DEFAULT_FORMULAS_PATH = (
 )
 DEFAULT_METADATA_PATH = Path(__file__).resolve().parent.parent / "metadata.csv"
 DEFAULT_OVERRIDES_PATH = Path(__file__).resolve().parent.parent / "role_overrides.csv"
+DEFAULT_BACKEND_DATA_DIR = (
+    Path(__file__).resolve().parent.parent.parent / "backend" / "data"
+)
 
 BOWLER_WICKET_KINDS = {
     "caught",
@@ -512,6 +515,93 @@ def compute_ratings(
             if cid and arole in {"OPENER", "MIDDLE_ORDER", "WICKETKEEPER", "ALL_ROUNDER", "PACE", "SPIN"}:
                 overrides[cid] = arole
 
+    # Cross-format fame & activity aggregation (IPL + T20I + ODI + Test)
+    fame_cfg = cfg.get("fame_filter", {})
+    fame_active_m = int(fame_cfg.get("active_window_months", 18))
+    min_active_any = int(fame_cfg.get("min_active_matches_any_format", 8))
+    min_intl_caps = int(fame_cfg.get("min_intl_caps", 25))
+    min_ipl = int(fame_cfg.get("min_ipl_matches", 30))
+    req_latest_ipl = bool(fame_cfg.get("require_latest_ipl_season", True))
+    fw = fame_cfg.get("fame_weights", {})
+    w_caps = float(fw.get("intl_caps", 0.35))
+    w_ipl = float(fw.get("ipl_matches", 0.25))
+    w_rec = float(fw.get("recent_24m", 0.20))
+    w_ovr = float(fw.get("overall", 0.20))
+
+    intl_caps_map: dict[str, int] = {}
+    ipl_matches_map: dict[str, int] = {}
+    latest_ipl_map: dict[str, int] = {}
+    country_map: dict[str, str] = {}
+    ipl_team_map: dict[str, str] = {}
+    global_max_ipl_year = 0
+
+    for pfx in ("t20", "odi", "test"):
+        pr_path = proc_dir / f"{pfx}_players_raw.parquet"
+        if not pr_path.exists():
+            continue
+        pr_df = pd.read_parquet(pr_path)
+        for _, prow in pr_df.iterrows():
+            cid_p = str(prow["cricsheet_id"])
+            intl_caps_map[cid_p] = intl_caps_map.get(cid_p, 0) + int(prow.get("intl_matches", 0) or 0)
+            ipl_m = int(prow.get("ipl_matches", 0) or 0)
+            ipl_matches_map[cid_p] = ipl_matches_map.get(cid_p, 0) + ipl_m
+            ly = int(prow.get("latest_ipl_year", 0) or 0)
+            if ly > latest_ipl_map.get(cid_p, 0):
+                latest_ipl_map[cid_p] = ly
+            if ly > global_max_ipl_year:
+                global_max_ipl_year = ly
+            ctry = prow.get("country")
+            if pd.notna(ctry) and str(ctry).strip():
+                country_map[cid_p] = str(ctry).strip()
+            it = prow.get("ipl_team")
+            if pd.notna(it) and str(it).strip():
+                ipl_team_map[cid_p] = str(it).strip()
+
+    # Active matches in last 18m across ANY format
+    any_matches_18m: dict[str, set[str]] = {}
+    for pfx in ("t20", "odi", "test"):
+        b_path = proc_dir / f"{pfx}_balls.parquet"
+        if not b_path.exists():
+            continue
+        bdf = pd.read_parquet(b_path, columns=["match_id", "match_date", "batter_id", "bowler_id"] if "match_date" in pd.read_parquet(b_path, columns=None).columns else None)
+        if "match_date" in bdf.columns:
+            bdf["_dt"] = pd.to_datetime(bdf["match_date"], errors="coerce")
+            cut = bdf["_dt"].max() - pd.DateOffset(months=fame_active_m)
+            bdf_18 = bdf[bdf["_dt"] >= cut]
+        else:
+            bdf_18 = bdf
+        for col in ("batter_id", "bowler_id"):
+            for pid_val, mid_val in zip(bdf_18[col], bdf_18["match_id"]):
+                any_matches_18m.setdefault(str(pid_val), set()).add(str(mid_val))
+
+    featured_ids: set[str] = set()
+    featured_names: dict[str, str] = {}
+    feat_path = DEFAULT_BACKEND_DATA_DIR / "featured_players.csv"
+    if feat_path.exists():
+        fdf = pd.read_csv(feat_path, dtype=str)
+        for _, frow in fdf.iterrows():
+            pid_f = str(frow.get("player_id", "")).strip()
+            if pid_f:
+                featured_ids.add(pid_f)
+                fn = str(frow.get("full_name", "")).strip()
+                if fn and fn.lower() != "nan":
+                    featured_names[pid_f] = fn
+
+    blocked_ids: set[str] = set()
+    blk_path = DEFAULT_BACKEND_DATA_DIR / "blocked_players.csv"
+    if blk_path.exists():
+        bdf_csv = pd.read_csv(blk_path, dtype=str)
+        for _, brow in bdf_csv.iterrows():
+            pid_b = str(brow.get("player_id", "")).strip()
+            if pid_b:
+                blocked_ids.add(pid_b)
+
+    for cid_fn, full_n in featured_names.items():
+        if cid_fn in df.index:
+            df.loc[cid_fn, "display_name"] = full_n
+
+    df["country"] = [country_map.get(str(cid)) or ipl_team_map.get(str(cid)) for cid in df.index]
+
     unclassified_bowlers: list[str] = []
 
     def _classify_row(r: pd.Series) -> str:
@@ -593,9 +683,34 @@ def compute_ratings(
         rec_wkts = int(bwl_24m.loc[cid, "recent_wickets_24m"]) if cid in bwl_24m.index else 0
         ovr = int(r["primary_overall"])
         prominence = round(0.7 * ovr + 0.3 * min(100.0, m24 * 4.0), 2)
+        intl_caps = int(intl_caps_map.get(cid, 0))
+        ipl_m = int(ipl_matches_map.get(cid, 0))
+        played_latest_ipl = global_max_ipl_year > 0 and latest_ipl_map.get(cid, 0) >= global_max_ipl_year
+        m18_any = len(any_matches_18m.get(cid, set()))
+        ctry = country_map.get(cid) or ipl_team_map.get(cid)
+        is_wl = cid in featured_ids
+        is_blk = cid in blocked_ids
+        missing_meta = not ctry or not str(r.get("display_name", "")).strip()
+
+        active_ok = m18_any >= min_active_any
+        famous_ok = (intl_caps >= min_intl_caps) or (
+            ipl_m >= min_ipl and (played_latest_ipl or not req_latest_ipl)
+        )
+        is_fame_eligible = (not is_blk) and (not missing_meta) and (
+            is_wl or (active_ok and famous_ok)
+        )
+        fame_score = round(
+            w_caps * min(100.0, intl_caps * 1.0)
+            + w_ipl * min(100.0, ipl_m * 0.67)
+            + w_rec * min(100.0, m24 * 4.0)
+            + w_ovr * ovr,
+            2,
+        )
+
         base.update(
             {
                 "matches_18m": m18,
+                "matches_18m_any": m18_any,
                 "matches_24m": m24,
                 "recent_innings_24m": rec_inn,
                 "recent_open_24m": rec_open,
@@ -605,6 +720,15 @@ def compute_ratings(
                 "recent_wickets_24m": rec_wkts,
                 "career_runs": int(r["bat_runs"]) if pd.notna(r.get("bat_runs")) else 0,
                 "career_wickets": int(r["bowl_wickets"]) if pd.notna(r.get("bowl_wickets")) else 0,
+                "intl_caps": intl_caps,
+                "ipl_matches": ipl_m,
+                "played_latest_ipl": played_latest_ipl,
+                "country": ctry,
+                "is_whitelisted": is_wl,
+                "is_blocked": is_blk,
+                "missing_metadata": missing_meta,
+                "is_fame_eligible": is_fame_eligible,
+                "fame_score": fame_score,
                 "prominence": prominence,
             }
         )
