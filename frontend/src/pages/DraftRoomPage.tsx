@@ -705,11 +705,12 @@ export function DraftRoomPage({
             </div>
             <div className="flex flex-wrap gap-2 text-[11px]">
               {Object.entries(draftState.rules.role_minimums).map(([role, min]) => {
+                const req = min ?? 0;
                 const count = roleCounts[role] || 0;
-                const met = count >= min;
+                const met = count >= req;
                 const remainingSlots = draftState.rules.squad_size - myPicks.length;
                 const unmetTotal = Object.entries(draftState.rules.role_minimums).reduce(
-                  (sum, [r, m]) => sum + Math.max(0, m - (roleCounts[r] || 0)),
+                  (sum, [r, m]) => sum + Math.max(0, (m ?? 0) - (roleCounts[r] || 0)),
                   0
                 );
                 const atRisk = !met && remainingSlots <= unmetTotal + 1;
@@ -724,7 +725,7 @@ export function DraftRoomPage({
                           : "bg-slate-950 text-slate-300 border-slate-800"
                     }`}
                   >
-                    {role}: {count}/{min}
+                    {role}: {count}/{req}
                     {atRisk ? " !" : ""}
                   </span>
                 );
@@ -733,7 +734,7 @@ export function DraftRoomPage({
             {(() => {
               const remainingSlots = draftState.rules.squad_size - myPicks.length;
               const unmetTotal = Object.entries(draftState.rules.role_minimums).reduce(
-                (sum, [r, m]) => sum + Math.max(0, m - (roleCounts[r] || 0)),
+                (sum, [r, m]) => sum + Math.max(0, (m ?? 0) - (roleCounts[r] || 0)),
                 0
               );
               if (unmetTotal > 0 && remainingSlots <= unmetTotal + 1) {

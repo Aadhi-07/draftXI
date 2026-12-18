@@ -340,6 +340,12 @@ export function LeagueLobbyPage({
               <dt className="text-slate-400">Openers</dt>
               <dd>{league.rules.role_minimums.opener}</dd>
             </div>
+            {league.rules.role_minimums.middle_order !== undefined && (
+              <div className="flex justify-between">
+                <dt className="text-slate-400">Middle Order</dt>
+                <dd>{league.rules.role_minimums.middle_order}</dd>
+              </div>
+            )}
             <div className="flex justify-between">
               <dt className="text-slate-400">Wicketkeepers</dt>
               <dd>{league.rules.role_minimums.wk}</dd>
