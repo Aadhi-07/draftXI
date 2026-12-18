@@ -1,5 +1,6 @@
 import { FormEvent, useEffect, useMemo, useState } from "react";
 import { api, MatchFormat, PlayerRating, User } from "../api/client";
+import { PlayerAvatar, PlayerCard, ROLE_LABELS } from "../components/PlayerCard";
 import { LeagueStoreState } from "../hooks/useLeagueSocket";
 
 interface DraftRoomPageProps {
@@ -163,7 +164,6 @@ export function DraftRoomPage({
   }, {});
 
   // Auction eligibility
-  const nominatedFull = auc?.nominated_player ?? undefined;
   const minNextBid = auc
     ? auc.next_min_bid ??
       (auc.highest_bidder_team_id
@@ -498,27 +498,8 @@ export function DraftRoomPage({
             </div>
           )}
 
-          {nominatedFull && (
-            <div className="bg-slate-950 border border-slate-800 rounded-lg p-3 text-xs grid sm:grid-cols-4 gap-2 text-slate-300">
-              <div>
-                PWR <strong>{nominatedFull.bat_power}</strong> &middot; TMP{" "}
-                <strong>{nominatedFull.bat_tempo}</strong>
-              </div>
-              <div>
-                CON <strong>{nominatedFull.bat_consistency}</strong> &middot; ANC{" "}
-                <strong>{nominatedFull.bat_anchor}</strong>
-              </div>
-              <div>
-                vPC <strong>{nominatedFull.bat_vs_pace}</strong> &middot; vSP{" "}
-                <strong>{nominatedFull.bat_vs_spin}</strong> &middot; CLT{" "}
-                <strong>{nominatedFull.bat_clutch}</strong>
-              </div>
-              <div>
-                WKT <strong>{nominatedFull.bowl_wicket_taking}</strong> &middot; CTL{" "}
-                <strong>{nominatedFull.bowl_control}</strong> &middot; FLD{" "}
-                <strong>{nominatedFull.fielding}</strong>
-              </div>
-            </div>
+          {auc.nominated_player && (
+            <PlayerCard player={auc.nominated_player} variant="showcase" />
           )}
             </>
           )}
@@ -585,93 +566,52 @@ export function DraftRoomPage({
           </div>
 
           {selectedCard && (
-            <div className="bg-slate-950 border border-emerald-700 rounded-lg p-3.5 space-y-2 text-xs">
-              <div className="flex items-center justify-between">
-                <div className="font-semibold text-sm text-white">
-                  {selectedCard.name}{" "}
-                  <span className="text-emerald-400 ml-1">OVR {selectedCard.primary_overall}</span>
-                  <span className="text-slate-400 ml-2 uppercase">{selectedCard.primary_role}</span>
-                </div>
+            <div className="space-y-2">
+              <div className="flex justify-end">
                 <button
                   onClick={() => setSelectedCard(null)}
-                  className="text-slate-400 hover:text-white"
+                  className="text-xs px-2.5 py-1 rounded bg-slate-800 hover:bg-slate-700 text-slate-300"
                 >
-                  Close
+                  Close Card
                 </button>
               </div>
-              <div className="grid sm:grid-cols-2 gap-2 text-slate-300">
-                <div>
-                  Power <strong>{selectedCard.bat_power}</strong> —{" "}
-                  {selectedCard.raw_stats?.boundary_rate_pct ?? 0}% boundary
-                </div>
-                <div>
-                  Tempo <strong>{selectedCard.bat_tempo}</strong> —{" "}
-                  {selectedCard.raw_stats?.strike_rate ?? 0} SR
-                </div>
-                <div>
-                  Consistency <strong>{selectedCard.bat_consistency}</strong> —{" "}
-                  {selectedCard.raw_stats?.batting_avg ?? 0} avg
-                </div>
-                <div>
-                  Anchor <strong>{selectedCard.bat_anchor}</strong> &middot; Clutch{" "}
-                  <strong>{selectedCard.bat_clutch}</strong> (
-                  {selectedCard.raw_stats?.clutch_sr ?? 0} SR)
-                </div>
-                <div>
-                  vs Pace <strong>{selectedCard.bat_vs_pace}</strong> (
-                  {selectedCard.raw_stats?.vs_pace_sr ?? 0} SR) &middot; vs Spin{" "}
-                  <strong>{selectedCard.bat_vs_spin}</strong> (
-                  {selectedCard.raw_stats?.vs_spin_sr ?? 0} SR)
-                </div>
-                <div>
-                  Wicket-taking <strong>{selectedCard.bowl_wicket_taking}</strong> (SR{" "}
-                  {selectedCard.raw_stats?.bowling_sr ?? 0}) &middot; Control{" "}
-                  <strong>{selectedCard.bowl_control}</strong> (
-                  {selectedCard.raw_stats?.economy ?? 0} econ)
-                </div>
-              </div>
+              <PlayerCard
+                player={selectedCard}
+                variant="showcase"
+                actionLabel={!isAuction ? "Draft Player" : undefined}
+                actionDisabled={!isMyTurn}
+                onAction={
+                  !isAuction
+                    ? () => send({ type: "pick_player", player_id: selectedCard.player_id })
+                    : undefined
+                }
+              />
             </div>
           )}
 
-          <div className="max-h-[460px] overflow-y-auto divide-y divide-slate-800/70">
+          <div className="max-h-[560px] overflow-y-auto pr-1">
             {players.length === 0 && (
               <div className="py-6 text-center text-xs text-amber-300">
                 Ratings not built for this format yet.
               </div>
             )}
-            {filteredPlayers.slice(0, 100).map((p) => (
-              <div
-                key={p.player_id}
-                className="py-2.5 flex items-center justify-between gap-3 text-sm"
-              >
-                <button
-                  type="button"
-                  onClick={() => setSelectedCard(p)}
-                  className="text-left flex-1 hover:opacity-90"
-                >
-                  <div className="font-medium text-white">
-                    {p.name}{" "}
-                    <span className="ml-1.5 text-[11px] uppercase px-1.5 py-0.5 rounded bg-slate-800 text-slate-300">
-                      {p.primary_role}
-                    </span>
-                  </div>
-                  <div className="text-[11px] text-slate-400 mt-0.5">
-                    OVR {p.primary_overall} &middot; PWR {p.bat_power} / TMP {p.bat_tempo} / CON{" "}
-                    {p.bat_consistency} / ANC {p.bat_anchor} &middot; WKT {p.bowl_wicket_taking} /
-                    CTL {p.bowl_control} / FLD {p.fielding}
-                  </div>
-                </button>
-                {!isAuction && (
-                  <button
-                    disabled={!isMyTurn}
-                    onClick={() => send({ type: "pick_player", player_id: p.player_id })}
-                    className="px-3 py-1.5 rounded-md bg-emerald-600 hover:bg-emerald-500 disabled:bg-slate-800 disabled:text-slate-500 text-xs font-medium transition shrink-0"
-                  >
-                    Draft
-                  </button>
-                )}
-              </div>
-            ))}
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+              {filteredPlayers.slice(0, 60).map((p) => (
+                <PlayerCard
+                  key={p.player_id}
+                  player={p}
+                  variant="grid"
+                  actionLabel={!isAuction ? "Draft" : undefined}
+                  actionDisabled={!isMyTurn}
+                  onInspect={() => setSelectedCard(p)}
+                  onAction={
+                    !isAuction
+                      ? () => send({ type: "pick_player", player_id: p.player_id })
+                      : undefined
+                  }
+                />
+              ))}
+            </div>
           </div>
         </div>
         )}
@@ -747,16 +687,25 @@ export function DraftRoomPage({
               }
               return null;
             })()}
-            <ul className="max-h-32 overflow-y-auto text-xs divide-y divide-slate-800/60">
+            <ul className="max-h-56 overflow-y-auto text-xs divide-y divide-slate-800/60">
               {myPicks.map((pk) => (
-                <li key={pk.pick_number} className="py-1.5 flex justify-between">
-                  <span className="text-slate-200">
-                    #{pk.pick_number} {pk.player_name}
-                  </span>
-                  <span className="text-slate-400">
-                    {pk.primary_role} ({pk.primary_overall})
-                    {pk.price ? ` · ${pk.price}` : ""}
-                  </span>
+                <li key={pk.pick_number} className="py-2 flex items-center justify-between gap-2">
+                  <div className="flex items-center gap-2 min-w-0">
+                    <PlayerAvatar name={pk.player_name} imageUrl={pk.image_url} size="sm" />
+                    <div className="min-w-0">
+                      <div className="text-slate-100 font-medium truncate">
+                        #{pk.pick_number} {pk.player_name}
+                      </div>
+                      <div className="text-[10px] text-slate-400 truncate">
+                        {ROLE_LABELS[pk.primary_role] ?? pk.primary_role}
+                        {pk.country ? ` · ${pk.country}` : ""}
+                      </div>
+                    </div>
+                  </div>
+                  <div className="text-right shrink-0">
+                    <div className="text-emerald-400 font-semibold">OVR {pk.primary_overall}</div>
+                    {pk.price ? <div className="text-[10px] text-amber-300">Price {pk.price}</div> : null}
+                  </div>
                 </li>
               ))}
             </ul>

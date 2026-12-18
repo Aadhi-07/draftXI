@@ -735,6 +735,49 @@ def compute_ratings(
         return base
 
     df["raw_stats"] = df.apply(_enrich_raw_stats, axis=1)
+
+    profiles_path = DEFAULT_BACKEND_DATA_DIR / "player_profiles.json"
+    if profiles_path.exists():
+        import json as _json
+
+        profiles_map = _json.loads(profiles_path.read_text(encoding="utf-8"))
+        img_col: list[str | None] = []
+        cat_col: list[str | None] = []
+        for cid_idx, row_vals in df.iterrows():
+            cid_str = str(cid_idx)
+            prof = profiles_map.get(cid_str)
+            if isinstance(prof, dict):
+                if prof.get("full_name"):
+                    df.loc[cid_idx, "display_name"] = prof["full_name"]
+                if prof.get("country"):
+                    df.loc[cid_idx, "country"] = prof["country"]
+                if prof.get("batting_hand"):
+                    df.loc[cid_idx, "batting_hand"] = prof["batting_hand"]
+                if prof.get("bowling_style"):
+                    df.loc[cid_idx, "bowling_style"] = prof["bowling_style"]
+                if prof.get("metadata_source") == "curated_2026":
+                    df.loc[cid_idx, "primary_role"] = prof["primary_role"]
+                    df.loc[cid_idx, "auction_role"] = prof["auction_role"]
+                    df.loc[cid_idx, "bowling_type"] = prof["bowling_type"]
+                img_col.append(prof.get("image_url"))
+                cat_col.append(prof.get("player_category"))
+                rs = dict(df.loc[cid_idx, "raw_stats"])
+                p_stats = prof.get("stats") or {}
+                if p_stats:
+                    rs["ipl"] = p_stats.get("ipl")
+                    rs["t20i"] = p_stats.get("t20i")
+                    rs["t20_overall"] = p_stats.get("t20_overall")
+                    rs["stats_season_label"] = prof.get("stats_season_label")
+                df.at[cid_idx, "raw_stats"] = rs
+            else:
+                img_col.append(None)
+                cat_col.append(None)
+        df["image_url"] = img_col
+        df["player_category"] = cat_col
+    else:
+        df["image_url"] = None
+        df["player_category"] = None
+
     df["prominence"] = df["raw_stats"].apply(lambda s: s["prominence"])
 
     out_df = df.reset_index()

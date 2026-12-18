@@ -8,9 +8,9 @@ inclusion:
   below_threshold_mode: "exclude"   # "exclude" or "rookie"
   rookie_cap: 55                    # max attribute/overall if below_threshold_mode == "rookie"
   min_year:
-    T20: 2016
-    ODI: 2015
-    TEST: 2014
+    T20: 2008
+    ODI: 2010
+    TEST: 2010
 
 auction_roles:
   opener_positions: [1, 2]

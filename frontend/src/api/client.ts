@@ -63,12 +63,46 @@ export interface LeagueDetail extends League {
   teams: LeagueTeam[];
 }
 
+export interface CompetitionStats {
+  matches: number;
+  innings: number;
+  runs: number;
+  balls: number;
+  average: number;
+  strike_rate: number;
+  hundreds: number;
+  fifties: number;
+  highest_score: number;
+  fours: number;
+  sixes: number;
+  wickets: number;
+  bowl_balls: number;
+  bowl_runs: number;
+  economy: number;
+  bowling_avg: number;
+  bowling_sr: number;
+  first_season?: number | null;
+  last_season?: number | null;
+}
+
+export interface PlayerRawStats {
+  ipl?: CompetitionStats | null;
+  t20i?: CompetitionStats | null;
+  t20_overall?: CompetitionStats | null;
+  stats_season_label?: string | null;
+  [key: string]: unknown;
+}
+
 export interface PlayerRating {
   player_id: string;
   name: string;
+  country?: string | null;
   primary_role: string;
   bowling_type: string;
   batting_hand: string | null;
+  bowling_style?: string | null;
+  image_url?: string | null;
+  player_category?: string | null;
   primary_overall: number;
   bat_power: number;
   bat_tempo: number;
@@ -86,7 +120,7 @@ export interface PlayerRating {
   keeping: number;
   form: number;
   is_rookie: boolean;
-  raw_stats: Record<string, number> | null;
+  raw_stats: PlayerRawStats | null;
   sample_balls_bat: number;
   sample_balls_bowl: number;
 }
@@ -98,6 +132,11 @@ export interface DraftPickItem {
   player_id: string;
   player_name: string;
   primary_role: string;
+  country?: string | null;
+  batting_hand?: string | null;
+  bowling_style?: string | null;
+  image_url?: string | null;
+  player_category?: string | null;
   primary_overall: number;
   price?: number | null;
   is_auto_pick: boolean;
@@ -126,6 +165,11 @@ export interface DraftState {
       name: string;
       country?: string | null;
       primary_role: string;
+      batting_hand?: string | null;
+      bowling_style?: string | null;
+      bowling_type?: string | null;
+      image_url?: string | null;
+      player_category?: string | null;
       primary_overall: number;
       bat_power?: number;
       bat_tempo?: number;
@@ -136,7 +180,11 @@ export interface DraftState {
       bat_clutch?: number;
       bowl_wicket_taking?: number;
       bowl_control?: number;
+      bowl_powerplay?: number;
+      bowl_death?: number;
       fielding?: number;
+      keeping?: number;
+      raw_stats?: PlayerRawStats | null;
     } | null;
     current_bid: number;
     next_min_bid?: number;

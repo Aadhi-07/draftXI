@@ -1,670 +1,2823 @@
 cricsheet_id,name,batting_hand,bowling_style,bowling_type,primary_role
-6c19c6e5,YBK Jaiswal,,,none,opener
-4ae1755b,HC Brook,,,pace,middle_order
-ba607b88,V Kohli,RHB,right-arm medium,pace,opener
-919a3be2,RR Pant,,,none,wk
-f1f99156,TH David,,,none,middle_order
-372455c4,Q de Kock,,,none,wk
-470f446b,V Suryavanshi,,,none,opener
-64839cb3,M Pathirana,,,pace,pace
-271f83cd,SA Yadav,,,none,middle_order
-235c2bb6,H Klaasen,,,none,wk
-3d284ca3,PD Salt,,,none,wk
-740742ef,RG Sharma,RHB,right-arm offbreak,spin,opener
-2254ab79,Sarfraz Ahmed,,,none,wk
-99b75528,JC Buttler,,,none,wk
-3f5f39cd,Al-Amin Hossain,,,pace,pace
-b4b99816,Shubman Gill,,,none,opener
-844e79d1,D Brevis,,,none,middle_order
-c4487b84,AB de Villiers,,,none,wk
-b5797845,Priyansh Arya,,,none,opener
-3d8feaf8,MR Marsh,,,spin,all_rounder
-96fd40ae,A Nehra,,,pace,pace
-acee4cc4,Imran Tahir,,,spin,spin
-f0e722e0,Usman Shinwari,,,pace,pace
-abb83e27,JM Bairstow,,,none,wk
-462411b3,JJ Bumrah,RHB,right-arm fast,pace,pace
-c33d8116,Mohsin Khan,,,pace,pace
-cad00a4d,RR Rossouw,,,none,middle_order
-26a8b2fe,Hassan Nawaz,,,none,middle_order
-abb7c76c,Abrar Ahmed,,,spin,spin
-bf74b130,FH Allen,,,none,wk
-af2c687b,C Munro,,,spin,opener
-a4cc73aa,SV Samson,,,none,wk
-3241e3fd,N Pooran,,,none,wk
-85ec8e33,SS Iyer,,,none,middle_order
-5318ee68,Nahid Rana,,,spin,spin
-73c18486,KR Mayers,,,pace,all_rounder
-2be41edb,MJ Guptill,,,none,wk
-f0af99a7,D Ferreira,,,spin,middle_order
-69d03465,AT Carey,,,none,wk
-0404d43c,Liton Das,,,none,wk
-364ee2cf,SJ Benn,,,spin,spin
-9ab63e7b,Mohammad Hafeez,,,spin,all_rounder
-3355b542,F du Plessis,,,none,middle_order
-dfc4d8b5,KW Richardson,,,pace,pace
-c834c290,JL Smith,,,none,wk
-5d836a72,Abid Ali,,,none,opener
-dadbdb68,JA Duffy,,,pace,pace
-6834d1f2,B Stanlake,,,pace,pace
-b61a3e1a,LRPL Taylor,,,none,middle_order
-0ebfb1ad,E Lewis,,,none,wk
-12eddf28,RJ Harris,,,pace,pace
-cf494ffe,PR Stirling,,,pace,opener
-d1c36f5c,JJ Roy,,,none,wk
-a1d053dd,SS Cottrell,,,pace,pace
-c740ea83,RM Patidar,,,none,wk
-12b610c2,TM Head,,,spin,opener
-3086f7a4,Mohammad Nawaz,,,spin,all_rounder
-fffa744b,Naman Dhir,,,spin,middle_order
-5f547c8b,Rashid Khan,RHB,legbreak googly,spin,spin
-b8a55852,BB McCullum,,,pace,middle_order
-8a75e999,Babar Azam,,,pace,middle_order
-45963d9e,N Dickwella,,,none,wk
-fcc21ace,A Kamboj,,,pace,pace
-dcce6f09,DA Warner,RHB,,none,wk
-fb66ce1f,CH Morris,,,pace,all_rounder
-d67d5f00,DA Miller,,,none,wk
-5f26f677,BM Duckett,,,none,wk
-81c36ee9,M Jansen,,,pace,all_rounder
-db584dad,CH Gayle,,,spin,all_rounder
-a9da7784,KJ Abbott,,,pace,pace
-dbe50b21,HH Pandya,,,spin,all_rounder
-752f7486,Ishan Kishan,,,none,wk
-e5437608,GF Linde,,,spin,all_rounder
-d014d5ac,SE Rutherford,,,spin,middle_order
-ad9c32a2,DJ Malan,,,none,middle_order
-bb351c23,MM Ali,,,spin,all_rounder
-e798611a,HM Amla,,,none,opener
-1777c020,Fakhar Zaman,,,spin,opener
-b0482a1d,Tilak Varma,,,spin,middle_order
-9a963804,LE Plunkett,,,spin,all_rounder
-9d430b40,SP Narine,,,spin,spin
-eade4650,DJ Mitchell,,,spin,all_rounder
-864c199e,AC Voges,,,pace,middle_order
-7fca84b7,BA King,,,none,opener
-fe93fd9d,RA Jadeja,,,pace,all_rounder
-5d1e7582,BKG Mendis,,,spin,wk
-4a461c24,LA Dawson,,,spin,spin
-c0c411cb,Naveen-ul-Haq,,,pace,pace
-7dc35884,Shakib Al Hasan,,,pace,all_rounder
-c03f1114,KD Karthik,,,none,wk
-9de62878,Shadab Khan,,,spin,all_rounder
-736123bb,DN Wellalage,,,pace,pace
-3c55c703,JG Bethell,,,spin,middle_order
-989889ff,JP Inglis,,,none,wk
-0a476045,S Dhawan,LHB,,none,wk
-7fa12533,MS Chapman,,,none,middle_order
-ba5e1069,R Ravindra,,,spin,all_rounder
-3b041a12,Tamim Iqbal,,,none,opener
-8d2c70ad,Kuldeep Yadav,RHB,right-arm offbreak,spin,spin
-b17e2f24,KL Rahul,,,none,wk
-3b53243a,XC Bartlett,,,pace,pace
-79aad751,PADLR Sandakan,,,spin,spin
-9b6e1b3f,J Fraser-McGurk,,,none,wk
-7c3b3b78,VG Arora,,,pace,pace
-99d63244,KM Jadhav,,,spin,all_rounder
-9a46c4e5,GD Phillips,,,spin,wk
-c96f6ac5,PWA Mulder,,,pace,all_rounder
-80fe764d,Tanzid Hasan,,,none,opener
-33609a8c,Saim Ayub,,,pace,all_rounder
-8fd1a8f5,DW Steyn,,,pace,pace
-4663bd23,TL Seifert,,,none,wk
-9caf69a1,WG Jacks,,,pace,all_rounder
-5935d694,Rishad Hossain,,,spin,all_rounder
-4bd09374,Akash Madhwal,,,pace,pace
-5bb5a915,M Morkel,,,pace,pace
-c7a995d3,R Sai Kishore,,,spin,spin
-d8360178,CJL Rogers,,,none,opener
-68c56d09,KA Jamieson,,,pace,all_rounder
-e087956b,BA Stokes,,,pace,all_rounder
-35205dfc,DR Smith,,,spin,opener
-11614d87,D Pretorius,,,spin,spin
-92aeac25,AD Hales,,,none,wk
-9cb8d7a6,Imad Wasim,,,spin,all_rounder
-70d57519,AAP Atkinson,,,pace,all_rounder
-26989d80,Shashank Singh,,,spin,middle_order
-08548b13,PHKD Mendis,,,pace,middle_order
-2c54c49b,MJ Humphreys,,,pace,pace
-e94bc520,OJ Pope,,,none,wk
-b8d490fd,AJ Finch,,,none,wk
-50c6bc2b,LS Livingstone,,,spin,all_rounder
-00ea847a,MA Agarwal,,,none,wk
-83c3e8e3,SH Johnson,,,pace,pace
-94d7f855,C de Grandhomme,,,spin,all_rounder
-56b93d46,BJ Webster,,,pace,all_rounder
-e38bce7a,MG Bracewell,,,spin,all_rounder
-9d1d34bd,Taijul Islam,,,spin,spin
-244048f6,Arshdeep Singh,,,pace,pace
-944533a5,KK Nair,,,none,middle_order
-f8fd6e3f,Ahmed Shehzad,,,none,opener
-e1891e00,BV Sears,,,pace,pace
-4d9f9686,Soumya Sarkar,,,spin,all_rounder
-a1b69936,DG Bedingham,,,none,wk
-23eeb873,DL Chahar,,,pace,all_rounder
-bbd41817,AD Russell,,,pace,all_rounder
-8ee36b18,P Nissanka,,,none,wk
-8abdf100,CJ Anderson,,,spin,all_rounder
-64c34cd0,Shoaib Malik,,,spin,middle_order
-732c038e,KIC Asalanka,,,spin,all_rounder
-59ea70a4,HT Tector,,,spin,middle_order
-b681e71e,GJ Maxwell,,,spin,all_rounder
-e174dadd,Mohammad Amir,,,pace,pace
-922e1b19,Z Crawley,,,none,wk
-b8527c3d,Rasikh Salam,,,pace,pace
-5750bcb4,E Malinga,,,pace,pace
-a97c8ec2,PWH de Silva,,,spin,all_rounder
-a24be938,VR Iyer,,,pace,middle_order
-650d5e49,R Powell,,,spin,middle_order
-25f7b7d6,T Banton,,,none,wk
-e66732f8,RD Rickelton,,,none,wk
-012829ff,JW Hastings,,,pace,pace
-759ac88f,MM Sharma,,,pace,pace
-f41598c1,AN Cook,,,none,opener
-c03449e0,GD Elliott,,,spin,all_rounder
-4329fbb5,SR Watson,,,pace,all_rounder
-d027ba9f,KS Williamson,,,spin,all_rounder
-495d42a5,R Ashwin,,,pace,all_rounder
-59559bc2,J Overton,,,spin,all_rounder
-df5a6881,DP Conway,,,none,wk
-21e5f325,TA Blundell,,,none,wk
-8b3e9c7c,PP Shaw,,,none,wk
-7a5f232a,JA Burns,,,none,wk
-48a1d7b7,SO Hetmyer,,,none,wk
-4b685e2d,DW Lawrence,,,spin,all_rounder
-6b71e6cf,KC Sangakkara,,,none,middle_order
-97bdec3d,G Motie,,,pace,all_rounder
-2f26ac1a,Mohammad Rizwan,,,none,wk
-0f721006,JO Holder,,,pace,all_rounder
-84d9c311,Ashutosh Sharma,,,none,middle_order
-cb9b8664,W O'Rourke,,,pace,pace
-465aa633,N Burger,,,pace,pace
-800d2d97,JM Sharma,,,none,wk
-d2a6c0e6,EJG Morgan,,,none,wk
-57ee1fde,YS Chahal,,,spin,spin
-6843a783,Shan Masood,,,spin,opener
-331ea488,UT Khawaja,,,none,opener
-53597be1,BRM Taylor,,,none,wk
-afe57f7a,SC Williams,,,spin,all_rounder
-f5180fe6,MG Johnson,,,pace,all_rounder
-f4dfcbb4,S van Zyl,,,pace,all_rounder
-bcf325d2,Dhruv Jurel,,,none,wk
-9e9af5f2,Mohammad Wasim,,,pace,pace
-5574750c,JC Archer,,,pace,all_rounder
-6b19d823,A Mishra,,,spin,spin
-b8cc58c9,RR Hendricks,,,none,opener
-8db7f47f,RJW Topley,,,pace,pace
-808f425a,JP Faulkner,,,spin,all_rounder
-45eda7c8,CA Lynn,,,none,opener
-6b9eb501,OEG Baartman,,,pace,pace
-529eb9e0,OC McCoy,,,pace,pace
-f21043a5,MDKJ Perera,,,none,wk
-896d78ad,AD Mathews,,,pace,all_rounder
-3540beff,SNJ O'Keefe,,,pace,pace
-eba6a852,SCJ Broad,,,pace,all_rounder
-1d048deb,BOP Fernando,,,none,opener
-a4e37e47,S Dube,,,spin,all_rounder
-33cb3411,Younis Khan,,,none,wk
-e824e6ee,TWM Latham,,,none,wk
-76388dc8,S Badree,,,pace,pace
-7f048519,DJ Willey,,,pace,all_rounder
-f76d7466,JN Malan,,,none,wk
-2e81a32d,B Kumar,,,pace,all_rounder
-33b3d2df,GJ Delany,,,spin,all_rounder
-30a45b23,SPD Smith,,,spin,middle_order
-172dff15,C Bosch,,,pace,all_rounder
-7cd0a092,Haris Sohail,,,pace,all_rounder
-f29185a1,Abhishek Sharma,,,spin,all_rounder
-23638956,SR Harmer,LHB,right-arm offbreak,spin,all_rounder
-62af8546,Mohammad Nabi,,,pace,all_rounder
-4c5d73db,CR Woakes,,,pace,all_rounder
-0a509d6b,RK Singh,,,none,middle_order
-97290faf,S Joseph,,,pace,all_rounder
-9219eff0,JDS Neesham,,,pace,all_rounder
-d2fcce2f,HMRKB Herath,,,pace,all_rounder
-e4a0deae,MJ Santner,,,spin,all_rounder
-5b8c830e,KH Pandya,,,spin,all_rounder
-05d74535,Saeed Ajmal,,,pace,pace
-5bdcdb72,TM Dilshan,,,spin,all_rounder
-6eea0b32,Nasir Hossain,,,spin,all_rounder
-2cec2a92,Abbas Afridi,,,pace,all_rounder
-26d041c4,Sikandar Raza,,,spin,all_rounder
-1c17e270,RV Uthappa,,,none,wk
-45a7e761,Shaheen Shah Afridi,,,pace,all_rounder
-9948e262,HE van der Dussen,,,none,middle_order
-a94e08ea,Mushfiqur Rahim,,,none,wk
-0f6db197,S Mahmood,,,pace,pace
-0b60eb09,KA Maharaj,,,pace,all_rounder
-77255a9e,RA Tripathi,,,none,middle_order
-09a9d073,J Charles,,,none,wk
-80ad39ac,Hasan Mahmud,,,pace,pace
-e84ac20c,MJ Henry,,,pace,all_rounder
-1dc12ab9,SK Raina,,,spin,all_rounder
-e4cdf230,AS Roy,,,pace,pace
-03806cf8,JR Hazlewood,,,pace,all_rounder
-78adc879,N Wagner,,,pace,all_rounder
-6a26221c,AK Markram,,,spin,all_rounder
-1fc6ef83,SD Hope,,,none,wk
-a757b0d8,KA Pollard,,,spin,all_rounder
-ded9240e,PJ Cummins,,,pace,all_rounder
-f752db61,JL Pattinson,,,pace,pace
-462d7c62,D Paterson,,,pace,pace
-74d12124,JP Greaves,,,spin,all_rounder
-3979b5e0,L Tucker,,,none,wk
-13c35c9e,TG Southee,,,pace,all_rounder
-a8e3170f,Mohammad Irfan,,,pace,pace
-4d7f517e,AJ Hosein,,,spin,all_rounder
-0f3ee070,OE Robinson,,,pace,all_rounder
-29e253dd,Iftikhar Ahmed,,,spin,all_rounder
-59792462,KM Jarvis,,,pace,pace
-56ab442f,NM Coulter-Nile,,,pace,pace
-d18f9182,DPMD Jayawardene,,,none,middle_order
-fb2d1dda,N Rana,,,spin,middle_order
-d3a1c63d,T de Zorzi,,,none,opener
-c58b0108,Mehedi Hasan Miraz,,,pace,all_rounder
-d9273ee7,MP Stoinis,,,pace,all_rounder
-cad40f5e,BA Carse,,,pace,all_rounder
-eaa76d3c,C Green,,,pace,all_rounder
-aa467af0,Tanvir Islam,,,spin,spin
-bf814547,K Verreynne,,,none,wk
-13bee186,SC Cook,,,none,opener
-b1ad996b,MP Yadav,,,pace,pace
-9418198b,P Simran Singh,,,none,wk
-1abb78f8,SN Thakur,,,pace,all_rounder
-40c041ea,Imam-ul-Haq,,,none,opener
-33742f04,Usman Qadir,,,spin,spin
-8dd02a98,LD Chandimal,,,none,wk
-29e95537,AM Rahane,,,none,wk
-ff3f6fc1,Mohammad Haris,,,none,wk
-a343262c,JE Root,,,pace,all_rounder
-31fbf891,H Masakadza,,,pace,all_rounder
-c9945bdf,Simi Singh,,,spin,spin
-f19ccfad,Washington Sundar,,,spin,all_rounder
-a03bba42,T Shamsi,,,spin,spin
-d8b2f218,BB Sran,,,pace,pace
-509a7ca1,MD Gunathilaka,,,spin,all_rounder
-7ed9fd56,WU Tharanga,,,none,wk
-7dcb9bc9,M Shahrukh Khan,,,none,middle_order
-37654b75,Nasum Ahmed,,,spin,spin
-89f64c19,LMP Simmons,,,none,opener
-755a77c6,GS Ballance,,,none,middle_order
-04a418e8,R Parag,,,spin,all_rounder
-03521fd3,HM Nicholls,,,none,wk
-5748e866,TD Paine,,,none,wk
-e62dd25d,K Rabada,,,pace,all_rounder
-3204c99f,G Coetzee,,,spin,spin
-c89474d1,TJ Murtagh,,,pace,all_rounder
-770494eb,DAS Gunaratne,,,spin,all_rounder
-508a1ea7,SE Marsh,,,none,wk
-05b1aef8,NG Smith,,,pace,all_rounder
-0fa5042b,L Ronchi,,,none,wk
-7d92277a,Mujeeb Ur Rahman,,,pace,pace
-85b3fab2,T Stubbs,,,none,middle_order
-4933f499,JP Behrendorff,,,pace,pace
-1a2676c5,SA Abbott,,,pace,all_rounder
-afa7e784,MS Wade,,,none,wk
-90de905a,K Gowtham,,,pace,all_rounder
-e94915e6,SM Curran,,,pace,all_rounder
-928670cc,BJ Watling,,,none,wk
-a818c1be,TA Boult,,,pace,all_rounder
-957532de,S Aravind,,,pace,pace
-a8e54ef4,Aamer Jamal,,,pace,all_rounder
-5fbe14fc,Imrul Kayes,,,none,opener
-f62772e5,P Negi,,,spin,all_rounder
-2e8994e7,JP Duminy,,,pace,all_rounder
-cc23e91e,JA Warrican,,,pace,all_rounder
-39a2dfa8,R Tewatia,,,spin,all_rounder
-218d4d78,MT Renshaw,,,pace,all_rounder
-ab6b1c45,AL Phehlukwayo,,,spin,all_rounder
-8d92a2c3,MA Wood,,,pace,all_rounder
-5b7ab5a9,CV Varun,,,spin,all_rounder
-ada15e88,PSP Handscomb,,,none,wk
-c8574282,MD Craig,,,pace,all_rounder
-d2a2bb1a,KNM Fernando,,,none,wk
-7d608e12,DM de Silva,,,pace,all_rounder
-fe366f34,C Connolly,,,pace,middle_order
-e7e86505,B Evans,,,pace,all_rounder
-45a43fe2,RD Gaikwad,,,none,wk
-2911de16,Hasan Ali,,,pace,all_rounder
-bf1d7d3e,Mahmudullah,,,spin,all_rounder
-d7c6af50,DL Vettori,,,spin,spin
-23cca426,OF Smith,,,pace,all_rounder
-fc55ec67,MR Adair,,,pace,all_rounder
-d5130a30,B Sai Sudharsan,,,none,wk
-1ee08e9a,JA Richardson,,,pace,pace
-acdc62f5,A Nortje,,,pace,pace
-81049310,J Yadav,,,pace,pace
-3fb19989,MA Starc,,,pace,all_rounder
-8919756f,Mosaddek Hossain,,,spin,all_rounder
-9eb1455b,NT Ellis,,,pace,all_rounder
-c5aef772,R Shepherd,,,pace,all_rounder
-1670dcfd,Nayeem Hasan,,,pace,all_rounder
-33085ffb,D Elgar,,,pace,all_rounder
-ffe699c0,CJ Jordan,,,pace,pace
-8cf9814c,Mohammed Shami,,,pace,all_rounder
-30f92334,ZGF Foulkes,,,pace,pace
-50250426,Asad Shafiq,,,spin,all_rounder
-3ff033bb,MD Shanaka,,,spin,all_rounder
-6fd0c8e1,JD Campbell,,,pace,opener
-54c58a5e,Nauman Ali,,,pace,all_rounder
-91a4a398,Z Khan,,,pace,pace
-7eae4418,Misbah-ul-Haq,,,none,wk
-9e85455c,MS Harris,,,none,opener
-cfe70281,VD Philander,,,pace,all_rounder
-7147f314,Sabbir Rahman,,,none,middle_order
-e957b38f,AR McBrine,,,pace,all_rounder
-25550d06,GI Hume,,,pace,pace
-b3a28446,Mohammad Saifuddin,,,pace,all_rounder
-9c9af282,Naseem Shah,,,pace,all_rounder
-fa433be6,M Labuschagne,,,spin,all_rounder
-a3b0600d,Aniket Verma,,,none,middle_order
-e012ad13,KOA Powell,,,none,opener
-89c16049,Agha Salman,,,spin,all_rounder
-21d4e29b,Navdeep Saini,,,pace,pace
-bd0a4a7d,CA Young,,,pace,pace
-fc2fffb5,Abdullah Shafique,,,none,wk
-bbc192a4,Sajid Khan,,,pace,all_rounder
-9ab2914d,S Samarawickrama,,,none,middle_order
-b52ffbbd,FA Allen,,,spin,all_rounder
-c16d4035,SW Billings,,,none,wk
-3a0f6df2,Zulfiqar Babar,,,pace,all_rounder
-0994d0ae,V Shankar,,,spin,all_rounder
-ad46c747,DM Bess,,,pace,all_rounder
-70d205c9,AT Rayudu,,,none,middle_order
-bd4ea627,Faheem Ashraf,,,pace,all_rounder
-f834dcfc,L Ngidi,,,pace,all_rounder
-bf7842c9,TAM Siriwardana,,,spin,all_rounder
-fd770945,BT Foakes,,,none,wk
-ee1b6c27,N Thushara,,,pace,pace
-efc04be7,Noor Ahmad,,,spin,all_rounder
-246d11a2,Shadman Islam,,,none,wk
-1aba45cd,Sahibzada Farhan,,,none,wk
-9550470d,WIA Fernando,,,none,wk
-eaa36b2a,BJ Bennett,,,spin,all_rounder
-dcf81436,S Kaul,,,pace,pace
-ce794613,T Natarajan,,,pace,pace
-fbd4f01f,AY Patel,,,pace,all_rounder
-a90e53ec,MW Short,,,spin,all_rounder
-99cddc5e,GH Dockrell,,,spin,all_rounder
-fef92afc,SC Kuggeleijn,,,pace,pace
-77b1aa15,Harshit Rana,,,pace,pace
-dc2f959a,SO Dowrich,,,none,wk
-13fc5c6d,DS Rathi,,,pace,pace
-c6097d68,O Thomas,,,pace,pace
-c38d3503,Shivam Mavi,,,pace,pace
-d167edd3,SM Boland,,,pace,all_rounder
-94253925,GH Vihari,,,pace,all_rounder
-7c7d63a2,AJ Tye,,,pace,all_rounder
-f2800ef3,Yasir Shah,,,pace,all_rounder
-5531248e,MDK Perera,,,pace,all_rounder
-2cdce1be,C Sakariya,,,pace,pace
-fe11caa6,WP Saha,,,none,wk
-d4f9dbd4,CA Pujara,,,none,middle_order
-84212ffb,J Liyanage,,,spin,all_rounder
-9ffd1ac1,T Bavuma,,,pace,middle_order
-5d664346,TB Robinson,,,none,wk
-a2421394,AC Agar,,,spin,all_rounder
-b3118300,Wahab Riaz,,,spin,all_rounder
-87e562a9,DJ Bravo,,,pace,all_rounder
-c4d9634c,RRS Cornwall,,,pace,all_rounder
-80b2fb19,Prince Yadav,,,pace,pace
-2f0d7e4a,RW Chakabva,,,none,middle_order
-4a8a2e3b,MS Dhoni,RHB,right-arm offbreak,spin,all_rounder
-73ad96ed,DJ Hooda,,,spin,all_rounder
-a879b92c,W Madhevere,,,spin,all_rounder
-aad0c365,Nithish Kumar Reddy,,,pace,all_rounder
-8f7a598f,RMS Eranga,,,pace,all_rounder
-0a67aec0,Akash Deep,,,pace,all_rounder
-9b79b9de,KTGD Prasad,,,pace,all_rounder
-350bb1b1,AF Milne,,,pace,all_rounder
-4b31f3a3,Yash Thakur,,,pace,pace
-a2f46292,KK Ahmed,RHB,legbreak googly,spin,spin
-61f05b05,Fawad Alam,,,pace,middle_order
-f24c6701,M Theekshana,,,pace,all_rounder
-85e0cf10,M Prasidh Krishna,,,pace,pace
-3a60e0b5,WD Parnell,,,pace,pace
-bd93fea4,PM Siddle,,,pace,all_rounder
-1f1b4c89,JC Tongue,,,pace,all_rounder
-b56dc5f7,BE Hendricks,,,pace,pace
-2f9d0389,LH Ferguson,,,pace,all_rounder
-1be67d37,RTM Mendis,,,pace,all_rounder
-e1b9f3a9,BJ Dwarshuis,,,pace,pace
-83d17bbc,MW Forde,,,pace,all_rounder
-6c882e9a,PBB Rajapaksa,,,none,wk
-f842c2cf,MJ Clarke,,,pace,middle_order
-32198ae0,MC Henriques,,,spin,all_rounder
-96a6a7ad,NM Lyon,,,pace,all_rounder
-b0946605,AS Joseph,,,pace,all_rounder
-449f4e3c,B Muzarabani,,,pace,all_rounder
-de7d833e,D Madushanka,,,pace,pace
-b8704508,LM Jongwe,,,pace,all_rounder
-24bb1c2f,Haris Rauf,,,pace,all_rounder
-bb34fd31,Shoriful Islam,,,pace,all_rounder
-b08252b8,RP Burl,,,spin,all_rounder
-d1a60072,N Wadhera,,,none,middle_order
-9061a703,J Little,,,pace,all_rounder
-e938e1bc,P Kumar,,,pace,pace
-7210d461,Yash Dayal,,,pace,pace
-f846de6a,MN Samuels,,,spin,all_rounder
-cc1e8c68,UT Yadav,,,pace,pace
-6e3f5a5c,R Ngarava,,,pace,all_rounder
-d12143bf,JM Anderson,,,pace,all_rounder
-78eb4223,KAJ Roach,,,pace,all_rounder
-4180d897,JE Taylor,,,pace,all_rounder
-2e171977,AR Patel,LHB,,none,wk
-aceb7654,JDF Vandersay,,,spin,all_rounder
-ccdd8308,ST Finn,,,pace,pace
-bf64dc29,KD Petersen,,,none,wk
-2f28dc94,RAS Lakmal,,,pace,all_rounder
-400e2d4d,FDM Karunaratne,,,pace,all_rounder
-a089f93f,Mohammad Abbas,,,pace,all_rounder
-51a3c5ef,MJ McClenaghan,,,pace,all_rounder
-b5da6c24,PA Patel,,,none,wk
-f32dbc84,CJ Chibhabha,,,spin,all_rounder
-22b98d7c,TW Hartley,,,pace,pace
-d365d463,Nurul Hasan,,,none,wk
-e86754b2,TK Curran,,,pace,all_rounder
-a15618fe,JM Vince,,,none,opener
-5bb1a1c4,I Sharma,,,pace,all_rounder
-4b57e452,M Vijay,,,pace,all_rounder
-1274d7ab,Nazmul Hossain Shanto,,,pace,middle_order
-478a63e7,C Campher,,,spin,all_rounder
-9a2fc964,BC Fortuin,,,spin,spin
-0a8fce53,Mustafizur Rahman,,,pace,all_rounder
-3987e390,MJ Leach,,,pace,all_rounder
-a3ce3d1d,SJ Erwee,,,none,opener
-249d60c9,AU Rashid,,,pace,all_rounder
-c13e34f4,Haider Ali,,,none,middle_order
-75224f22,KMA Paul,,,pace,all_rounder
-765a4731,Mukesh Choudhary,,,pace,pace
-399b0b94,CT Bancroft,,,none,wk
-7a8bd078,S Gopal,,,spin,all_rounder
-89f1d2d6,Azan Awais,,,none,opener
-2ed569a0,RD Chahar,,,spin,all_rounder
-e342e5fb,CR Brathwaite,,,spin,all_rounder
-de0a3209,Mominul Haque,,,pace,all_rounder
-3feda4fa,RL Chase,,,pace,all_rounder
-93b4fc78,MK Pandey,,,none,wk
-2f49c897,Mohammed Siraj,,,pace,all_rounder
-caf69bf7,DR Sams,,,pace,all_rounder
-df064e1a,Ravi Bishnoi,,,spin,all_rounder
-8b5b6769,Harbhajan Singh,,,spin,all_rounder
-8afe73e2,WA Young,,,none,wk
-894b2d25,MJ Potts,,,pace,all_rounder
-da934ee8,MK Lomror,,,spin,middle_order
-ac5ae4af,I Udana,,,pace,all_rounder
-c3b93a03,J Blackwood,,,pace,all_rounder
-c03e2850,M Vohra,,,none,opener
-b8f3362a,LR Johnson,,,none,opener
-5b16a806,A Dananjaya,,,spin,all_rounder
-f78e7113,S Prasanna,,,spin,all_rounder
-086f5984,Junaid Khan,,,pace,pace
-afe830a2,RMMP Rathnayake,,,pace,pace
-c96311d4,CR Ervine,,,none,wk
-d07c1b2f,Saud Shakeel,,,none,middle_order
-881a9bdd,S Chanderpaul,,,none,middle_order
-bab78fa2,J Da Silva,,,none,wk
-4a745f65,AR Nurse,,,spin,all_rounder
-773cec26,JN Mohammed,,,spin,all_rounder
-ded9ff1e,JNT Seales,,,pace,pace
-0b0cc297,Tanzim Hasan Sakib,,,pace,all_rounder
-d7017798,A Raghuvanshi,,,none,middle_order
-ce820073,Sandeep Sharma,,,pace,all_rounder
-d2a989fc,DS Kulkarni,,,pace,pace
-fb3e0d39,C Karunaratne,,,spin,all_rounder
-2a2e6343,DT Christian,,,pace,all_rounder
-81c08fa3,Umran Malik,,,spin,spin
-f986ca1a,HV Patel,,,pace,all_rounder
-119678fd,KV Sharma,,,spin,all_rounder
-641ac5ff,IS Sodhi,,,spin,all_rounder
-a8e56914,D Olivier,,,pace,all_rounder
-49dc9cb4,KAR Hodge,,,pace,all_rounder
-dce2019b,F Behardien,,,spin,all_rounder
-64775749,RP Meredith,,,pace,pace
-8e514b4c,Abdul Samad,,,none,middle_order
-127bc5ca,NGRP Jayasuriya,,,pace,all_rounder
-9440ef41,Suyash Sharma,,,spin,spin
-9dad0f2e,Mahedi Hasan,,,pace,all_rounder
-4b51bd51,Mahmudul Hasan Joy,,,none,opener
-c05edf8e,Harpreet Brar,,,spin,all_rounder
-7a80ddf2,D Bishoo,,,pace,all_rounder
-9e52a414,Towhid Hridoy,,,none,middle_order
-e3e09091,Zakir Hasan,,,none,opener
-1ac2a995,HR Walsh,,,spin,spin
-2e9fdf9b,DAJ Bracewell,,,pace,pace
-bb01f9e0,Shuvagata Hom,,,pace,all_rounder
-3c6ffae8,YK Pathan,,,pace,middle_order
-dbfb8218,DT Tiripano,,,pace,all_rounder
-2c25d4f5,D Padikkal,,,none,wk
-65b6943c,L Wood,,,pace,pace
-2cffab74,Mukesh Kumar,,,pace,pace
-ef6aea67,PHT Kaushal,,,pace,pace
-5bbabe59,TL Chatara,,,pace,pace
-537f5ab2,DL Piedt,,,pace,all_rounder
-22feee04,Zubayr Hamza,,,none,wk
-33155d1b,IR Bell,,,none,wk
-27c5715d,Khurram Shahzad,,,pace,all_rounder
-2b0f2af3,Imran Khan,,,pace,pace
-a12e1d51,SL Malinga,,,pace,all_rounder
-58c2fac4,A Athanaze,,,pace,middle_order
-d1523761,D Ramdin,,,none,wk
-72b245dd,Anamul Haque,,,none,opener
-29e8a62e,RJ Burns,,,none,wk
-6ef13460,A Balbirnie,,,none,opener
-9f0270e0,AG Cremer,,,pace,all_rounder
-5f966ec0,JA Raval,,,spin,opener
-14b14cd8,DM Bravo,,,none,middle_order
-be24ead0,Ramandeep Singh,,,pace,middle_order
-6020a3c6,KU Carty,,,none,middle_order
-469ea22b,KMDN Kulasekara,,,pace,all_rounder
-b0c772ee,BJ Haddin,,,none,wk
-14f96089,A Zampa,,,spin,all_rounder
-211de69f,Azhar Ali,,,pace,all_rounder
-7d5af2ea,KC Brathwaite,,,pace,all_rounder
-37138918,Afif Hossain,,,spin,middle_order
-bdadf7da,JL Denly,,,pace,all_rounder
-198798b2,ARS Silva,,,none,middle_order
-8012d0b8,CAK Rajitha,,,pace,all_rounder
-1b77f62b,MD Stoneman,,,none,opener
-8f6dd463,Azmatullah Omarzai,,,pace,pace
-711249d1,Shamim Hossain,,,spin,middle_order
-46a9bea1,TU Deshpande,,,pace,pace
-a63775d6,Rahat Ali,,,pace,all_rounder
-cd56a813,Jaker Ali,,,none,wk
-107c26fb,KT Maphaka,,,pace,pace
-4bc0a378,WP Masakadza,,,spin,all_rounder
-e2db2409,M Ashwin,,,spin,spin
-b54b66b3,L Embuldeniya,,,pace,all_rounder
-8479a24a,KK Jennings,,,pace,opener
-de3d549a,AM Fernando,,,pace,all_rounder
-e186f49c,Mashrafe Mortaza,,,pace,all_rounder
-1c914163,Yuvraj Singh,RHB,right-arm offbreak,spin,opener
-db31895a,AS Rajpoot,,,pace,pace
-65cebd5d,K Mishara,,,none,opener
-a22fb7b5,PM Nevill,,,none,wk
-98ae73b1,PP Chawla,,,spin,all_rounder
-0a4736eb,Asif Ali,,,none,wk
-90d6cdea,TB de Bruyn,,,pace,middle_order
-d9609443,ST Gabriel,,,pace,all_rounder
-bb345e0b,G Gambhir,,,none,opener
-a1d95bd8,LB Williams,,,pace,pace
-eef2536f,Avesh Khan,,,pace,all_rounder
-ad3b6e95,Abishek Porel,,,none,opener
-1e66c162,JD Unadkat,,,pace,all_rounder
-ef18b66e,Taskin Ahmed,,,pace,all_rounder
-48ad3373,BM Tickner,,,spin,spin
-753c95b9,SS Pathirana,,,spin,spin
-96a2336e,Sami Aslam,,,none,opener
-f088b960,SN Khan,,,none,middle_order
-977b841a,SSJ Brooks,,,none,wk
-77191792,Mohammad Mithun,,,none,middle_order
-245c97cb,TS Mills,,,pace,pace
-a1dcb5b9,TE Tsiga,,,none,wk
-a1d3540a,PJ Moor,,,none,middle_order
-92aa28fe,ML Cummins,,,pace,all_rounder
-1a448be0,B White,,,spin,spin
-f56cd097,Rubel Hossain,,,spin,all_rounder
-3766056b,BJ McCarthy,,,pace,all_rounder
-243431b5,KJ O'Brien,,,spin,all_rounder
-e36e9dd3,Shoaib Bashir,,,pace,all_rounder
-5056011d,GJ Bailey,,,none,wk
-a9fd84fb,M Markande,,,spin,spin
-5eef2118,MVT Fernando,,,pace,all_rounder
-52f7299a,JK Silva,,,none,wk
-2af838ee,N Pradeep,,,pace,all_rounder
-4751caa3,CBRLS Kumara,,,pace,all_rounder
-78cb83f3,KOK Williams,,,pace,pace
-c8f5f961,Anuj Rawat,,,none,wk
-99258814,Gurnoor Brar,,,spin,spin
-f9e6e7ef,Shahbaz Ahmed,,,spin,all_rounder
-489aaf0a,Parvez Hossain Emon,,,none,opener
-54e52590,Vijaykumar Vyshak,,,pace,pace
-0f12f9df,NLTC Perera,LHB,left-arm wrist-spin,spin,spin
-1bae756b,ADS Fletcher,,,none,wk
-97e434a6,DP Sibley,,,none,opener
-5d2eea49,Kartik Tyagi,,,pace,pace
-872b03f7,A Badoni,,,none,middle_order
-12314277,Arshad Khan,,,pace,pace
-bd17b45f,STR Binny,,,pace,middle_order
-327b58d3,PVD Chameera,,,pace,all_rounder
-9d80c5e1,S Nadeem,,,spin,spin
-ad427b5c,Lalit Yadav,,,pace,all_rounder
-8596fe80,Mohammad Hasnain,,,pace,pace
-c5928dec,HDRL Thirimanne,,,none,middle_order
-0890552f,A Manohar,,,none,wk
-d2babdd5,E Chigumbura,,,spin,middle_order
-c3a96caf,Mandeep Singh,,,none,middle_order
-bafb9238,Usman Khan,,,none,wk
-85ad2217,DS Smith,,,none,opener
-3d5d51a5,T Marumani,,,none,wk
-1bb0993e,Abu Jayed,,,pace,all_rounder
-ec02b798,WTS Porterfield,,,none,wk
-dabbd0ae,B Fernando,,,pace,pace
-0a3d54b9,VR Aaron,,,pace,pace
-bb4b445b,Hussain Talat,,,spin,middle_order
-06fc82b8,T Musekiwa,,,none,wk
-a86a37ab,Mohammad Ali,,,pace,pace
-3b417422,T Panyangara,,,pace,all_rounder
-c9c0fe50,AZ Lees,,,none,opener
-59ddd811,NE Bonner,,,pace,middle_order
-7923a51d,Mohammad Naim,,,none,wk
-3300d23c,SF Mire,,,spin,opener
-c41043e6,BR McDermott,,,none,wk
-05de1a5a,GC Wilson,,,none,wk
-3560a786,C Madande,,,none,wk
-c4d740b3,PS Masvaure,,,spin,opener
-0a9d8b61,JL Carter,,,spin,middle_order
-5dbdecf1,Khaled Ahmed,,,pace,all_rounder
-1a156c88,DJM Short,,,spin,opener
-fe0c5457,H Hameed,,,none,opener
-3d0ed2f9,JT Ball,,,pace,pace
-80c6ed7d,T Chanderpaul,,,none,opener
-fbcfa528,T Munyonga,,,none,middle_order
-d96165b5,D Myers,,,spin,middle_order
-39086549,JR Philippe,,,none,opener
-1d8c298b,M Louis,,,none,opener
-ff1e12a0,AJ Turner,,,pace,middle_order
-cb5100f1,Ebadat Hossain,,,pace,all_rounder
-bb95564b,Saif Hassan,,,spin,opener
-871e9faf,Basil Thampi,,,pace,pace
-fce581b5,Khushdil Shah,,,spin,middle_order
+740742ef,Rohit Sharma,Right-hand bat,Right-arm offbreak,none,opener
+ba607b88,Virat Kohli,Right-hand bat,Right-arm medium,none,opener
+4a8a2e3b,MS Dhoni,Right-hand bat,Right-arm medium,none,wk
+fe93fd9d,Ravindra Jadeja,Left-hand bat,Slow left-arm orthodox,spin,all_rounder
+c03f1114,Dinesh Karthik,Right-hand bat,None,none,wk
+0a476045,Shikhar Dhawan,Left-hand bat,Right-arm offbreak,none,opener
+2e81a32d,Bhuvneshwar Kumar,Right-hand bat,Right-arm medium-fast,pace,pace
+495d42a5,Ravichandran Ashwin,Right-hand bat,Right-arm offbreak,spin,spin
+1dc12ab9,Suresh Raina,Left-hand bat,Right-arm offbreak,none,middle_order
+a757b0d8,Kieron Pollard,Right-hand bat,Right-arm medium,pace,all_rounder
+dcce6f09,David Warner,Left-hand bat,Right-arm legbreak,none,opener
+271f83cd,Suryakumar Yadav,Right-hand bat,Right-arm offbreak,none,middle_order
+2e171977,Axar Patel,Left-hand bat,Slow left-arm orthodox,spin,all_rounder
+dbe50b21,Hardik Pandya,Right-hand bat,Right-arm medium-fast,pace,all_rounder
+57ee1fde,Yuzvendra Chahal,Right-hand bat,Right-arm legbreak,spin,spin
+a4cc73aa,Sanju Samson,Right-hand bat,None,none,wk
+9d430b40,Sunil Narine,Left-hand bat,Right-arm offbreak,spin,all_rounder
+29e95537,Ajinkya Rahane,Right-hand bat,Right-arm medium,none,opener
+c4487b84,AB de Villiers,Right-hand bat,Right-arm medium,none,wk
+d67d5f00,David Miller,Left-hand bat,Right-arm offbreak,none,middle_order
+99b75528,Jos Buttler,Right-hand bat,None,none,wk
+1c17e270,Robin Uthappa,Right-hand bat,Right-arm medium,none,wk
+70d205c9,Ambati Rayudu,Right-hand bat,Right-arm offbreak,none,middle_order
+462411b3,Jasprit Bumrah,Right-hand bat,Right-arm fast,pace,pace
+87e562a9,Dwayne Bravo,Right-hand bat,Right-arm medium-fast,pace,all_rounder
+b681e71e,Glenn Maxwell,Right-hand bat,Right-arm offbreak,spin,all_rounder
+93b4fc78,Manish Pandey,Right-hand bat,Right-arm medium,none,middle_order
+98ae73b1,Piyush Chawla,Left-hand bat,Right-arm legbreak,spin,spin
+b17e2f24,KL Rahul,Right-hand bat,None,none,wk
+3c6ffae8,Yusuf Pathan,Right-hand bat,Right-arm offbreak,spin,all_rounder
+85ec8e33,Shreyas Iyer,Right-hand bat,Right-arm legbreak,none,middle_order
+bbd41817,Andre Russell,Right-hand bat,Right-arm fast,pace,all_rounder
+db584dad,Chris Gayle,Left-hand bat,Right-arm offbreak,none,opener
+3355b542,Faf du Plessis,Right-hand bat,Right-arm legbreak,none,opener
+8b5b6769,Harbhajan Singh,Right-hand bat,Right-arm offbreak,spin,spin
+919a3be2,Rishabh Pant,Left-hand bat,None,none,wk
+4329fbb5,Shane Watson,Right-hand bat,Right-arm fast-medium,pace,all_rounder
+372455c4,Quinton de Kock,Left-hand bat,None,none,wk
+bb345e0b,Gautam Gambhir,Left-hand bat,Right-arm legbreak,none,opener
+fe11caa6,Wriddhiman Saha,Right-hand bat,None,none,wk
+5b8c830e,Krunal Pandya,Left-hand bat,Slow left-arm orthodox,spin,all_rounder
+6b19d823,Amit Mishra,Right-hand bat,Right-arm legbreak,spin,spin
+752f7486,Ishan Kishan,Left-hand bat,None,none,wk
+d9273ee7,Marcus Stoinis,Right-hand bat,Right-arm medium-fast,pace,all_rounder
+a12e1d51,Lasith Malinga,Right-hand bat,Right-arm fast,pace,pace
+1c914163,Yuvraj Singh,Left-hand bat,Slow left-arm orthodox,spin,all_rounder
+3241e3fd,Nicholas Pooran,Left-hand bat,Right-arm offbreak,none,wk
+5f547c8b,Rashid Khan,Right-hand bat,Right-arm legbreak,spin,spin
+a818c1be,Trent Boult,Right-hand bat,Left-arm fast-medium,pace,pace
+cc1e8c68,Umesh Yadav,Right-hand bat,Right-arm fast,pace,pace
+b4b99816,Shubman Gill,Right-hand bat,Right-arm offbreak,none,opener
+244048f6,Arshdeep Singh,Left-hand bat,Left-arm medium-fast,pace,pace
+b8a55852,Brendon McCullum,Right-hand bat,Right-arm medium,none,opener
+8cf9814c,Mohammed Shami,Right-hand bat,Right-arm fast,pace,pace
+b8d490fd,Aaron Finch,Right-hand bat,Slow left-arm orthodox,none,opener
+ce820073,Sandeep Sharma,Right-hand bat,Right-arm medium,pace,pace
+b5da6c24,Parthiv Patel,Left-hand bat,None,none,wk
+d2a6c0e6,Eoin Morgan,Left-hand bat,Right-arm medium,none,middle_order
+e62dd25d,Kagiso Rabada,Left-hand bat,Right-arm fast,pace,pace
+8d2c70ad,Kuldeep Yadav,Left-hand bat,Left-arm wrist-spin,spin,spin
+30a45b23,Steve Smith,Right-hand bat,Right-arm legbreak,none,middle_order
+48a1d7b7,Shimron Hetmyer,Left-hand bat,None,none,middle_order
+f986ca1a,Harshal Patel,Right-hand bat,Right-arm medium-fast,pace,pace
+73ad96ed,DJ Hooda,,Right-arm spin,spin,spin
+2f49c897,Mohammed Siraj,Right-hand bat,Right-arm fast,pace,pace
+00ea847a,Mayank Agarwal,Right-hand bat,None,none,opener
+a4e37e47,Shivam Dube,Left-hand bat,Right-arm medium,pace,all_rounder
+fb2d1dda,Nitish Rana,Left-hand bat,Right-arm offbreak,none,middle_order
+7dc35884,Shakib Al Hasan,Left-hand bat,Slow left-arm orthodox,spin,all_rounder
+f29185a1,Abhishek Sharma,Left-hand bat,Slow left-arm orthodox,spin,opener
+1abb78f8,Shardul Thakur,Right-hand bat,Right-arm medium-fast,pace,pace
+d027ba9f,Kane Williamson,Right-hand bat,Right-arm offbreak,none,middle_order
+39a2dfa8,Rahul Tewatia,Left-hand bat,Right-arm legbreak,spin,all_rounder
+5bb1a1c4,Ishant Sharma,Right-hand bat,Right-arm fast-medium,pace,pace
+759ac88f,Mohit Sharma,Right-hand bat,Right-arm medium-fast,pace,pace
+e938e1bc,P Kumar,,Right-arm fast-medium,pace,pace
+2e8994e7,JP Duminy,Left-hand bat,Right-arm offbreak,none,middle_order
+0a8fce53,Mustafizur Rahman,Left-hand bat,Left-arm fast-medium,pace,pace
+1e66c162,Jaydev Unadkat,Right-hand bat,Left-arm medium-fast,pace,pace
+5b7ab5a9,Varun Chakaravarthy,Right-hand bat,Right-arm legbreak,spin,spin
+8fd1a8f5,Dale Steyn,Right-hand bat,Right-arm fast,pace,pace
+bb351c23,Moeen Ali,Left-hand bat,Right-arm offbreak,spin,all_rounder
+13c35c9e,Tim Southee,Right-hand bat,Right-arm medium-fast,pace,pace
+23eeb873,Deepak Chahar,Right-hand bat,Right-arm medium-fast,pace,pace
+5fa06777,Irfan Pathan,Left-hand bat,Left-arm medium-fast,pace,all_rounder
+890946a0,Naman Ojha,Right-hand bat,None,none,wk
+c3d35165,Albie Morkel,Left-hand bat,Right-arm medium-fast,pace,all_rounder
+3d8feaf8,Mitchell Marsh,Right-hand bat,Right-arm fast-medium,pace,all_rounder
+f19ccfad,Washington Sundar,Left-hand bat,Right-arm offbreak,spin,all_rounder
+8ba8195d,Virender Sehwag,Right-hand bat,Right-arm offbreak,none,opener
+c3a96caf,Mandeep Singh,,None,none,middle_order
+4b57e452,M Vijay,,None,none,opener
+86dc8f2e,Jacques Kallis,Right-hand bat,Right-arm fast-medium,pace,all_rounder
+df064e1a,Ravi Bishnoi,Right-hand bat,Right-arm legbreak,spin,spin
+41eb4a4f,R Vinay Kumar,,Right-arm fast-medium,pace,pace
+b61a3e1a,Ross Taylor,Right-hand bat,Right-arm offbreak,none,middle_order
+35205dfc,DR Smith,,Right-arm spin,spin,spin
+ded9240e,Pat Cummins,Right-hand bat,Right-arm fast,pace,pace
+6a26221c,Aiden Markram,Right-hand bat,Right-arm offbreak,none,middle_order
+91a4a398,Zaheer Khan,Right-hand bat,Left-arm fast-medium,pace,pace
+d18f9182,DPMD Jayawardene,,None,none,middle_order
+e94915e6,SM Curran,,Right-arm fast-medium,pace,all_rounder
+f1f99156,Tim David,Right-hand bat,Right-arm offbreak,none,middle_order
+0f721006,JO Holder,,Right-arm fast-medium,pace,all_rounder
+e4a0deae,MJ Santner,,Right-arm spin,spin,all_rounder
+b0482a1d,Tilak Varma,,Right-arm spin,spin,middle_order
+77255a9e,RA Tripathi,,None,none,middle_order
+04a418e8,R Parag,,Right-arm spin,spin,spin
+96fd40ae,Ashish Nehra,Right-hand bat,Left-arm medium-fast,pace,pace
+26e5cabf,MK Tiwary,,None,none,middle_order
+650d5e49,R Powell,,Right-arm spin,spin,middle_order
+99d63244,KM Jadhav,,None,none,wk
+6b71e6cf,KC Sangakkara,,None,none,wk
+bd17b45f,STR Binny,,Right-arm spin,spin,spin
+45a43fe2,RD Gaikwad,,None,none,opener
+33a364a6,R Bhatia,,Right-arm spin,spin,spin
+6c6591ab,PP Ojha,,Right-arm spin,spin,spin
+3576e47e,S Badrinath,,None,none,middle_order
+0a509d6b,Rinku Singh,Left-hand bat,Right-arm offbreak,none,middle_order
+eef2536f,Avesh Khan,,Right-arm fast-medium,pace,pace
+5574750c,JC Archer,,Right-arm fast-medium,pace,pace
+d2a989fc,DS Kulkarni,,Right-arm fast-medium,pace,pace
+235c2bb6,Heinrich Klaasen,Right-hand bat,Right-arm offbreak,none,wk
+6c19c6e5,Yashasvi Jaiswal,Left-hand bat,Right-arm legbreak,none,opener
+709b0bac,SS Tiwary,,None,none,middle_order
+896d78ad,AD Mathews,,Right-arm fast-medium,pace,all_rounder
+fb66ce1f,CH Morris,,Right-arm fast-medium,pace,pace
+5bb5a915,M Morkel,,Right-arm fast-medium,pace,pace
+abb83e27,Jonny Bairstow,Right-hand bat,None,none,wk
+2c25d4f5,D Padikkal,,None,none,middle_order
+119678fd,KV Sharma,,Right-arm spin,spin,spin
+3fb19989,MA Starc,,Right-arm fast-medium,pace,pace
+0184dc35,R Dravid,,None,none,opener
+5bdcdb72,TM Dilshan,,Right-arm spin,spin,spin
+2b6e6dec,AC Gilchrist,,None,none,wk
+c3d1402f,RP Singh,,Right-arm fast-medium,pace,pace
+944533a5,KK Nair,,None,none,middle_order
+a2f46292,KK Ahmed,,Right-arm fast-medium,pace,pace
+a97c8ec2,PWH de Silva,,Right-arm spin,spin,all_rounder
+fd835ab3,DJ Hussey,,Right-arm spin,spin,spin
+2ed569a0,RD Chahar,,Right-arm spin,spin,spin
+0994d0ae,V Shankar,,Right-arm spin,spin,spin
+14f96089,A Zampa,,Right-arm spin,spin,spin
+66b30f71,AB Dinda,,Right-arm fast-medium,pace,pace
+85e0cf10,M Prasidh Krishna,,Right-arm fast-medium,pace,pace
+03806cf8,JR Hazlewood,,Right-arm fast-medium,pace,pace
+249d60c9,AU Rashid,,Right-arm spin,spin,spin
+ffe699c0,CJ Jordan,,Right-arm fast-medium,pace,pace
+50c6bc2b,LS Livingstone,,Right-arm spin,spin,all_rounder
+f24c6701,M Theekshana,,Right-arm fast-medium,pace,pace
+8b3e9c7c,PP Shaw,,None,none,opener
+12b610c2,TM Head,,Right-arm spin,spin,opener
+0f12f9df,NLTC Perera,,Right-arm fast-medium,pace,all_rounder
+2f9d0389,LH Ferguson,,Right-arm fast-medium,pace,pace
+508a1ea7,SE Marsh,,None,none,middle_order
+d2c2b2d5,SR Tendulkar,,None,none,opener
+48fd7349,MEK Hussey,,None,none,opener
+641ac5ff,IS Sodhi,,Right-arm spin,spin,spin
+800d2d97,JM Sharma,,None,none,wk
+acee4cc4,Imran Tahir,Right-hand bat,Right-arm legbreak,spin,spin
+32198ae0,MC Henriques,,Right-arm spin,spin,all_rounder
+3d7e087f,SK Trivedi,,Right-arm spin,spin,spin
+3ff033bb,MD Shanaka,,Right-arm spin,spin,all_rounder
+ce794613,T Natarajan,,Right-arm fast-medium,pace,pace
+c5aef772,R Shepherd,,Right-arm fast-medium,pace,all_rounder
+3d284ca3,Phil Salt,Right-hand bat,Right-arm offbreak,none,wk
+b2b50355,L Balaji,,Right-arm fast-medium,pace,pace
+2be41edb,Martin Guptill,Right-hand bat,Right-arm offbreak,none,opener
+85b3fab2,T Stubbs,,None,none,middle_order
+b57f8a9a,BJ Hodge,,Right-arm spin,spin,middle_order
+a24be938,VR Iyer,,Right-arm fast-medium,pace,middle_order
+4ba44e19,M Muralitharan,,Right-arm spin,spin,spin
+808f425a,JP Faulkner,,Right-arm fast-medium,pace,pace
+9d80c5e1,S Nadeem,,Right-arm spin,spin,spin
+acdc62f5,A Nortje,,Right-arm fast-medium,pace,pace
+26d041c4,Sikandar Raza,,Right-arm spin,spin,all_rounder
+8a75e999,Babar Azam,,None,none,opener
+8e514b4c,Abdul Samad,,None,none,middle_order
+51a3c5ef,MJ McClenaghan,,Right-arm fast-medium,pace,pace
+d0513f63,CL White,,Right-arm spin,spin,middle_order
+f5180fe6,MG Johnson,,Right-arm fast-medium,pace,pace
+eade4650,DJ Mitchell,,Right-arm spin,spin,middle_order
+64c34cd0,Shoaib Malik,,Right-arm spin,spin,spin
+cf494ffe,PR Stirling,,Right-arm fast-medium,pace,pace
+872b03f7,A Badoni,,None,none,middle_order
+9418198b,P Simran Singh,,None,none,wk
+9ab63e7b,Mohammad Hafeez,,Right-arm spin,spin,all_rounder
+e087956b,BA Stokes,,Right-arm fast-medium,pace,all_rounder
+9219eff0,JDS Neesham,,Right-arm fast-medium,pace,all_rounder
+fe763256,Y Venugopal Rao,,Right-arm spin,spin,middle_order
+99cddc5e,GH Dockrell,,Right-arm spin,spin,all_rounder
+f0f628c7,MM Patel,,Right-arm fast-medium,pace,pace
+7dcb9bc9,M Shahrukh Khan,,None,none,middle_order
+bf1d7d3e,Mahmudullah,,Right-arm spin,spin,spin
+f9e6e7ef,Shahbaz Ahmed,,Right-arm spin,spin,spin
+6667067e,Syed Aziz,,Right-arm fast-medium,pace,wk
+81c36ee9,M Jansen,,Right-arm fast-medium,pace,pace
+9a46c4e5,GD Phillips,,Right-arm spin,spin,wk
+df5a6881,DP Conway,,None,none,wk
+0a4736eb,Asif Ali,,Right-arm spin,spin,spin
+327b58d3,PVD Chameera,,Right-arm fast-medium,pace,pace
+3a60e0b5,WD Parnell,,Right-arm fast-medium,pace,pace
+89f64c19,LMP Simmons,,Right-arm spin,spin,opener
+2a2e6343,DT Christian,,Right-arm fast-medium,pace,pace
+415d30b6,Virandeep Singh,,Right-arm spin,spin,wk
+e3eb9e46,Nizakat Khan,,Right-arm spin,spin,opener
+9de62878,Shadab Khan,,Right-arm spin,spin,all_rounder
+a45a5e8d,AM Nayar,,Right-arm spin,spin,middle_order
+afa7e784,MS Wade,,None,none,wk
+d014d5ac,SE Rutherford,,Right-arm spin,spin,middle_order
+57fcfd3b,S Muniandy,,Right-arm fast-medium,pace,all_rounder
+f834dcfc,L Ngidi,,Right-arm fast-medium,pace,pace
+0404d43c,Liton Das,,None,none,wk
+725529bc,SC Ganguly,,Right-arm spin,spin,opener
+bcf325d2,Dhruv Jurel,,None,none,wk
+c8179c68,SB Jakati,,Right-arm spin,spin,spin
+1777c020,Fakhar Zaman,,None,none,middle_order
+4d7f517e,AJ Hosein,,Right-arm fast-medium,pace,pace
+f088b960,SN Khan,,None,none,middle_order
+0dc00542,Shahid Afridi,,Right-arm spin,spin,all_rounder
+d5130a30,B Sai Sudharsan,,None,none,opener
+b08252b8,RP Burl,,Right-arm spin,spin,all_rounder
+c740ea83,RM Patidar,,None,none,middle_order
+d3851cd8,Ehsan Khan,,Right-arm fast-medium,pace,pace
+a62f55ba,DJ Hawoe,,Right-arm fast-medium,pace,pace
+abfeb126,M Kartik,,Right-arm spin,spin,spin
+dcf81436,S Kaul,,Right-arm fast-medium,pace,pace
+eaa76d3c,C Green,,Right-arm fast-medium,pace,pace
+0ebfb1ad,E Lewis,,None,none,opener
+c03e2850,M Vohra,,None,none,opener
+c03c6200,DJG Sammy,,Right-arm spin,spin,all_rounder
+fbb657bb,Babar Hayat,,None,none,middle_order
+5056011d,GJ Bailey,,None,none,middle_order
+8ee36b18,P Nissanka,,None,none,opener
+bb18be76,SK Warne,,Right-arm spin,spin,spin
+c42aaf71,M Manhas,,None,none,middle_order
+05c2ca46,RE van der Merwe,,Right-arm spin,spin,spin
+39f01cdb,KP Pietersen,,Right-arm spin,spin,middle_order
+26989d80,Shashank Singh,,Right-arm spin,spin,middle_order
+46a9bea1,TU Deshpande,,Right-arm fast-medium,pace,pace
+7c503806,J Botha,,Right-arm spin,spin,spin
+5d1e7582,BKG Mendis,,None,none,wk
+56ab442f,NM Coulter-Nile,,Right-arm fast-medium,pace,pace
+4663bd23,TL Seifert,,None,none,wk
+7fa12533,MS Chapman,,Right-arm fast-medium,pace,middle_order
+9caf69a1,WG Jacks,,Right-arm fast-medium,pace,pace
+afbc53ba,Ahmer Bin Nisar,,None,none,wk
+d1c36f5c,JJ Roy,,None,none,opener
+0a3d54b9,VR Aaron,,Right-arm fast-medium,pace,pace
+2f26ac1a,Mohammad Rizwan,,None,none,wk
+7a8bd078,S Gopal,,Right-arm spin,spin,spin
+a9a18e3e,Imran Anwar,,Right-arm fast-medium,pace,all_rounder
+3c8faed4,F Banunaek,,Right-arm fast-medium,pace,pace
+45eda7c8,CA Lynn,,None,none,opener
+8abdf100,CJ Anderson,,Right-arm fast-medium,pace,pace
+c05edf8e,Harpreet Brar,,Right-arm spin,spin,spin
+d7c6af50,DL Vettori,,Right-arm spin,spin,spin
+efc04be7,Noor Ahmad,,Right-arm spin,spin,spin
+f6c2659d,Aizaz Khan,,Right-arm fast-medium,pace,all_rounder
+dd09ff8e,B Lee,,Right-arm fast-medium,pace,pace
+f62772e5,P Negi,,Right-arm spin,spin,spin
+45a7e761,Shaheen Shah Afridi,,Right-arm fast-medium,pace,pace
+1747ea18,DS Airee,,Right-arm fast-medium,pace,all_rounder
+2cffab74,Mukesh Kumar,,Right-arm fast-medium,pace,pace
+3cbedf51,D Ndikubwimana,,None,none,wk
+85aae393,Iqbal Abdulla,,Right-arm fast-medium,pace,pace
+190957d2,IKEG Artawan,,Right-arm spin,spin,spin
+49118dc7,SO Ngoche,,Right-arm fast-medium,pace,pace
+6b8eb6e5,S Sreesanth,,Right-arm fast-medium,pace,pace
+c16d4035,SW Billings,,None,none,wk
+2af0e3b1,GA Priandana,,Right-arm fast-medium,pace,pace
+4ae1755b,Harry Brook,Right-hand bat,Right-arm medium,none,middle_order
+f21043a5,MDKJ Perera,,None,none,wk
+f6b4f746,Ahmed Faiz Mohammad Noor,,None,none,middle_order
+aad0c365,Nithish Kumar Reddy,,Right-arm fast-medium,pace,pace
+e1d1b294,HH Gibbs,,None,none,opener
+1f3b9f8d,M Akayezu,,Right-arm fast-medium,pace,pace
+4b349dc0,KD Kesuma,,None,none,wk
+78fcc740,Pavandeep Singh,,Right-arm fast-medium,pace,pace
+b1451597,LR Shukla,,Right-arm spin,spin,spin
+b410bd3d,S Lamichhane,,Right-arm spin,spin,spin
+e741ed8f,Rizwan Butt,,Right-arm fast-medium,pace,pace
+449f4e3c,B Muzarabani,,Right-arm fast-medium,pace,pace
+4d7c5b56,IK Gamantika,,Right-arm spin,spin,all_rounder
+f846de6a,MN Samuels,,Right-arm fast-medium,pace,pace
+1c5c3dce,IO Okpe,,Right-arm fast-medium,pace,all_rounder
+7c7d63a2,AJ Tye,,Right-arm fast-medium,pace,pace
+7fa6bd8e,RR Patel,,Right-arm spin,spin,spin
+ba57fb08,Z Bimenyimana,,Right-arm fast-medium,pace,pace
+bd77eb62,A Symonds,,Right-arm spin,spin,spin
+1fc6ef83,SD Hope,,None,none,wk
+3086f7a4,Mohammad Nawaz (3),,Right-arm spin,spin,all_rounder
+6ef13460,A Balbirnie,,None,none,opener
+844e79d1,Dewald Brevis,Right-hand bat,Right-arm legbreak,none,middle_order
+94d7f855,C de Grandhomme,,Right-arm spin,spin,spin
+af2c687b,Colin Munro,Left-hand bat,Right-arm medium-fast,none,opener
+fc55ec67,MR Adair,,Right-arm fast-medium,pace,all_rounder
+24bb1c2f,Haris Rauf,,Right-arm fast-medium,pace,pace
+5d9a1a73,R Sharma,,Right-arm spin,spin,spin
+64839cb3,Matheesha Pathirana,Right-hand bat,Right-arm fast,pace,pace
+95a5e066,MG Erasmus,,Right-arm fast-medium,pace,all_rounder
+a94e08ea,Mushfiqur Rahim,,None,none,wk
+d1a60072,N Wadhera,,None,none,middle_order
+f233bbb4,ST Jayasuriya,,Right-arm spin,spin,spin
+59ea70a4,HT Tector,,Right-arm spin,spin,middle_order
+6e3f5a5c,R Ngarava,,Right-arm fast-medium,pace,pace
+72861603,GC Smith,,None,none,opener
+b8cc58c9,RR Hendricks,,None,none,opener
+1adb8ee8,Sompal Kami,,Right-arm fast-medium,pace,pace
+552b228c,Anshuman Rath,,Right-arm spin,spin,opener
+681f522f,SA Okpe,,Right-arm spin,spin,all_rounder
+72275237,Anjar Tadarus,,Right-arm spin,spin,spin
+ae78bc32,MS Gony,,Right-arm fast-medium,pace,pace
+b0946605,AS Joseph,,Right-arm fast-medium,pace,pace
+b699df47,MP O'Dowd,,Right-arm spin,spin,opener
+e2db2409,M Ashwin,,Right-arm spin,spin,spin
+aa8d28ae,D Wiese,,Right-arm fast-medium,pace,pace
+e21bc7f3,RD Berrington,,Right-arm spin,spin,spin
+e969e580,GD Arta,,Right-arm spin,spin,spin
+f53b3e1d,Karan KC,,Right-arm fast-medium,pace,pace
+fa463154,AB Agarkar,,Right-arm fast-medium,pace,pace
+3c87f0c3,JN Frylinck,,Right-arm fast-medium,pace,all_rounder
+7210d461,Yash Dayal,,Right-arm fast-medium,pace,pace
+7c3b3b78,VG Arora,,Right-arm fast-medium,pace,pace
+7ca5e05d,RS Bopara,,Right-arm spin,spin,spin
+aaa1b522,TL Suman,,Right-arm spin,spin,middle_order
+ba5e1069,R Ravindra,,Right-arm spin,spin,spin
+bf74b130,Finn Allen,Right-hand bat,None,none,opener
+c9d05f1a,Yasim Murtaza,,Right-arm spin,spin,all_rounder
+f3cb53a1,MV Boucher,,None,none,wk
+4d9f9686,Soumya Sarkar,,Right-arm spin,spin,opener
+6f02fe2a,Waseem Muhammad,,Right-arm fast-medium,pace,opener
+92aeac25,AD Hales,,None,none,opener
+c39ee9e0,Junaid Aziz,,Right-arm spin,spin,middle_order
+ef18b66e,Taskin Ahmed,,Right-arm fast-medium,pace,pace
+fb31ca49,O Manishimwe,,None,none,middle_order
+0c2730df,A Kumble,,Right-arm spin,spin,spin
+269cc4ff,Riazat Ali Shah,,Right-arm fast-medium,pace,all_rounder
+4db71b2e,Sohail Ahmed,,Right-arm spin,spin,middle_order
+9fc0ef64,PJ Sangwan,,Right-arm fast-medium,pace,pace
+b59db04f,SA Edwards,,None,none,wk
+fffa744b,Naman Dhir,,Right-arm spin,spin,middle_order
+0cfb42b5,Abdul Majid Abbasi,,Right-arm spin,spin,spin
+1a3cc554,RK Paudel,,Right-arm spin,spin,middle_order
+3ac13a94,E Rukiriza,,Right-arm spin,spin,spin
+8716233e,ZE Green,,None,none,wk
+989889ff,JP Inglis,,None,none,wk
+e85d03d6,BM Scholtz,,Right-arm spin,spin,spin
+fd2bf2a0,Umar Akmal,,None,none,wk
+596982e6,Ali Dawood,,Right-arm fast-medium,pace,pace
+6eb146d2,Gurkeerat Singh,,Right-arm spin,spin,middle_order
+9061a703,J Little,,Right-arm fast-medium,pace,pace
+243431b5,KJ O'Brien,,Right-arm fast-medium,pace,all_rounder
+33b3d2df,GJ Delany,,Right-arm spin,spin,all_rounder
+350bb1b1,AF Milne,,Right-arm fast-medium,pace,pace
+a9fd84fb,M Markande,,Right-arm spin,spin,spin
+b5f30525,Ahmad Ramdoni,,None,none,wk
+c25d26dc,Sulaimon Runsewe,,None,none,wk
+f737ab44,S Vijay Unni,,Right-arm fast-medium,pace,pace
+ff014c34,HG Munsey,,None,none,opener
+2b7609f1,H Ssenyondo,,Right-arm spin,spin,spin
+77b1aa15,Harshit Rana,,Right-arm fast-medium,pace,pace
+7fca84b7,BA King,,None,none,opener
+91ffa6c6,JD Ryder,,Right-arm spin,spin,opener
+bd4ea627,Faheem Ashraf,,Right-arm fast-medium,pace,pace
+da934ee8,MK Lomror,,Right-arm spin,spin,middle_order
+e3386c8a,K Bhurtel,,Right-arm spin,spin,spin
+e66732f8,RD Rickelton,,None,none,wk
+26a85969,R Dhawan,,Right-arm spin,spin,spin
+8b261d84,MH Cross,,None,none,wk
+a03bba42,T Shamsi,,Right-arm spin,spin,spin
+a879b92c,W Madhevere,,Right-arm spin,spin,spin
+e9d6a2ce,Manpreet Singh,,Right-arm spin,spin,wk
+21d4e29b,NA Saini,,Right-arm fast-medium,pace,pace
+4ec07775,RN ten Doeschate,,Right-arm fast-medium,pace,middle_order
+5afd4539,MS Bisla,,None,none,wk
+9440ef41,Suyash Sharma,,Right-arm spin,spin,spin
+be24ead0,Ramandeep Singh,,Right-arm fast-medium,pace,middle_order
+cf73ad76,JEC Franklin,,Right-arm fast-medium,pace,pace
+12eddf28,RJ Harris,,Right-arm fast-medium,pace,pace
+3979b5e0,L Tucker,,None,none,wk
+3d5d51a5,T Marumani,,None,none,wk
+64d43928,Sohail Tanvir,,Right-arm fast-medium,pace,pace
+84dc72db,Junaid Siddique (2),,Right-arm fast-medium,pace,pace
+957532de,S Aravind,,Right-arm fast-medium,pace,pace
+c2c975f9,S Sesazi,,None,none,opener
+1252f71a,MRJ Watt,,Right-arm fast-medium,pace,pace
+50ceaef6,P Kurup,,None,none,wk
+987187b9,Zeeshan Ali (2),,None,none,wk
+afe57f7a,SC Williams,,Right-arm spin,spin,all_rounder
+bb134e5c,JJ Smit,,Right-arm fast-medium,pace,all_rounder
+46a7ac78,DM Nakrani,,Right-arm fast-medium,pace,all_rounder
+9dad0f2e,Mahedi Hasan,,Right-arm fast-medium,pace,pace
+a3a275ec,K Waiswa,,Right-arm fast-medium,pace,pace
+c404f58a,DP Nannes,,Right-arm fast-medium,pace,pace
+dcbea954,Aasif Sheikh,,None,none,wk
+e798611a,HM Amla,,None,none,opener
+090f96e4,Muhammad Nadir,,Right-arm fast-medium,pace,pace
+20481563,MNM Aslam,,Right-arm spin,spin,all_rounder
+4bc0a378,WP Masakadza,,Right-arm spin,spin,spin
+4c5d73db,CR Woakes,,Right-arm fast-medium,pace,pace
+8088632c,C Rububagumya,,Right-arm fast-medium,pace,pace
+4557dc54,PA van Meekeren,,Right-arm fast-medium,pace,pace
+732c038e,KIC Asalanka,,Right-arm spin,spin,middle_order
+9eb1455b,NT Ellis,,Right-arm fast-medium,pace,pace
+cad00a4d,RR Rossouw,,None,none,middle_order
+cf6acc0d,R Sandaruwan,,None,none,opener
+d8699ab7,ML Hayden,,None,none,opener
+28131839,MA Leask,,Right-arm spin,spin,all_rounder
+3eac9d95,JDP Oram,,Right-arm fast-medium,pace,pace
+76388dc8,S Badree,,Right-arm fast-medium,pace,pace
+90de905a,K Gowtham,,Right-arm fast-medium,pace,pace
+ad3b6e95,Abishek Porel,,None,none,middle_order
+e6a6888f,O Tuyisenge,,None,none,opener
+14157abf,Aqib Iqbal,,Right-arm fast-medium,pace,all_rounder
+34e36b65,AM Kimote,,Right-arm fast-medium,pace,pace
+3b041a12,Tamim Iqbal,,None,none,opener
+9cb8d7a6,Imad Wasim,,Right-arm fast-medium,pace,pace
+df1f2f29,Fiaz Ahmed,,None,none,middle_order
+eb4f9c61,LN Oluoch,,Right-arm fast-medium,pace,pace
+16dfcc19,Umar Gul,,Right-arm fast-medium,pace,pace
+855a210c,AP Tare,,None,none,wk
+b25a3800,Meet Bhavsar,,Right-arm spin,spin,wk
+c156cc1f,I Danladi,,Right-arm spin,spin,spin
+c38d3503,Shivam Mavi,,Right-arm fast-medium,pace,pace
+d7017798,A Raghuvanshi,,None,none,middle_order
+29ee9bf9,K Nassoro,,Right-arm spin,spin,all_rounder
+e342e5fb,CR Brathwaite,,Right-arm spin,spin,spin
+1a0c3177,P Awana,,Right-arm fast-medium,pace,pace
+2e392afa,P Aho,,Right-arm fast-medium,pace,pace
+5d2eea49,Kartik Tyagi,,Right-arm fast-medium,pace,pace
+60bec5c3,Muhammad Amir,,Right-arm spin,spin,spin
+626c5379,R Sathish,,Right-arm spin,spin,middle_order
+8dd02a98,LD Chandimal,,None,none,wk
+d1523761,D Ramdin,,None,none,wk
+dcdb87f2,Bilal Khan,,Right-arm fast-medium,pace,pace
+eaa36b2a,BJ Bennett,,Right-arm spin,spin,opener
+f43dd8c2,SM Sharif,,Right-arm fast-medium,pace,pace
+06cad4f0,A Sharafu,,None,none,middle_order
+0fa81719,V Saini,,Right-arm fast-medium,pace,all_rounder
+5673a3fc,NL McCullum,,Right-arm spin,spin,spin
+6c882e9a,PBB Rajapaksa,,None,none,middle_order
+73c18486,Kyle Mayers,Left-hand bat,Right-arm medium,pace,all_rounder
+85c56be8,C Chatphaisan,,Right-arm fast-medium,pace,opener
+9ffb7550,Nasrulla Rana,,Right-arm fast-medium,pace,pace
+ff077124,Kamran Akmal,,None,none,wk
+44e00a4c,N Senamontree,,Right-arm spin,spin,spin
+469ea22b,KMDN Kulasekara,,Right-arm fast-medium,pace,pace
+612a395c,Sukhdeep Singh,,None,none,wk
+6aed7e79,PV Tambe,,Right-arm spin,spin,spin
+9e52a414,Towhid Hridoy,,None,none,middle_order
+b80dd12c,Jatinder Singh,,None,none,opener
+c18496e1,Bipul Sharma,,Right-arm spin,spin,spin
+34464143,Zeeshan Maqsood,,Right-arm spin,spin,all_rounder
+3cf06094,Bilal Tahir,,Right-arm spin,spin,middle_order
+3feda4fa,RL Chase,,Right-arm spin,spin,all_rounder
+a1e80d06,A Shukla,,Right-arm fast-medium,pace,pace
+c96311d4,CR Ervine,,None,none,middle_order
+dfc4d8b5,KW Richardson,,Right-arm fast-medium,pace,pace
+05d74535,Saeed Ajmal,,Right-arm fast-medium,pace,pace
+09a9d073,J Charles,,None,none,wk
+29e253dd,Iftikhar Ahmed,,Right-arm spin,spin,middle_order
+33609a8c,Saim Ayub,,Right-arm fast-medium,pace,pace
+37138918,Afif Hossain,,Right-arm spin,spin,middle_order
+7e9f1cde,Kushal Malla,,Right-arm spin,spin,spin
+7f048519,DJ Willey,,Right-arm fast-medium,pace,pace
+84d9c311,Ashutosh Sharma,,None,none,middle_order
+abbdca1a,PM Seelaar,,Right-arm spin,spin,spin
+b720a5d6,DB Ravi Teja,,None,none,middle_order
+bd0a4a7d,CA Young,,Right-arm fast-medium,pace,pace
+c5d7b244,Mohammad Nadeem,,Right-arm fast-medium,pace,pace
+cca50cd6,LJ Wright,,Right-arm spin,spin,spin
+da3b91fd,Imran Khan (5),,Right-arm fast-medium,pace,pace
+f0a45427,RM Koda,,Right-arm fast-medium,pace,pace
+f28a60e0,Saad Bin Zafar,,Right-arm spin,spin,spin
+1bada9da,Ainool Hafizs,,None,none,wk
+30d8136b,AR Ramjani,,Right-arm fast-medium,pace,pace
+33b67317,Bilal Zalmai,,Right-arm spin,spin,all_rounder
+45c2196c,DE Bollinger,,Right-arm fast-medium,pace,pace
+478a63e7,C Campher,,Right-arm spin,spin,spin
+68c56d09,KA Jamieson,,Right-arm fast-medium,pace,pace
+7bf96684,OA Shah,,None,none,middle_order
+87e33d07,F Nsubuga,,Right-arm fast-medium,pace,pace
+9948e262,HE van der Dussen,,None,none,middle_order
+ad9c32a2,DJ Malan,,None,none,middle_order
+addfb70e,SW Tait,,Right-arm fast-medium,pace,pace
+dadbdb68,JA Duffy,,Right-arm fast-medium,pace,pace
+dca8273d,Zubaidi Zulkifle,,None,none,opener
+f468293b,JN Loftie-Eaton,,Right-arm spin,spin,spin
+1c2a64cd,A Ashish Reddy,,Right-arm fast-medium,pace,middle_order
+541f85c9,SP Goswami,,None,none,wk
+5935d694,Rishad Hossain,,Right-arm spin,spin,spin
+7050a1e7,DB Das,,None,none,middle_order
+72e60730,A Vala,,Right-arm spin,spin,all_rounder
+b5797845,Priyansh Arya,Left-hand bat,None,none,opener
+c33d8116,Mohsin Khan,Left-hand bat,Left-arm medium-fast,pace,pace
+e174dadd,Mohammad Amir,,Right-arm fast-medium,pace,pace
+05de1a5a,GC Wilson,,None,none,wk
+2254ab79,Sarfraz Ahmed,,None,none,wk
+5750bcb4,E Malinga,,Right-arm fast-medium,pace,pace
+71fa64d6,P Useni,,Right-arm fast-medium,pace,pace
+e38bce7a,MG Bracewell,,Right-arm spin,spin,spin
+08548b13,PHKD Mendis,,Right-arm spin,spin,middle_order
+64fb6b15,A Bohara,,Right-arm fast-medium,pace,pace
+6b4593ee,L Siaka,,Right-arm spin,spin,middle_order
+81c08fa3,Umran Malik,,Right-arm spin,spin,spin
+b2dadc51,II Selemani,,None,none,opener
+b8704508,LM Jongwe,,Right-arm fast-medium,pace,pace
+b9e07e44,R Abdulkareem,,Right-arm spin,spin,spin
+d4f9dbd4,CA Pujara,,None,none,opener
+e84ac20c,MJ Henry,,Right-arm fast-medium,pace,pace
+ecdd8d60,Yasin Patel,,Right-arm fast-medium,pace,pace
+1bae756b,ADS Fletcher,,None,none,wk
+3766056b,BJ McCarthy,,Right-arm fast-medium,pace,pace
+45a34a2d,VD Adewoye,,Right-arm fast-medium,pace,pace
+bb34fd31,Shoriful Islam,,Right-arm fast-medium,pace,pace
+14fd10b5,Haider Butt,,Right-arm fast-medium,pace,middle_order
+2af28253,Vraj Patel,,Right-arm spin,spin,spin
+415c6ccf,Usman Patel,,None,none,wk
+529eb9e0,OC McCoy,,Right-arm fast-medium,pace,pace
+59559bc2,J Overton,,Right-arm fast-medium,pace,pace
+8291f939,AL Menaria,,Right-arm fast-medium,pace,middle_order
+91056862,SA Jumbe,,Right-arm fast-medium,pace,pace
+9a95bebb,S Bau,,Right-arm fast-medium,pace,pace
+c7a995d3,R Sai Kishore,,Right-arm spin,spin,spin
+d84378a4,M Kaif,,None,none,middle_order
+db31895a,AS Rajpoot,,Right-arm fast-medium,pace,pace
+e73f6c4b,I Ntirenganya,,Right-arm fast-medium,pace,pace
+f8fd6e3f,Ahmed Shehzad,,None,none,opener
+5efa8af3,M Syahadat Ramli,,Right-arm fast-medium,pace,middle_order
+9811e35e,Gulsan Jha,,Right-arm spin,spin,spin
+a82eb3fb,TP Ura,,None,none,opener
+ea0cdc12,BAW Mendis,,Right-arm fast-medium,pace,pace
+f708a0bc,GB Hogg,,Right-arm spin,spin,spin
+0b60eb09,KA Maharaj,,Right-arm spin,spin,spin
+18ae55e4,T Tshose,,Right-arm fast-medium,pace,pace
+2911de16,Hasan Ali,,Right-arm fast-medium,pace,pace
+37d8d19a,Muslim Yar,,Right-arm spin,spin,spin
+470f446b,Vaibhav Suryavanshi,Left-hand bat,None,none,opener
+5680f1ad,CO Obuya,,Right-arm spin,spin,spin
+6a97c7a4,Karanbir Singh,,Right-arm fast-medium,pace,pace
+db1bf9c2,RN Patel,,None,none,opener
+e86754b2,TK Curran,,Right-arm fast-medium,pace,pace
+ff6a7ab5,R Trumpelmann,,Right-arm fast-medium,pace,pace
+57efa3be,SB Styris,,Right-arm spin,spin,spin
+5a970aab,L Lamin,,Right-arm fast-medium,pace,middle_order
+78bbeba1,Khizar Hayat,,Right-arm spin,spin,spin
+9ccb6e52,K Irakoze,,Right-arm spin,spin,spin
+a5501504,Akshaykumar Yadav,,None,none,wk
+c988daa1,I Takahashi,,Right-arm fast-medium,pace,pace
+eb40ed89,VP Thamotharam,,Right-arm spin,spin,spin
+eba6a852,SCJ Broad,,Right-arm fast-medium,pace,pace
+f0af99a7,D Ferreira,,Right-arm spin,spin,middle_order
+f8c72766,D Heyliger,,Right-arm fast-medium,pace,pace
+008a024c,M Mooketsi,,Right-arm fast-medium,pace,pace
+0890552f,A Manohar,,None,none,middle_order
+12314277,Arshad Khan (2),,Right-arm fast-medium,pace,pace
+2498e163,JR Hopes,,Right-arm spin,spin,spin
+2a6ccc1c,S Chandramohan,,None,none,opener
+2a72fd4f,Harmeet Singh,,Right-arm fast-medium,pace,pace
+31fbf891,H Masakadza,,Right-arm spin,spin,opener
+33290a80,K Kadowaki-Fleming,,None,none,opener
+3c55c703,JG Bethell,,Right-arm spin,spin,middle_order
+5d096f3d,RR Powar,,Right-arm spin,spin,spin
+a1d053dd,SS Cottrell,,Right-arm fast-medium,pace,pace
+ac5ae4af,I Udana,,Right-arm fast-medium,pace,pace
+ad427b5c,Lalit Yadav,,Right-arm fast-medium,pace,middle_order
+c15e7ba4,E Dusingizimana,,None,none,opener
+d365d463,Nurul Hasan,,None,none,wk
+e9173fb0,SR Bhudia,,Right-arm spin,spin,middle_order
+3fa5672e,P Mishra,,Right-arm spin,spin,spin
+5bbabe59,TL Chatara,,Right-arm fast-medium,pace,pace
+64c81abf,D Suzuki,,Right-arm fast-medium,pace,pace
+7eae4418,Misbah-ul-Haq,,None,none,middle_order
+80b2fb19,Prince Yadav,,Right-arm fast-medium,pace,pace
+80fe764d,Tanzid Hasan,,None,none,opener
+adbf0400,Basil Hameed,,Right-arm spin,spin,spin
+ec483176,Taranjeet Singh,,Right-arm spin,spin,all_rounder
+0848ac5f,S Thakor,,Right-arm spin,spin,spin
+1125ebe4,R Satheesan,,Right-arm spin,spin,opener
+21549344,K Motlanka,,Right-arm spin,spin,wk
+23fa9ea9,Abdul Waheed,,Right-arm spin,spin,opener
+25f7b7d6,T Banton,,None,none,middle_order
+2a03bd2f,L Bruce,,Right-arm fast-medium,pace,pace
+54e52590,Vijaykumar Vyshak,,Right-arm fast-medium,pace,pace
+662c47a6,Y Nagar,,Right-arm spin,spin,middle_order
+85d8110a,KJ Coetzer,,None,none,opener
+a386e91b,PD Collingwood,,Right-arm spin,spin,spin
+a9d788e3,Mohameed Taiwo,,Right-arm fast-medium,pace,pace
+efcb778e,J Butler,,Right-arm spin,spin,spin
+f33cfd25,B Masaba,,Right-arm spin,spin,spin
+11df3dc8,MJ Lumb,,None,none,opener
+30c917bf,AV Lazarus,,Right-arm fast-medium,pace,middle_order
+4933f499,JP Behrendorff,,Right-arm fast-medium,pace,pace
+53597be1,BRM Taylor,,None,none,middle_order
+8209da53,H Singh,,None,none,middle_order
+97bdec3d,G Motie,,Right-arm spin,spin,spin
+9c376401,CS MacLeod,,Right-arm spin,spin,middle_order
+9f2be73d,S Ravichandran,,Right-arm fast-medium,pace,all_rounder
+9f2e1944,P Silas,,None,none,middle_order
+a7553f15,Faisal Khan,,Right-arm spin,spin,opener
+b3b39bed,Aqib Ilyas,,Right-arm spin,spin,all_rounder
+b52ffbbd,FA Allen,,Right-arm spin,spin,spin
+ca92a578,IA Karim,,None,none,wk
+cfad138c,CK Kapugedera,,None,none,middle_order
+d68e7f48,R Rampaul,,Right-arm fast-medium,pace,pace
+e186f49c,Mashrafe Mortaza,,Right-arm fast-medium,pace,pace
+063b3673,DH Yagnik,,None,none,wk
+074acfb4,Asif Khan,,None,none,middle_order
+0c1da0c4,V Balakrishnan,,Right-arm fast-medium,pace,opener
+3d7f02d4,RM Dorji,,Right-arm fast-medium,pace,pace
+4d84ad05,CJA Amini,,Right-arm spin,spin,spin
+557153ca,KK Cooper,,Right-arm fast-medium,pace,pace
+634a7b21,BN Cooper,,None,none,middle_order
+871e9faf,Basil Thampi,,Right-arm fast-medium,pace,pace
+951686f5,Dawood Ahmadzai,,Right-arm spin,spin,spin
+b8527c3d,Rasikh Salam,,Right-arm fast-medium,pace,pace
+badef0dc,MO Kitunda,,None,none,wk
+c01d7726,H Thaker,,Right-arm fast-medium,pace,pace
+d8b2f218,BB Sran,,Right-arm fast-medium,pace,pace
+e0407c01,IC Pandey,,Right-arm fast-medium,pace,pace
+e4cdf230,AS Roy,,Right-arm fast-medium,pace,pace
+f6aed283,CN Kakuru,,None,none,wk
+f89d3b11,Sameer Rizvi,,None,none,middle_order
+fcc21ace,A Kamboj,,Right-arm fast-medium,pace,pace
+0c24fb7b,S Yeshi,,Right-arm spin,spin,spin
+2dfe0612,Ghulam Ahmadi,,Right-arm fast-medium,pace,pace
+2e11c706,BCJ Cutting,,Right-arm fast-medium,pace,pace
+32a8161e,JW Jenner,,None,none,middle_order
+37654b75,Nasum Ahmed,,Right-arm fast-medium,pace,pace
+414d8a10,J Miyaji,,Right-arm fast-medium,pace,pace
+6bc04a3e,R Obuya,,None,none,opener
+6de4e430,Washeem Abbas,,Right-arm fast-medium,pace,pace
+711249d1,Shamim Hossain,,Right-arm spin,spin,middle_order
+7ecb9a14,Aamir Kaleem,,Right-arm fast-medium,pace,pace
+826e1017,I Liyanage,,None,none,wk
+9f308dfc,JP Kotze,,None,none,wk
+aef39fe4,Muhammad Tanveer,,Right-arm spin,spin,middle_order
+b43f7a6a,AR Patwa,,None,none,opener
+c01d1c0a,T Jamtsho,,Right-arm fast-medium,pace,pace
+c07a1f41,NM Odhiambo,,Right-arm fast-medium,pace,pace
+cd4d7695,Aarif Sheikh,,Right-arm fast-medium,pace,middle_order
+fc4375ef,BFW de Leede,,Right-arm fast-medium,pace,all_rounder
+056b433b,Ishtiaq Ahmad,,Right-arm fast-medium,pace,pace
+395695ce,C Kyewuta,,Right-arm fast-medium,pace,pace
+3b53243a,XC Bartlett,,Right-arm fast-medium,pace,pace
+62af8546,Mohammad Nabi,,Right-arm fast-medium,pace,pace
+69d03465,Alex Carey,Left-hand bat,None,none,wk
+765a4731,Mukesh Choudhary,,Right-arm fast-medium,pace,pace
+89c16049,Agha Salman,,Right-arm spin,spin,middle_order
+94253925,GH Vihari,,None,none,middle_order
+9c93c0a3,Y Saranonnakkun,,None,none,middle_order
+9f998ed8,CW Perchard,,Right-arm fast-medium,pace,pace
+a2421394,AC Agar,,Right-arm spin,spin,spin
+a36915ce,N Vanua,,Right-arm fast-medium,pace,pace
+a3b0600d,Aniket Verma,,None,none,middle_order
+c01ca5af,CV Anto,,None,none,wk
+c654af19,R McLaren,,Right-arm fast-medium,pace,pace
+c8f5f961,Anuj Rawat,,None,none,middle_order
+d5ae21a2,KD Shah,,Right-arm fast-medium,pace,pace
+ee1b6c27,N Thushara,,Right-arm fast-medium,pace,pace
+f99a219a,E Sebareme,,Right-arm fast-medium,pace,pace
+011f6b42,RG Mukasa,,None,none,opener
+17aa4f1d,Aaron Jones,,Right-arm fast-medium,pace,middle_order
+1aba45cd,Sahibzada Farhan,,None,none,opener
+1fed517a,Tenjin Rabgey,,None,none,opener
+3239c8a9,R Coker,,Right-arm spin,spin,spin
+3560a786,C Madande,,None,none,middle_order
+3fca55af,S Sohal,,None,none,opener
+4393e047,R Nehonde,,Right-arm spin,spin,middle_order
+4b31f3a3,Yash Thakur,,Right-arm fast-medium,pace,pace
+5d77a96a,Umar Adam,,Right-arm fast-medium,pace,pace
+602ebd4c,Sami Sohail,,Right-arm fast-medium,pace,all_rounder
+63d6f031,AP Rajeevan,,None,none,wk
+64775749,RP Meredith,,Right-arm fast-medium,pace,pace
+8d92a2c3,MA Wood,,Right-arm fast-medium,pace,pace
+8db7f47f,RJW Topley,,Right-arm fast-medium,pace,pace
+9238dd92,YM Nkanya,,Right-arm spin,spin,spin
+ab89348d,MF Maharoof,,Right-arm fast-medium,pace,pace
+b93b87ae,Zain Ul Abidin,,Right-arm spin,spin,spin
+d2babdd5,E Chigumbura,,Right-arm fast-medium,pace,middle_order
+1274d7ab,Nazmul Hossain Shanto,,None,none,middle_order
+13fc5c6d,DS Rathi,,Right-arm fast-medium,pace,pace
+2327fdc7,AA Rahayu,,Right-arm fast-medium,pace,pace
+25d7f1ac,MD Patel,,None,none,wk
+25eeb281,PC Valthaty,,Right-arm spin,spin,opener
+2cc08c3c,Shahid Wasif,,None,none,middle_order
+3204c99f,G Coetzee,,Right-arm fast-medium,pace,pace
+44a5f2b2,Hamza Khan,,None,none,opener
+5451a2c1,B Chipli,,None,none,middle_order
+5b040b81,A Singh,,Right-arm fast-medium,pace,pace
+67ec2b09,Umair Tariq,,Right-arm fast-medium,pace,pace
+69be866a,Anureet Singh,,Right-arm fast-medium,pace,pace
+7267e3cd,Ibrahim Rizan,,Right-arm spin,spin,spin
+9a158001,Azhar Mahmood,,Right-arm fast-medium,pace,pace
+abee08c7,JO Adedeji,,Right-arm spin,spin,middle_order
+b3a28446,Mohammad Saifuddin,,Right-arm fast-medium,pace,pace
+b857468a,V Vijh,,Right-arm spin,spin,all_rounder
+bb965e9a,PK Garg,,None,none,middle_order
+f0e293b0,Zahoor Khan,,Right-arm fast-medium,pace,pace
+f310704c,Shiraz Khan,,Right-arm spin,spin,spin
+f842c2cf,MJ Clarke,,Right-arm spin,spin,middle_order
+39fd9295,K Piet,,Right-arm spin,spin,spin
+3b4a8cfb,Amjad Sher,,Right-arm fast-medium,pace,pace
+72bf5103,I Niyomugabo,,None,none,middle_order
+9c333e40,Namgay Thinley,,Right-arm spin,spin,spin
+a2317d14,V Mbazo,,None,none,wk
+c63671e9,Naseem Khushi,,None,none,wk
+c7537f8a,TS Fray,,None,none,opener
+cbabd6ad,NS Dhaliwal,,Right-arm spin,spin,opener
+d18d3a0f,Selim Salau,,None,none,opener
+d7acab5d,J Bangura,,None,none,wk
+d99cc23a,T van der Gugten,,Right-arm fast-medium,pace,pace
+e29e9c12,Shakeel Ahmed (2),,Right-arm fast-medium,pace,pace
+eb0f2802,M Koli,,Right-arm fast-medium,pace,pace
+ff13b10c,Mohamed Shafeeq,,Right-arm fast-medium,pace,pace
+11614d87,D Pretorius,,Right-arm fast-medium,pace,pace
+17bc032c,C Munoz-Mills,,None,none,middle_order
+24d94623,Ankit Sharma,,Right-arm fast-medium,pace,pace
+2d1b6dee,GK Ghalley,,Right-arm fast-medium,pace,middle_order
+2f0d7e4a,RW Chakabva,,None,none,wk
+39e9f0c9,B Arora,,Right-arm spin,spin,spin
+4125d931,J Suchith,,Right-arm spin,spin,spin
+465aa633,N Burger,,Right-arm fast-medium,pace,pace
+4a461c24,LA Dawson,,Right-arm spin,spin,spin
+723ca856,Khizer Ahmed,,None,none,wk
+75ebfe19,Baseer Khan,,Right-arm fast-medium,pace,pace
+79b4839e,Ahmed Raza,,Right-arm spin,spin,spin
+7d608e12,DM de Silva,,Right-arm fast-medium,pace,pace
+a1f1829d,K Goel,,Right-arm spin,spin,opener
+adca37a2,Jaspal Singh,,Right-arm spin,spin,middle_order
+c4e73ff1,KH Prajapati,,None,none,opener
+c556b9d2,G Sesay,,Right-arm fast-medium,pace,pace
+c69a7b5c,AS Raut,,None,none,middle_order
+c6e1354c,Ikramullah Khan,,Right-arm fast-medium,pace,pace
+cd56a813,Jaker Ali,,None,none,wk
+d0b643e1,Manan Ali,,None,none,middle_order
+d1988788,Rohan Mustafa,,Right-arm fast-medium,pace,pace
+dce2019b,F Behardien,,None,none,middle_order
+f1eb3c73,DMW Rawlins,,Right-arm fast-medium,pace,all_rounder
+fb3e0d39,C Karunaratne,,Right-arm spin,spin,spin
+fbcfa528,T Munyonga,,Right-arm spin,spin,middle_order
+0fa5042b,L Ronchi,,None,none,wk
+14810ee7,Kaleem Sana,,Right-arm fast-medium,pace,pace
+156378d8,S Jora,,None,none,middle_order
+3f9b1a96,Zeeshan Khan,,None,none,opener
+509a7ca1,MD Gunathilaka,,Right-arm fast-medium,pace,opener
+7147f314,Sabbir Rahman,,Right-arm spin,spin,middle_order
+7a6decc8,Luqman Butt,,Right-arm fast-medium,pace,pace
+92f0e10e,Ahmed Aqeel,,Right-arm spin,spin,middle_order
+9c181b99,Vinay Ravi,,Right-arm fast-medium,pace,pace
+b6b3ee6e,F Achelam,,None,none,wk
+bd9fbd51,Fayyaz Butt,,Right-arm fast-medium,pace,pace
+c079c66a,Noman Amjad,,Right-arm fast-medium,pace,pace
+c26cd57a,B Shikongo,,Right-arm fast-medium,pace,pace
+c8a3f688,SN Netravalkar,,Right-arm fast-medium,pace,pace
+f104c434,Muhammad Wafiq,,Right-arm fast-medium,pace,pace
+f4a0a615,P Koech,,Right-arm fast-medium,pace,pace
+00321fff,Mohammad Ghazanfar,,Right-arm spin,spin,spin
+06fc82b8,T Musekiwa,,Right-arm spin,spin,middle_order
+0c94f480,UBT Chand,,None,none,middle_order
+2815fe50,AA Jhunjhunwala,,Right-arm spin,spin,middle_order
+29b322c7,Ateeq Iqbal,,Right-arm fast-medium,pace,pace
+2bcbcac3,A Limdawala,,Right-arm spin,spin,spin
+2cdce1be,C Sakariya,,Right-arm fast-medium,pace,pace
+36a0a88c,Sarawut Maliwan,,Right-arm spin,spin,spin
+716bf559,BA Pai,,Right-arm fast-medium,pace,pace
+74571ec4,Waqar Zalmai,,Right-arm fast-medium,pace,pace
+7fb32e5b,KD Mills,,Right-arm fast-medium,pace,pace
+8f70fff7,S Conteh,,Right-arm fast-medium,pace,pace
+9b6e1b3f,J Fraser-McGurk,,None,none,opener
+9e0bd203,B Ward,,Right-arm spin,spin,spin
+a90e53ec,MW Short,,Right-arm fast-medium,pace,opener
+a96b36af,D Maisuria,,Right-arm spin,spin,spin
+ab6b1c45,AL Phehlukwayo,,Right-arm fast-medium,pace,pace
+c31adb5c,TC Barker,,None,none,opener
+c573d173,MWR Stokes,,Right-arm fast-medium,pace,pace
+c9945bdf,Simi Singh,,Right-arm spin,spin,spin
+caf69bf7,DR Sams,,Right-arm fast-medium,pace,pace
+dab18aa5,DL Brangman,,Right-arm spin,spin,spin
+db95ddeb,Sarfaraz Ali,,Right-arm spin,spin,spin
+dd14abf5,R Sakurano-Thomas,,Right-arm fast-medium,pace,pace
+e5437608,GF Linde,,Right-arm spin,spin,spin
+e7631adc,W Niyitanga,,None,none,middle_order
+e8a552ef,Usman Khan,,Right-arm fast-medium,pace,pace
+ec02b798,WTS Porterfield,,None,none,opener
+fe366f34,C Connolly,,Right-arm fast-medium,pace,middle_order
+0e34c23a,Adnan Idrees,,Right-arm spin,spin,spin
+1688f2dc,T Lungameni,,Right-arm fast-medium,pace,pace
+1f490b28,AR Puri,,Right-arm spin,spin,spin
+29b89ae8,WB Rankin,,Right-arm fast-medium,pace,pace
+42bf1b7d,H Carlyon,,Right-arm fast-medium,pace,pace
+79209272,Yasir Ali,,Right-arm fast-medium,pace,pace
+87a6f411,H Lakov,,Right-arm fast-medium,pace,pace
+abb7c76c,Abrar Ahmed,Right-hand bat,Right-arm legbreak,spin,spin
+b38a9f73,OH Agbomadzie,,Right-arm fast-medium,pace,pace
+baa7dd37,V Ganesan,,Right-arm spin,spin,spin
+c042b412,FJ Klaassen,,Right-arm fast-medium,pace,pace
+f3171936,BW Hilfenhaus,,Right-arm fast-medium,pace,pace
+fa23405f,L Yamamoto-Lake,,None,none,opener
+fbb8cf87,E Beukes,,Right-arm spin,spin,middle_order
+fc362c5d,Qamar Mushtaque,,Right-arm fast-medium,pace,pace
+036dcf9b,Saber Zakhil,,Right-arm spin,spin,spin
+04bc296f,D Sabir,,Right-arm fast-medium,pace,pace
+0b581ed6,J Sumerauer,,Right-arm fast-medium,pace,pace
+1283e17b,Imal Zuwak,,None,none,opener
+172dff15,C Bosch,,Right-arm fast-medium,pace,pace
+3eb26dc4,S Desungnoen,,Right-arm spin,spin,spin
+3edb58fc,AD Mascarenhas,,Right-arm fast-medium,pace,pace
+45ca12a7,D Kansonkho,,Right-arm fast-medium,pace,opener
+489aaf0a,Parvez Hossain Emon,,None,none,opener
+4c4fa80b,SMSM Senanayake,,Right-arm fast-medium,pace,pace
+615688b6,Usman Najeeb,,Right-arm fast-medium,pace,pace
+626af7ff,C Hinze,,Right-arm fast-medium,pace,pace
+6b2ff18f,SB Dubey,,None,none,middle_order
+75224f22,KMA Paul,,Right-arm fast-medium,pace,pace
+78f719ea,IDM Latin,,Right-arm spin,spin,spin
+7d92277a,Mujeeb Ur Rahman,,Right-arm fast-medium,pace,pace
+81049310,J Yadav,,Right-arm fast-medium,pace,pace
+8de618ab,SA Ahmad,,Right-arm fast-medium,pace,pace
+8f6dd463,Azmatullah Omarzai,,Right-arm fast-medium,pace,pace
+95a2ea61,S Anirudha,,None,none,middle_order
+ae091d39,SA Asnodkar,,None,none,opener
+b2e1d224,G Malla,,None,none,middle_order
+d7bfcc0b,Mehran Khan,,Right-arm spin,spin,spin
+d96165b5,D Myers,,Right-arm spin,spin,middle_order
+dc9dd038,Sachin Baby,,None,none,middle_order
+de8cce37,VVS Laxman,,None,none,opener
+eeb78e0a,D Gumyusenge,,None,none,middle_order
+f80682f8,Ravinderpal Singh,,None,none,middle_order
+faef026c,SKS Gill,,Right-arm spin,spin,middle_order
+007113d7,HAM Shah,,Right-arm spin,spin,spin
+1e569fb0,S Veerapathiran,,Right-arm fast-medium,pace,pace
+23cca426,OF Smith,,Right-arm fast-medium,pace,pace
+33ab1f1c,B Khumalo,,Right-arm fast-medium,pace,pace
+34ab1e6e,A Gbla,,Right-arm fast-medium,pace,pace
+44d6a8b8,Ayan Khan,,Right-arm spin,spin,middle_order
+4e6ff836,JA Fitzgerald,,Right-arm fast-medium,pace,pace
+51a125b3,T Nightingale,,Right-arm fast-medium,pace,middle_order
+6892f9c3,Waji Ul Hassan,,Right-arm spin,spin,spin
+6ad2d5f7,LN Rajbanshi,,Right-arm fast-medium,pace,pace
+72253b87,Kaleemullah,,Right-arm fast-medium,pace,pace
+72a4c3b2,L Canessane,,None,none,wk
+72e361fe,N Davin,,None,none,opener
+7be8a0ed,JW Dernbach,,Right-arm fast-medium,pace,pace
+85119526,A Patmore,,None,none,wk
+b89cde87,K Nestor,,Right-arm fast-medium,pace,pace
+b9cfb0b1,Sayed Monib,,Right-arm fast-medium,pace,pace
+bafb9238,Usman Khan (2),,None,none,wk
+c995d726,CA Ingram,,None,none,middle_order
+d2ec068c,Fitri Sham,,Right-arm fast-medium,pace,pace
+d465c6d7,C Wright,,Right-arm fast-medium,pace,pace
+e7e86505,B Evans,,Right-arm fast-medium,pace,pace
+f092b4c7,Janak Prakash,,Right-arm fast-medium,pace,pace
+034b4b7d,VRV Singh,,Right-arm fast-medium,pace,pace
+0b0cc297,Tanzim Hasan Sakib,,Right-arm fast-medium,pace,pace
+0d677597,W Barresi,,None,none,middle_order
+1798078c,A Randhawa,,None,none,middle_order
+18a0ba24,S Smith,,None,none,wk
+206efeb1,PR Surve,,Right-arm fast-medium,pace,middle_order
+221ad9d9,GP Swann,,Right-arm spin,spin,spin
+4add4c98,Ibrahim Hassan,,Right-arm fast-medium,pace,pace
+5ffc0565,V Nigam,,Right-arm spin,spin,middle_order
+6b75c2b1,NR Kirton,,None,none,middle_order
+7081491e,AA Obanda,,None,none,opener
+74be2916,D Doyle-Calle,,None,none,middle_order
+9550470d,WIA Fernando,,None,none,opener
+9e3575ce,N Nuntarach,,Right-arm spin,spin,middle_order
+a4afc486,SZ Vayani,,Right-arm spin,spin,spin
+a71d0f89,R Chopra,,None,none,middle_order
+a7c226e1,FH Edwards,,Right-arm fast-medium,pace,pace
+b3540b2a,C Pengkumta,,Right-arm fast-medium,pace,pace
+b5aa28ce,Yves Cyusa,,Right-arm spin,spin,spin
+b6bad765,Shaheryar Butt,,None,none,middle_order
+cbd91942,M Taniyama,,Right-arm spin,spin,spin
+d8976cb7,DG Blampied,,Right-arm fast-medium,pace,pace
+dec8e038,J Theron,,Right-arm fast-medium,pace,pace
+f88dc8de,RB Patel,,None,none,middle_order
+ff36e706,Sirajullah Khadim,,Right-arm spin,spin,spin
+0ba9de33,HER Tyler,,Right-arm spin,spin,wk
+18261c22,SJ Myburgh,,None,none,opener
+1a156c88,DJM Short,,Right-arm spin,spin,opener
+1ac2a995,HR Walsh,,Right-arm spin,spin,spin
+1ce4f664,KS Bagabena,,Right-arm fast-medium,pace,pace
+2dcac6ff,E Niyomugabo,,Right-arm fast-medium,pace,middle_order
+3e06e7ac,Azyan Farhath,,Right-arm spin,spin,spin
+4180d897,JE Taylor,,Right-arm fast-medium,pace,pace
+441006af,K Mirpuri,,Right-arm spin,spin,spin
+49556abb,T Bharaj,,None,none,wk
+4aad6842,Sheraz Sheikh,,Right-arm spin,spin,spin
+62318525,P Thongsa,,Right-arm spin,spin,spin
+6cc4d322,GC Murtaza,,Right-arm fast-medium,pace,pace
+7ca68967,NA Greenwood,,Right-arm fast-medium,pace,pace
+7d415ea5,RT Ponting,,None,none,middle_order
+8299b9a2,Sher Sahak,,Right-arm fast-medium,pace,middle_order
+83c3e8e3,SH Johnson,,Right-arm fast-medium,pace,pace
+88fccd6c,SM Pollock,,Right-arm fast-medium,pace,pace
+a343262c,JE Root,,Right-arm spin,spin,middle_order
+b23d3ec5,R Mazumder,,None,none,opener
+c4441675,Hisham Sheikh,,Right-arm spin,spin,spin
+dae28050,Sahel Zadran,,Right-arm fast-medium,pace,pace
+dfcdb11e,LT Bichard,,Right-arm fast-medium,pace,pace
+e6948355,P Suanchuai,,None,none,wk
+ee17d329,D Abeyrathna,,Right-arm spin,spin,spin
+ef141f36,Surya Anand,,Right-arm fast-medium,pace,pace
+f3a5c378,Aritra Dutta,,None,none,opener
+f50433e9,LA Dunbar,,None,none,middle_order
+09e86895,Pyae Phyo Wai,,Right-arm fast-medium,pace,pace
+0bacade8,Rahmanullah Gurbaz,,None,none,opener
+1021b6e5,J Rasu,,Right-arm fast-medium,pace,pace
+1e98804a,RA Sealy,,None,none,wk
+245c97cb,TS Mills,,Right-arm fast-medium,pace,pace
+2494ff9e,D Ajekun,,Right-arm fast-medium,pace,opener
+314f0889,Usman Khalid,,Right-arm fast-medium,pace,pace
+342d8ade,CRD Fernando,,Right-arm fast-medium,pace,pace
+4d6d6280,Salman Butt,,None,none,opener
+4f629497,SE Bond,,Right-arm fast-medium,pace,pace
+5787be00,S Davizi,,Right-arm fast-medium,pace,opener
+5b616bf0,LA Burns,,Right-arm spin,spin,spin
+60cc80ac,Razmal Shigiwal,,None,none,middle_order
+6afb26d6,MD Mishra,,None,none,opener
+6cf75582,KK Lin Thu,,Right-arm fast-medium,pace,pace
+8b0b3bba,SA Mohandas,,Right-arm fast-medium,pace,pace
+9048c17e,DM Gondaria,,Right-arm spin,spin,opener
+9c9af282,Naseem Shah,,Right-arm fast-medium,pace,pace
+9f961c14,Joginder Sharma,,Right-arm spin,spin,spin
+9ffd1ac1,T Bavuma,,None,none,opener
+a2eac9df,Waqas Barkat,,Right-arm spin,spin,middle_order
+a968d39b,DC Smith,,Right-arm fast-medium,pace,pace
+b0c772ee,BJ Haddin,,None,none,wk
+b3118300,Wahab Riaz,,Right-arm fast-medium,pace,pace
+c0c411cb,Naveen-ul-Haq,,Right-arm fast-medium,pace,pace
+c498c510,N Nipiko,,Right-arm fast-medium,pace,pace
+cddafe26,V Aravind,,None,none,wk
+d207e4fb,S Periyalwar,,None,none,middle_order
+dc60abdc,Rizwan Haider,,Right-arm fast-medium,pace,pace
+de8d3876,M Rawat,,None,none,wk
+fce581b5,Khushdil Shah,,Right-arm spin,spin,middle_order
+fef40097,W Miyauchi,,None,none,wk
+1a2676c5,SA Abbott,,Right-arm fast-medium,pace,pace
+1a448be0,B White,,Right-arm spin,spin,spin
+1a9e9efe,Bilal Hassun,,Right-arm fast-medium,pace,pace
+20ac8219,S Vashisht,,Right-arm fast-medium,pace,pace
+31080a88,Aslam Khan,,None,none,opener
+365229a8,K Doriga,,None,none,wk
+45642393,Muhammad Usman,,None,none,middle_order
+557550a4,Hamza Dar,,Right-arm fast-medium,pace,middle_order
+580ae7f2,IDA Damarell,,None,none,wk
+71ad618b,Saqlain Arshad,,Right-arm spin,spin,opener
+782fb776,LV van Beek,,Right-arm fast-medium,pace,pace
+7923a51d,Mohammad Naim,,None,none,opener
+7c38942a,Zahir Mohammed,,None,none,middle_order
+7f784eb8,V Zimonjic,,Right-arm fast-medium,pace,pace
+82342b13,B Bhandari,,None,none,wk
+8b7ce771,D Jakiel,,Right-arm fast-medium,pace,pace
+94a1827c,OGL Bascome,,Right-arm spin,spin,middle_order
+9a2fc964,BC Fortuin,,Right-arm fast-medium,pace,pace
+9a963804,LE Plunkett,,Right-arm fast-medium,pace,pace
+ad2efd29,Khin Aye,,Right-arm fast-medium,pace,middle_order
+b63ab531,LA Pomersbach,,None,none,middle_order
+b78b3ffd,S Nadigotla,,Right-arm spin,spin,wk
+be0f9ce9,Haroon Arshad,,Right-arm fast-medium,pace,pace
+c10fd8f9,Aman Desai,,None,none,wk
+c4fb0b39,VS Padhaal,,None,none,opener
+cad11a02,W Boshoff,,None,none,wk
+e068d48e,Ahmadullah Shinwari,,Right-arm fast-medium,pace,pace
+fb34b0ec,WJ Cope,,Right-arm fast-medium,pace,pace
+00467a76,S Bodha,,Right-arm fast-medium,pace,pace
+2af1b6d2,AN Ahmed,,Right-arm fast-medium,pace,pace
+331e137f,Walid Ghauri,,Right-arm fast-medium,pace,middle_order
+3957a70a,GP Meade,,Right-arm spin,spin,wk
+456397e5,T Perera,,Right-arm fast-medium,pace,pace
+4bd09374,Akash Madhwal,,Right-arm fast-medium,pace,pace
+58043739,TT Bresnan,,Right-arm fast-medium,pace,pace
+5b16a806,A Dananjaya,,Right-arm fast-medium,pace,pace
+6a63c29c,SVE Bharathi,,Right-arm spin,spin,spin
+6ec13131,Shah Abrar Hussain,,Right-arm fast-medium,pace,pace
+7213d757,C Bah,,Right-arm fast-medium,pace,pace
+7daedf2f,KB Arun Karthik,,None,none,wk
+93a17209,VY Mahesh,,Right-arm fast-medium,pace,pace
+9e9af5f2,Mohammad Wasim,,Right-arm fast-medium,pace,pace
+add288ea,MM Baig,,Right-arm fast-medium,pace,pace
+b3bad3f2,NR Kumar,,Right-arm spin,spin,middle_order
+b7824537,B Niaz,,Right-arm spin,spin,middle_order
+bbab35a3,M Yunusu Issa,,Right-arm fast-medium,pace,pace
+c13e34f4,Haider Ali,,None,none,middle_order
+c51add25,MB Kruger,,None,none,opener
+dc4686e6,BA Bhatt,,Right-arm fast-medium,pace,middle_order
+e32d22f6,Pankaj Singh,,Right-arm fast-medium,pace,pace
+e43c9818,Mohamed Azzam,,None,none,wk
+e5464794,Sazib Bhuiyan,,Right-arm fast-medium,pace,pace
+f42064d5,CN Greaves,,Right-arm spin,spin,spin
+f5715b48,Ali Naseer,,Right-arm fast-medium,pace,pace
+fbdc5ab1,P Murungi,,Right-arm fast-medium,pace,middle_order
+059ec7a5,B Kgosiemang,,Right-arm fast-medium,pace,pace
+07ac9c54,C Roberts,,None,none,middle_order
+098a757c,Muhammad Jawadullah,,Right-arm fast-medium,pace,pace
+0f72f582,LB Ferbrache,,None,none,middle_order
+11a22126,A Turay,,Right-arm spin,spin,opener
+21b67523,Francis Mutua,,Right-arm fast-medium,pace,pace
+352e589f,Sahir Naqash,,Right-arm fast-medium,pace,pace
+39799e49,T Wangchuk,,Right-arm fast-medium,pace,pace
+498aacac,S Thanikaithasan,,Right-arm spin,spin,middle_order
+4fafd79a,TK Joseph,,None,none,wk
+501fca0d,Sachin Mandy,,None,none,wk
+5570c4c1,M Choamba,,Right-arm spin,spin,spin
+5fe3709e,G Bakiweyem,,Right-arm fast-medium,pace,pace
+6483c062,A Dizija,,Right-arm spin,spin,opener
+92075cdc,M Taylor,,Right-arm fast-medium,pace,pace
+934b36a6,Khawar Ali,,Right-arm spin,spin,spin
+a22b4f3f,A Mansale,,Right-arm fast-medium,pace,middle_order
+b56dc5f7,BE Hendricks,,Right-arm fast-medium,pace,pace
+c343a8c6,H Lin Aung,,Right-arm fast-medium,pace,pace
+c74c583b,R Bakum,,Right-arm fast-medium,pace,middle_order
+d816fc1c,JJ Huo,,Right-arm fast-medium,pace,pace
+e16e7347,CG Williams,,Right-arm fast-medium,pace,middle_order
+0aadc906,PR Shah,,None,none,wk
+1c1bb0d5,MB Tambe,,Right-arm fast-medium,pace,pace
+1deb4c0c,OB Nightingale,,None,none,middle_order
+2e005bfd,H Lin Oo,,Right-arm fast-medium,pace,middle_order
+31366b7e,G Mckeon,,Right-arm fast-medium,pace,opener
+34dd3fd9,SSM Stanislaus,,None,none,middle_order
+373954ca,Fayaz Khan,,Right-arm fast-medium,pace,pace
+3951be49,AB Kamara,,Right-arm fast-medium,pace,pace
+3e6e9a5f,S Gill,,Right-arm fast-medium,pace,pace
+4e04666c,YV Takawale,,None,none,wk
+537021f5,JT Brassell,,Right-arm fast-medium,pace,pace
+5c805a60,AA Navicha,,Right-arm fast-medium,pace,middle_order
+66cf56a5,A Mithun,,Right-arm fast-medium,pace,middle_order
+673be48f,W Nalisa,,Right-arm spin,spin,spin
+6829b373,Zeshan Arif,,None,none,middle_order
+6834d1f2,B Stanlake,,Right-arm fast-medium,pace,pace
+8b46fc4f,J Baguma,,Right-arm spin,spin,spin
+b1ad996b,MP Yadav,,Right-arm fast-medium,pace,pace
+bcce309e,WPUJC Vaas,,Right-arm fast-medium,pace,pace
+c46999c7,M Podosky,,Right-arm fast-medium,pace,middle_order
+c6889eb6,M Kasselman,,None,none,wk
+e23da78c,NK Aneesh Kumar,,Right-arm spin,spin,spin
+f10e94c4,AD Nath,,None,none,middle_order
+f3ca5af8,G Kansonkho,,None,none,opener
+f6d8a7ab,K Kartikeya,,Right-arm spin,spin,middle_order
+033e9d59,Arjun Vinod,,Right-arm spin,spin,middle_order
+04e0cdec,R Lutaaya,,None,none,opener
+0abc33ff,Muhammad Umar,,None,none,middle_order
+0bf15e52,Harmeet Singh (2),,Right-arm spin,spin,spin
+0d38ab25,H Fennell,,Right-arm fast-medium,pace,pace
+14e1fdab,Amar Sharma,,Right-arm spin,spin,spin
+2964821b,Avishka Iroshan,,Right-arm fast-medium,pace,middle_order
+390ff45b,Abdul Razzaq,,Right-arm fast-medium,pace,pace
+395179e8,D Parashar,,Right-arm fast-medium,pace,pace
+3ed4e2ad,C Rumistrzewicz,,Right-arm spin,spin,spin
+3f149080,M Coetzee,,None,none,opener
+45b5ce8d,Nyeing Cham Soe,,Right-arm spin,spin,middle_order
+5d664346,TB Robinson,,None,none,opener
+6766ca00,M Shumba,,Right-arm spin,spin,middle_order
+7b729851,Umer Imtiaz,,None,none,wk
+7d15170b,Mohamed Rishwan,,None,none,middle_order
+888e32bf,Abdur Razzak,,Right-arm fast-medium,pace,pace
+96fe3e9f,ZM Tribe,,Right-arm fast-medium,pace,middle_order
+9f0270e0,AG Cremer,,Right-arm spin,spin,spin
+a12672e0,J Baker,,None,none,wk
+a28a7fba,A Johnson,,None,none,opener
+a9231c3f,Steven Ryan Taylor,,Right-arm spin,spin,opener
+a9e63549,N Chejay,,None,none,wk
+c58b0108,Mehedi Hasan Miraz,,Right-arm spin,spin,spin
+c6d1b1e4,P Baron,,None,none,opener
+cf0b9a0d,Khalid Ahmadi,,Right-arm fast-medium,pace,pace
+d2d15439,Aayan Afzal Khan,,Right-arm fast-medium,pace,pace
+d953bf92,A Kirschbaum,,Right-arm spin,spin,spin
+dd5a9067,V Baskaran,,Right-arm fast-medium,pace,pace
+e5ecb1ef,V Ravindran,,Right-arm spin,spin,opener
+fd2b8c06,A Reyes,,Right-arm fast-medium,pace,middle_order
+ff1e12a0,AJ Turner,,Right-arm fast-medium,pace,middle_order
+107c26fb,KT Maphaka,,Right-arm fast-medium,pace,pace
+2318ba22,TLW Cooper,,Right-arm spin,spin,middle_order
+26ff4c29,RJ Peterson,,Right-arm fast-medium,pace,pace
+2d45d7d2,MPGT Ketiyage,,Right-arm fast-medium,pace,pace
+2e092d2c,Thuya Aung,,Right-arm spin,spin,spin
+30ffaf85,A Mundra,,None,none,wk
+3f5f39cd,Al-Amin Hossain,Right-hand bat,Right-arm medium-fast,pace,pace
+436c763a,BJ McMullen,,Right-arm fast-medium,pace,middle_order
+43d365ca,Tashi Phuntsho,,Right-arm fast-medium,pace,pace
+4bb7f51e,A Wright,,Right-arm fast-medium,pace,pace
+5b351aff,Pratik Singh Bais,,Right-arm fast-medium,pace,pace
+5ec41cd7,Jasdeep Singh,,Right-arm fast-medium,pace,pace
+6709b2de,Musa Shaheen,,None,none,opener
+6a71ba3a,M Levitt,,Right-arm fast-medium,pace,opener
+6de51a8e,Ritik Tomar,,Right-arm fast-medium,pace,middle_order
+7f3ad1ed,SR Thompson,,Right-arm fast-medium,pace,pace
+803dbf1d,A Dutt,,Right-arm fast-medium,pace,pace
+80f9fd4f,C Brennan,,None,none,middle_order
+881b3f8e,TP Visee,,None,none,opener
+8919756f,Mosaddek Hossain,,Right-arm spin,spin,middle_order
+91052c96,PW Borren,,Right-arm spin,spin,spin
+97290faf,S Joseph,,Right-arm fast-medium,pace,pace
+9822fb85,Isa Zaroo,,None,none,opener
+9de271ef,P Utseya,,Right-arm spin,spin,spin
+a9da7784,KJ Abbott,,Right-arm fast-medium,pace,pace
+ab1445ea,J Mees,,None,none,middle_order
+af7dadf7,B Akhil,,Right-arm spin,spin,middle_order
+b0358c6d,WAE Burton,,Right-arm fast-medium,pace,opener
+b552a935,AC Thomas,,Right-arm fast-medium,pace,pace
+b8e65260,Imran Ameer,,Right-arm spin,spin,spin
+bb95564b,Saif Hassan,,Right-arm fast-medium,pace,opener
+bc3fc527,SK Awiah,,Right-arm spin,spin,opener
+bf172ae6,Sufyan Mehmood,,Right-arm fast-medium,pace,pace
+bfc7799f,E Kubwimana,,Right-arm fast-medium,pace,pace
+d0042e16,Z Burgess,,Right-arm fast-medium,pace,pace
+d7b3a420,Jaskaran Singh,,Right-arm fast-medium,pace,pace
+e553e27f,K Senamontree,,Right-arm fast-medium,pace,pace
+ee7d0c82,GD McGrath,,Right-arm fast-medium,pace,pace
+f9dc404a,Amar Naeem,,None,none,middle_order
+0f71478c,YSD Seneveratne,,None,none,opener
+12c3ba4d,P Khadka,,Right-arm fast-medium,pace,opener
+14af45c4,KDA Lukies,,Right-arm fast-medium,pace,pace
+28b032ac,Lucky Ali,,Right-arm spin,spin,spin
+2a9eee66,Vikramjit Singh,,Right-arm spin,spin,middle_order
+35ae9e8a,S Rungrueang,,None,none,middle_order
+369cc49c,Rafiullah,,Right-arm fast-medium,pace,middle_order
+391a825b,C Sudarsanan,,None,none,wk
+46ad7e01,KJ Stagno,,None,none,wk
+5299063a,CK Jasmat,,Right-arm fast-medium,pace,pace
+5f77f23a,US Hathinjar,,None,none,wk
+65cd62a9,A Martel,,Right-arm spin,spin,spin
+753b5a2d,NN Odhiambo,,Right-arm fast-medium,pace,pace
+7eb36269,M van Lingen,,None,none,opener
+7ee25c46,Raja Adeel,,Right-arm fast-medium,pace,pace
+89a7dd4a,JE Dunford,,None,none,wk
+8a99caa9,Ashwin Vinod,,Right-arm fast-medium,pace,pace
+a89c270b,KC Ramamoorthy,,Right-arm fast-medium,pace,middle_order
+a8f91f78,Abbas Ghani,,Right-arm fast-medium,pace,opener
+ae380321,F Suluoto,,None,none,middle_order
+c18cecbe,J Barker,,None,none,middle_order
+c228c52d,Arslan Amjad,,Right-arm fast-medium,pace,opener
+c24a2c5d,S Tyagi,,Right-arm fast-medium,pace,middle_order
+c4d19735,R Tari,,None,none,middle_order
+c6097d68,O Thomas,,Right-arm fast-medium,pace,pace
+c8a7b014,OJ Hairs,,None,none,opener
+cfcf189f,DA Blignaut,,Right-arm fast-medium,pace,middle_order
+d3d096f5,DGAPD Wiswi,,Right-arm spin,spin,middle_order
+d55474ac,AK Mohan,,None,none,middle_order
+d7e51f87,GM Muthui,,Right-arm fast-medium,pace,pace
+de6b3760,Festus Benn,,Right-arm spin,spin,spin
+e1592949,KS Leverock,,Right-arm fast-medium,pace,pace
+e6dd77bb,SS McKechnie,,None,none,wk
+e734d090,CN Ackermann,,Right-arm spin,spin,spin
+e824e6ee,TWM Latham,,None,none,wk
+e9a870ed,AC Evans,,Right-arm fast-medium,pace,pace
+f5bd70f2,NM Salonen,,Right-arm fast-medium,pace,pace
+f8ef3653,Ibrahim Rahimi,,None,none,middle_order
+ff3f6fc1,Mohammad Haris,,None,none,wk
+091880f7,Shantanu Kaveri,,Right-arm spin,spin,middle_order
+0a67aec0,Akash Deep,,Right-arm fast-medium,pace,middle_order
+14b14cd8,DM Bravo,,None,none,middle_order
+2049f3a0,SJ Srivastava,,Right-arm fast-medium,pace,middle_order
+20a941bb,M Ntini,,Right-arm fast-medium,pace,pace
+30df8c66,Simarjeet Singh,,Right-arm fast-medium,pace,middle_order
+32190239,NT Gireesh,,Right-arm spin,spin,middle_order
+409ce380,AA Onikoyi,,None,none,middle_order
+40ee633c,S Austin,,Right-arm fast-medium,pace,middle_order
+45963d9e,N Dickwella,,None,none,opener
+510e33d3,Mohammad Ihsan,,None,none,wk
+52b090a6,Lakshit Gupta,,Right-arm spin,spin,middle_order
+5338b9f5,Muhammad Muneeb,,None,none,opener
+6176f240,Chirag Suri,,None,none,opener
+65a29a30,Huzaifa Mohammed,,Right-arm fast-medium,pace,pace
+68886c16,AR Naidoo,,None,none,middle_order
+75c8a26b,Lokesh Bam,,None,none,middle_order
+762f43b7,ROC Dunka,,Right-arm fast-medium,pace,pace
+87609cbb,Naveed Ahmed,,Right-arm spin,spin,spin
+881a9bdd,S Chanderpaul,,None,none,middle_order
+983f2f61,Swapnil Singh,,Right-arm spin,spin,middle_order
+9868bc75,BMAJ Mendis,,Right-arm spin,spin,middle_order
+a1448a10,JK Vifah,,Right-arm fast-medium,pace,opener
+a9a09cb8,S Wickramasekara,,Right-arm fast-medium,pace,pace
+baf0fc26,R Rohan,,None,none,opener
+bf19d427,SF Tiai,,Right-arm fast-medium,pace,pace
+d7423da1,Salil Arora,,None,none,middle_order
+dc1dd6c4,Ijaz Hussain,,Right-arm fast-medium,pace,pace
+e1891e00,BV Sears,,Right-arm fast-medium,pace,pace
+eba871dd,S Hook,,None,none,middle_order
+ec106638,Rahmatullah Mangal,,Right-arm fast-medium,pace,pace
+ed82d9a5,L Shafeeg,,Right-arm fast-medium,pace,pace
+fbb6d1a7,Shahzaib Jamil,,None,none,wk
+ff4805ee,Md Ariyan,,None,none,middle_order
+04f0d409,S Pradhan,,Right-arm fast-medium,pace,pace
+06bcade5,ASF Sirah,,Right-arm spin,spin,spin
+0d0f0385,F Akankwasa,,Right-arm spin,spin,spin
+1bdbf53b,B George,,Right-arm spin,spin,middle_order
+26a8b2fe,Hassan Nawaz,,None,none,middle_order
+31f01815,CB Roposo,,Right-arm fast-medium,pace,pace
+39086549,JR Philippe,,None,none,opener
+41a61623,S Kharvi,,Right-arm fast-medium,pace,middle_order
+4e1c9f6e,Sandeep Goud,,Right-arm spin,spin,middle_order
+568e5a4a,AR Cusack,,Right-arm fast-medium,pace,pace
+63d6e16e,Saeed Ahmed (2),,Right-arm fast-medium,pace,middle_order
+65cebd5d,K Mishara,,None,none,opener
+65cfc56b,DK Shetty,,Right-arm fast-medium,pace,pace
+6eea0b32,Nasir Hossain,,Right-arm spin,spin,middle_order
+6f14ddcb,Mohammad Maaz Khan,,None,none,middle_order
+70841eab,C Tlali,,None,none,opener
+7636b587,D Muhumuza,,Right-arm spin,spin,middle_order
+7fcc57bf,Atif Mehmood,,Right-arm fast-medium,pace,pace
+811785d2,O Olaleye,,None,none,middle_order
+8596fe80,Mohammad Hasnain,,Right-arm fast-medium,pace,pace
+96275259,B Ito-Davis,,Right-arm spin,spin,spin
+970ddd24,Suryansh Shedge,,Right-arm spin,spin,middle_order
+995fd3b2,M Gogev,,Right-arm fast-medium,pace,pace
+b424d3d3,Muhammad Asim,,Right-arm fast-medium,pace,pace
+bf976fb0,AS Samra,,None,none,opener
+d1305df0,AGS Gous,,None,none,opener
+d5c38041,Samiullah Rahmani,,Right-arm spin,spin,spin
+d8dccff5,JP Kaltapau,,None,none,middle_order
+dd572696,Haider Ali (3),,Right-arm fast-medium,pace,pace
+e00acf74,E Mathew,,Right-arm fast-medium,pace,pace
+e03b66ec,Mohammad Asif,,Right-arm fast-medium,pace,pace
+e086735b,Umair Qasim,,Right-arm spin,spin,spin
+e661915c,DR Patankar,,None,none,opener
+e8511411,SJ Baard,,None,none,opener
+ec4ae12d,Hamid Safi,,None,none,middle_order
+ee229588,S Movva,,None,none,wk
+f32dbc84,CJ Chibhabha,,Right-arm fast-medium,pace,opener
+0b7b78c6,Hammad Mirza,,None,none,middle_order
+0c9652b0,HR Shokeen,,Right-arm spin,spin,middle_order
+0e6c2f00,AF Ifill,,Right-arm spin,spin,spin
+133bbd61,Brijesh Sharma,,Right-arm fast-medium,pace,middle_order
+1439a13c,VE Tembo,,Right-arm spin,spin,middle_order
+1579d497,Ameel Mauroof,,Right-arm fast-medium,pace,middle_order
+16ddd36b,TD Chaoana,,Right-arm fast-medium,pace,pace
+1911dcbc,AAP Rivero,,Right-arm fast-medium,pace,pace
+1a8cedc8,M Jele,,Right-arm fast-medium,pace,pace
+1a8f879b,Mujeeb-ur-Rehman,,Right-arm spin,spin,spin
+1ca51098,Hassan Rasheed,,None,none,middle_order
+1ee08e9a,JA Richardson,,Right-arm fast-medium,pace,pace
+231daa19,Asif Shaikh,,Right-arm spin,spin,spin
+26d80a9d,M Campopiano,,None,none,middle_order
+2728e7e9,P Dogra,,None,none,middle_order
+2809b390,MV Pavlovic,,Right-arm fast-medium,pace,pace
+29d72eb2,AA Chavan,,Right-arm fast-medium,pace,middle_order
+30a2649b,CM Gautam,,None,none,wk
+3595ad3b,S Foster,,None,none,middle_order
+36d33dd0,RR Sarwan,,None,none,middle_order
+37312a74,Mudassar Bukhari,,Right-arm fast-medium,pace,pace
+39e599c8,A McAuley,,None,none,opener
+3ad06915,J Coetzee,,Right-arm fast-medium,pace,pace
+488b7e22,Anoop Orsu,,None,none,middle_order
+48f25627,Amjad Mahboob,,Right-arm fast-medium,pace,pace
+49691d7a,CB Mpofu,,Right-arm fast-medium,pace,pace
+4a8d1b14,A Ferguson,,None,none,middle_order
+4ec0443d,Ali Nayyer,,Right-arm fast-medium,pace,pace
+5117fa55,Ismail Ali,,None,none,middle_order
+5152ab02,Habib Khan,,Right-arm fast-medium,pace,pace
+5470418a,T Rossi,,Right-arm fast-medium,pace,pace
+5f26df4f,VS Malik,,Right-arm fast-medium,pace,middle_order
+66a7f213,Anas Khan,,Right-arm spin,spin,spin
+6cedad99,EB Ringera,,Right-arm fast-medium,pace,pace
+6d2b9724,T Manders,,None,none,opener
+6dba59e0,Syazrul Idrus,,Right-arm fast-medium,pace,pace
+704e0160,A Nanda,,Right-arm fast-medium,pace,pace
+74a578d0,C Udekwe,,Right-arm fast-medium,pace,pace
+7b44eb3e,Shivang Kumar,,Right-arm spin,spin,middle_order
+7ed9fd56,WU Tharanga,,None,none,opener
+7fe9a7e6,Y Jalloh,,None,none,opener
+82afc034,Mohammad Rizlan,,None,none,wk
+838bc6ab,A Raza,,None,none,wk
+83d17bbc,MW Forde,,Right-arm fast-medium,pace,pace
+847b4bdd,HA Chohan,,Right-arm fast-medium,pace,pace
+8e5a1a7a,Talha Khan,,None,none,opener
+a268c07b,K Hinds,,Right-arm fast-medium,pace,pace
+a2f8e873,B Balala,,Right-arm fast-medium,pace,middle_order
+a319edf8,AT Nidamanuru,,None,none,middle_order
+ac64c2ef,Raghav Dhawan,,None,none,opener
+b2570b38,RV Gomez,,Right-arm spin,spin,middle_order
+b2b4f545,A Mhatre,,None,none,opener
+b978780e,G Chohan,,Right-arm fast-medium,pace,middle_order
+bd54eef5,N Jagadeesan,,None,none,opener
+bf2d865c,JJ Atkinson,,None,none,opener
+c439461b,Ahmed Hassan (2),,None,none,wk
+c4ecc42c,Joshua Asia,,Right-arm spin,spin,spin
+c57fa67e,E Otieno,,Right-arm fast-medium,pace,pace
+cab3f89a,Gaurav Tiwari,,Right-arm fast-medium,pace,pace
+ce1abd25,J Jemison,,None,none,wk
+d047f983,P Sharma,,Right-arm spin,spin,opener
+d3868bd0,JH Davey,,Right-arm fast-medium,pace,pace
+d76ab352,Jaspreet Singh,,Right-arm fast-medium,pace,pace
+d92e42f5,KP Appanna,,Right-arm spin,spin,middle_order
+dabbd0ae,B Fernando,,Right-arm fast-medium,pace,pace
+e6581a17,CM Akachukwu,,Right-arm fast-medium,pace,pace
+e9630504,Shaiman Anwar,,None,none,middle_order
+ee40679e,HA Jackson,,None,none,wk
+eee46f77,Raza Iqbal,,Right-arm spin,spin,spin
+f219df21,Sahil Chauhan,,Right-arm spin,spin,middle_order
+f56cd097,Rubel Hossain,,Right-arm fast-medium,pace,pace
+f98c24ec,DK Anefie,,Right-arm fast-medium,pace,pace
+019d7ef5,Mohamed Turay,,Right-arm spin,spin,spin
+0fdabe05,V Sibanda,,None,none,opener
+18c78b11,RE Levi,,None,none,opener
+1a628a92,Mohammad Kamran,,Right-arm fast-medium,pace,pace
+1c40f69f,S Tosic,,Right-arm spin,spin,middle_order
+21afb939,Shoaib Khan,,None,none,middle_order
+22176fe7,MJ Richardson,,None,none,wk
+2687fff2,KC D'Souza,,Right-arm fast-medium,pace,middle_order
+270bf7e2,KV Morea,,Right-arm fast-medium,pace,pace
+2d9451cc,MK Thakur,,Right-arm fast-medium,pace,pace
+324e00a9,Danyal Raja,,Right-arm fast-medium,pace,pace
+33cb3411,Younis Khan,,None,none,middle_order
+3df8f9d5,Vishil Patel,,Right-arm spin,spin,spin
+3f61a062,BTJ Wheal,,Right-arm fast-medium,pace,pace
+467c28f9,C Hartmann,,None,none,wk
+58aa33cd,Najjam Shahzad,,Right-arm fast-medium,pace,pace
+596c60cf,Tshering Tashi,,None,none,wk
+5a0dbdeb,A Dhabe,,Right-arm fast-medium,pace,pace
+5b2acc3f,Shahid Afridi (2),,Right-arm fast-medium,pace,pace
+5c93efb1,Khalid Zahid,,Right-arm fast-medium,pace,pace
+62b2aa65,M Dale-Bradley,,Right-arm spin,spin,spin
+638f451b,N Zimonjic,,Right-arm fast-medium,pace,middle_order
+6e60a792,MJ Ansell,,Right-arm fast-medium,pace,pace
+7ae1aad9,S Williams,,Right-arm fast-medium,pace,pace
+80ad39ac,Hasan Mahmud,,Right-arm fast-medium,pace,pace
+864c199e,AC Voges,,Right-arm spin,spin,middle_order
+985b649e,Taranjit Singh,,Right-arm fast-medium,pace,pace
+af19aa66,PK Matautaava,,Right-arm fast-medium,pace,pace
+af42d9f2,K Thuchila,,Right-arm fast-medium,pace,pace
+b0f2d3bd,ND Laegsgaard,,Right-arm fast-medium,pace,pace
+b4296080,Milind Kumar,,Right-arm fast-medium,pace,middle_order
+b67af1c4,Muhammad Jabir,,Right-arm fast-medium,pace,pace
+b98b5e1c,Sohaib Maqsood,,None,none,middle_order
+c31d7da1,Jordan O'Brien,,None,none,wk
+c41043e6,BR McDermott,,None,none,middle_order
+c5928dec,HDRL Thirimanne,,None,none,middle_order
+c8065f31,SC Getkate,,Right-arm spin,spin,middle_order
+cde067e1,J Kariko,,Right-arm fast-medium,pace,pace
+d3b1d991,Mukhtar Ghulami,,None,none,middle_order
+dba54d8e,JA Burrows,,Right-arm fast-medium,pace,pace
+dfe5db8a,PA Raikes,,None,none,middle_order
+e93b6c95,G Singh,,Right-arm fast-medium,pace,middle_order
+ec4dada1,MN Waller,,None,none,middle_order
+eea6b7f1,SP Fleming,,None,none,opener
+fdedb37c,SM Katich,,None,none,opener
+0393fbdc,A Pusthay,,Right-arm fast-medium,pace,middle_order
+04cf2e94,A Morris,,Right-arm spin,spin,spin
+0604ef16,SB Bangar,,Right-arm spin,spin,middle_order
+0e56c514,HJ Manenti,,Right-arm fast-medium,pace,pace
+0f05655d,Tashi Dorji,,Right-arm spin,spin,middle_order
+1e960f2a,C Kieswetter,,None,none,wk
+1f13eba1,Muhammad Haziq Aiman,,None,none,wk
+1f28fdfd,GR Russ,,None,none,wk
+1f8e97d7,D Uwimana,,None,none,middle_order
+2011735e,A Shahi,,Right-arm fast-medium,pace,pace
+244009ae,Irfan Hafejee,,Right-arm spin,spin,spin
+2461eef2,PA Reddy,,None,none,opener
+2cec2a92,Abbas Afridi,,Right-arm fast-medium,pace,pace
+2dde3e62,J Bulele,,Right-arm spin,spin,spin
+2e78f685,KR Sen,,Right-arm fast-medium,pace,middle_order
+33742f04,Usman Qadir,,Right-arm spin,spin,spin
+378daa89,Aman Hakim Khan,,None,none,middle_order
+3a7ea906,VJ Kingma,,Right-arm fast-medium,pace,pace
+3dba85c2,WA Mota,,Right-arm spin,spin,middle_order
+3eb7c45d,Imran Nazir,,None,none,opener
+4353bba5,YA Abdulla,,Right-arm fast-medium,pace,middle_order
+43f4087c,NA Rock,,None,none,wk
+4751caa3,CBRLS Kumara,,Right-arm fast-medium,pace,pace
+4d1ec7eb,A Nao,,Right-arm fast-medium,pace,pace
+5491a9ff,G Gune,,None,none,middle_order
+56b41ed3,SY Nihute,,None,none,middle_order
+57c95c3c,LH Rodrigues,,Right-arm fast-medium,pace,pace
+58973aaf,IA De Silva,,None,none,opener
+5f5efae1,N Tanner,,Right-arm spin,spin,spin
+6513502f,Faheem Nellancheri,,None,none,middle_order
+68f24545,S Maduranga,,Right-arm fast-medium,pace,pace
+69e53eb3,F Stoman,,Right-arm spin,spin,spin
+6c53ffb2,Irfan Safi,,Right-arm fast-medium,pace,middle_order
+856cbb1e,Mohammed Nadeem,,Right-arm spin,spin,spin
+87a92b6b,N Pokana,,Right-arm fast-medium,pace,pace
+90b73986,D Norotam,,None,none,opener
+96503059,Ahsan Malik,,Right-arm fast-medium,pace,pace
+99b202b3,A Chandila,,Right-arm fast-medium,pace,middle_order
+9c3a8776,D Nikolov,,None,none,middle_order
+9c91218d,A Natubhai Ahir,,Right-arm fast-medium,pace,wk
+a138f597,Ali Masood,,Right-arm fast-medium,pace,opener
+a1d95bd8,LB Williams,,Right-arm fast-medium,pace,pace
+a77472dc,G Stewart,,Right-arm fast-medium,pace,pace
+b483905d,Akash Singh,,Right-arm fast-medium,pace,middle_order
+b4f5c2d9,KL Nagarkoti,,Right-arm spin,spin,middle_order
+c15e2193,FY Fazal,,None,none,middle_order
+c2a6e61f,S Grover,,None,none,middle_order
+d2e67105,Pargat Singh,,None,none,middle_order
+d8e48e1b,MFI Assuncao,,Right-arm fast-medium,pace,middle_order
+e258a603,N Dutta,,Right-arm spin,spin,spin
+e85bb4b3,Fanyan Mughal,,Right-arm fast-medium,pace,pace
+e9c7f0d0,Fazalhaq Farooqi,,Right-arm fast-medium,pace,middle_order
+ef5da05c,AG Murtaza,,Right-arm fast-medium,pace,middle_order
+f22d2247,KH Abe,,None,none,middle_order
+f5ba4611,M Sarenac,,Right-arm fast-medium,pace,pace
+f752db61,JL Pattinson,,Right-arm fast-medium,pace,middle_order
+f7d267f7,NP Kenjige,,Right-arm fast-medium,pace,pace
+f8fb7e7b,Musaddiq Ahmed,,Right-arm fast-medium,pace,opener
+fde53ec1,Adil Butt (2),,Right-arm fast-medium,pace,pace
+0079f139,R Gaznavi,,None,none,middle_order
+0dbe27b8,BD Glover,,Right-arm fast-medium,pace,pace
+12bffe91,LL Tsotsobe,,Right-arm fast-medium,pace,pace
+13bc54a8,U Aryaman Sunil,,Right-arm fast-medium,pace,pace
+17e2a2d6,R Dianish,,None,none,opener
+1c8cd1c3,J Horrocks,,Right-arm fast-medium,pace,pace
+1eb5affb,Paing Danu,,Right-arm fast-medium,pace,pace
+26c9b5be,R Baaleri,,Right-arm spin,spin,opener
+28574428,J Singye,,Right-arm spin,spin,spin
+28b99edd,Delawar Khan,,Right-arm fast-medium,pace,pace
+28c78fb3,Harpreet Singh,,None,none,middle_order
+2ef6c852,JM Joao,,None,none,middle_order
+364ee2cf,SJ Benn,,Right-arm fast-medium,pace,pace
+4861d29b,Mohammad Naveed,,Right-arm fast-medium,pace,pace
+4ec96094,GR Adair,,None,none,opener
+4f3a89ae,SM Nash,,Right-arm fast-medium,pace,pace
+518a21ed,Awais Ahmad,,None,none,middle_order
+5a8dc41e,Yasar Haroon,,Right-arm spin,spin,spin
+61f05b05,Fawad Alam,,Right-arm spin,spin,middle_order
+63aa8148,Jaswinder Singh,,Right-arm spin,spin,middle_order
+643e4882,Bilal Masud,,Right-arm fast-medium,pace,middle_order
+68e21fb1,Devender Singh,,None,none,middle_order
+7a787b98,M Magagula,,Right-arm fast-medium,pace,pace
+7f122e0b,Divyendra Singh,,None,none,wk
+82e81007,Hamza Tariq,,None,none,wk
+8f02f6a8,J Mosca,,None,none,opener
+90edaaa9,S Rana,,None,none,middle_order
+9170ff49,Parvez Rasool,,Right-arm spin,spin,middle_order
+9244df4b,A Ashokan,,Right-arm spin,spin,spin
+926c6d3c,Abdullah Mahmood,,Right-arm spin,spin,spin
+94113d54,AJ Parmar,,Right-arm spin,spin,spin
+9920dd86,CA Soper,,Right-arm fast-medium,pace,pace
+9dbc77b3,Aaftab Alam Khan,,None,none,wk
+a88e4013,KN Chaddha,,Right-arm fast-medium,pace,middle_order
+ad5342dc,Faisal Mubashir,,None,none,middle_order
+aeab0d4f,D Klein,,Right-arm fast-medium,pace,pace
+b1b99a1a,Sajid Liaqat,,Right-arm fast-medium,pace,pace
+bb4b445b,Hussain Talat,,Right-arm spin,spin,middle_order
+bb4da4d3,D Visser,,Right-arm spin,spin,spin
+bf60e1d2,BI Dilruksha,,None,none,wk
+c06c25fd,Akhil Anil,,Right-arm spin,spin,spin
+c674f722,GT Taylor,,Right-arm fast-medium,pace,opener
+c70448aa,R Hekure,,Right-arm spin,spin,spin
+dccb802c,Faisal Raza,,None,none,middle_order
+e5117568,B Pondani,,Right-arm fast-medium,pace,pace
+f094e3b8,Muhammad Saqlain,,Right-arm fast-medium,pace,pace
+f5f18a18,S Randiv,,Right-arm spin,spin,spin
+00863408,MTMMJ Ave,,Right-arm spin,spin,wk
+04539335,D Wheatley,,None,none,middle_order
+04855b85,K Vislapuu,,Right-arm fast-medium,pace,middle_order
+053f3ce3,D Ravu,,Right-arm fast-medium,pace,pace
+101b1180,V Shukla,,None,none,wk
+1be70c88,LPC Silva,,None,none,middle_order
+1f4a78c5,Utkarsh Jain,,Right-arm fast-medium,pace,pace
+25228673,Harsh Dubey,,Right-arm fast-medium,pace,middle_order
+26b59073,C Dickson,,Right-arm spin,spin,spin
+26f98ea3,DV Varghese,,Right-arm fast-medium,pace,middle_order
+280fff14,Sakib Hussain,,Right-arm fast-medium,pace,middle_order
+2bb09eb2,Mohammad Ashraful,,Right-arm spin,spin,middle_order
+2e9fdf9b,DAJ Bracewell,,Right-arm fast-medium,pace,pace
+2ecd844a,BJ Currie,,Right-arm fast-medium,pace,pace
+30f92334,ZGF Foulkes,,Right-arm fast-medium,pace,pace
+38189be1,OD Hald,,Right-arm fast-medium,pace,pace
+571e1d2a,Shayan Jahangir,,None,none,wk
+5c14bd52,Manan Bashir,,None,none,middle_order
+5d6a1f76,Zeeshan Kukikhel,,Right-arm fast-medium,pace,middle_order
+5ef3c310,M Shahbaz Butt,,Right-arm spin,spin,spin
+6913e38e,Wahidullah Sahak,,Right-arm fast-medium,pace,pace
+6a88d66d,Abdul Naser Baluch,,Right-arm fast-medium,pace,pace
+6b46ce43,EJB Miles,,Right-arm fast-medium,pace,pace
+73b1db79,Abdul Hashim,,None,none,wk
+7b679de5,Kartik Sharma,,None,none,middle_order
+7e00711f,Faheem Nazir,,Right-arm fast-medium,pace,opener
+8069f81f,J Tuffin,,Right-arm fast-medium,pace,pace
+866d3ac8,A Parima,,Right-arm spin,spin,middle_order
+86f84b37,AM Tribe,,None,none,wk
+88a5adcf,LM Gabriel,,Right-arm fast-medium,pace,opener
+8ce2080b,TJG Pringle,,Right-arm spin,spin,spin
+922e3dcc,Kamran Khan (2),,None,none,opener
+9385de2e,SS Prabhudessai,,None,none,middle_order
+97181d1b,MPS Cheema,,None,none,wk
+98299b67,HGV Vare,,None,none,wk
+9ca68676,AM Ghazanfar,,Right-arm fast-medium,pace,middle_order
+a4696d64,Jakob Gul,,Right-arm spin,spin,spin
+a4bcaba7,G Venkateswaran,,Right-arm spin,spin,opener
+a7b67d5d,LI Salomone,,Right-arm fast-medium,pace,opener
+a8e3170f,Mohammad Irfan,,Right-arm fast-medium,pace,pace
+ad8d5827,M Stanikzai,,Right-arm fast-medium,pace,middle_order
+b31d458f,Luca Petre,,Right-arm fast-medium,pace,middle_order
+c64c2443,J Syed Mohammad,,Right-arm spin,spin,middle_order
+c6d4cff0,C Tommy,,None,none,wk
+d1c94b25,CK Langeveldt,,Right-arm fast-medium,pace,pace
+d278b70b,C Pyle,,None,none,wk
+de7d833e,D Madushanka,,Right-arm fast-medium,pace,pace
+e45810ed,Abdul-Shakoor Rahimzei,,Right-arm spin,spin,opener
+e61cee7b,H Venkataram,,Right-arm fast-medium,pace,pace
+e957b38f,AR McBrine,,Right-arm spin,spin,spin
+eb5aa5b9,Bilal Muhammad,,Right-arm fast-medium,pace,pace
+ecd51f8e,T Parima,,None,none,opener
+edb3d4f8,KC Cariappa,,Right-arm spin,spin,middle_order
+f83b77f9,Raaz Mohammad,,Right-arm fast-medium,pace,pace
+facb9086,SD Chitnis,,None,none,middle_order
+fecd828e,M Simpson-Parker,,None,none,opener
+fef92afc,SC Kuggeleijn,,Right-arm fast-medium,pace,pace
+02b078b1,P Malav,,Right-arm spin,spin,spin
+07687c15,Sultan Ahmed (2),,Right-arm fast-medium,pace,pace
+07ff32f5,Khurram Nawaz,,None,none,middle_order
+092ccf20,JS Kundi,,Right-arm spin,spin,middle_order
+0e80e47d,U Shantu,,Right-arm fast-medium,pace,pace
+0ec6a7c3,N Khanna,,None,none,middle_order
+11378dda,S Mathur,,None,none,middle_order
+156d0ea2,SR Mukkamalla,,None,none,opener
+19c56e6e,AJ Mosca,,None,none,middle_order
+31c04b7b,CJPF Kalugamage,,Right-arm spin,spin,spin
+331ea488,UT Khawaja,,None,none,opener
+37ee5d23,C Nunes,,None,none,wk
+3967b66f,CJ Langford,,Right-arm fast-medium,pace,pace
+3ee90b67,Khalid Kail,,None,none,middle_order
+3f9d95f9,LJ Myott,,Right-arm fast-medium,pace,pace
+4233080d,Faraaz Mehti Abbas,,Right-arm fast-medium,pace,middle_order
+4d2b96b4,I Tchakou,,None,none,opener
+5845b99b,Ali Farasat,,None,none,middle_order
+5de198db,Abdullah Akbarjan,,Right-arm spin,spin,spin
+5f26f677,BM Duckett,,None,none,middle_order
+60aa2db3,LG Pretorius,,None,none,opener
+65b6943c,L Wood,,Right-arm fast-medium,pace,pace
+6b25ef46,W Wotu,,Right-arm spin,spin,middle_order
+6b9eb501,OEG Baartman,,Right-arm fast-medium,pace,pace
+6caae2dc,Omar Rassol,,Right-arm spin,spin,middle_order
+7f929ebe,AN Toube,,Right-arm fast-medium,pace,wk
+84826f48,NJ O'Brien,,None,none,wk
+8cae5b48,Aminuddin Ramly,,None,none,middle_order
+8d8c24fd,RJ Nicol,,Right-arm spin,spin,opener
+945981e5,Diyon Johnson,,Right-arm spin,spin,middle_order
+9585854d,D Wotu,,Right-arm fast-medium,pace,pace
+9b4935c8,CJ Ferguson,,None,none,middle_order
+9dc3ea7e,H Hiri,,None,none,middle_order
+a75a78eb,MR Swart,,Right-arm fast-medium,pace,opener
+b2a79f17,B Laughlin,,Right-arm fast-medium,pace,middle_order
+b4c52f5f,G Oliveira,,Right-arm spin,spin,spin
+b7db83eb,Jitin Singh,,None,none,middle_order
+bf7842c9,TAM Siriwardana,,Right-arm spin,spin,middle_order
+c2f12310,PS Athavale,,None,none,wk
+c83ef4d6,Sandeep Goud (2),,Right-arm spin,spin,middle_order
+cdc6bdba,S Sandeep Warrier,,Right-arm fast-medium,pace,middle_order
+cdc9bbec,H Deshan,,Right-arm fast-medium,pace,opener
+cef52835,Owais Ahmed,,Right-arm spin,spin,spin
+d1d83db3,T Gwandu,,Right-arm fast-medium,pace,pace
+d285acaf,CE McConchie,,Right-arm spin,spin,middle_order
+deef8879,Ali Nawaz,,Right-arm fast-medium,pace,middle_order
+e28bb0b9,DO Leicher,,Right-arm spin,spin,middle_order
+f427e63e,NRJ Croes,,None,none,middle_order
+f6411545,LF Muller,,Right-arm spin,spin,middle_order
+f86ce673,AC Douglas,,Right-arm fast-medium,pace,middle_order
+f92c9151,TC Bruce,,None,none,middle_order
+f9f857dc,Awais Ahmed,,None,none,wk
+fb3233d4,YS Chauhan,,None,none,middle_order
+01679383,DB Loic,,Right-arm fast-medium,pace,pace
+02888f23,A Donovan,,Right-arm fast-medium,pace,middle_order
+06989091,Javid Patel,,Right-arm spin,spin,spin
+0f6db197,S Mahmood,,Right-arm fast-medium,pace,pace
+10a91f35,Shoaib Akhtar,,Right-arm fast-medium,pace,pace
+16043342,AB McDonald,,Right-arm fast-medium,pace,middle_order
+193ef196,Sharjeel Khan,,None,none,opener
+1ac746c8,Atharva Taide,,None,none,opener
+1c84109e,MD Choudhary,,None,none,middle_order
+1d6e8f52,T Taylor,,Right-arm fast-medium,pace,pace
+1da489ff,S Kaushik,,Right-arm spin,spin,middle_order
+2064e555,Lucas Rossi,,Right-arm spin,spin,spin
+2306b48a,Kuldeep Gurjar,,Right-arm spin,spin,middle_order
+2c54c49b,MJ Humphreys,,Right-arm fast-medium,pace,pace
+2cf2fc9e,CPPM Sadun,,Right-arm spin,spin,middle_order
+2f22325f,Ameer Saiyed,,Right-arm fast-medium,pace,opener
+34c3f7b9,Adam Senn,,Right-arm fast-medium,pace,pace
+36619795,Zeeshan Ansari,,Right-arm spin,spin,middle_order
+374bb5e7,K Klein,,Right-arm fast-medium,pace,pace
+3f9feb1e,S Sola,,Right-arm spin,spin,spin
+42172c3c,JT Smuts,,Right-arm spin,spin,opener
+44a89551,KS Bharat,,None,none,middle_order
+4e9af8f6,A Shreshta,,None,none,opener
+5902f2eb,Saud Munir,,Right-arm fast-medium,pace,pace
+5992ef03,CC Machado,,None,none,middle_order
+5c658441,Ayaz Dadabhai,,Right-arm fast-medium,pace,pace
+5d60560f,Imran Ali Butt,,None,none,wk
+5f4e9e8f,RR Raje,,Right-arm spin,spin,middle_order
+5fef85ee,R Mutumbami,,None,none,wk
+663ad386,I Asif,,Right-arm fast-medium,pace,middle_order
+69caf2be,G Ngegba,,Right-arm spin,spin,spin
+715dbf27,CN Onwuzulike,,None,none,middle_order
+719ac15b,AA Senn,,None,none,middle_order
+78cb83f3,KOK Williams,,Right-arm fast-medium,pace,pace
+79aad751,PADLR Sandakan,,Right-arm spin,spin,spin
+89394502,MA Baig,,Right-arm spin,spin,spin
+8a9320a1,TM Macalou,,Right-arm spin,spin,opener
+8afe73e2,WA Young,,None,none,middle_order
+8e81b773,VB Chikkannaiah,,None,none,opener
+9025e58f,Junaid Siddiqui,,Right-arm fast-medium,pace,pace
+9124aa4c,Zuhaib Zubair,,Right-arm spin,spin,spin
+9bdb9aa9,KR Jha,,Right-arm fast-medium,pace,middle_order
+9ee21ee4,Swann Htet Ko Ko,,None,none,wk
+9fa5496f,R Escobar,,None,none,middle_order
+a143d606,P Pushparajan,,Right-arm spin,spin,middle_order
+a53029a1,R Hashu,,Right-arm fast-medium,pace,pace
+a6631b55,Salvin Stanly,,Right-arm spin,spin,opener
+aae9ce90,JF Mooney,,Right-arm fast-medium,pace,middle_order
+abbc06cf,L Sanogo,,Right-arm fast-medium,pace,middle_order
+addbde6c,N Saini,,None,none,wk
+ae4a47d8,MP Ainsworth,,Right-arm fast-medium,pace,middle_order
+afa2ebba,Kamran Ahmadzai,,Right-arm fast-medium,pace,middle_order
+b0eaaac6,Ali Khan,,Right-arm fast-medium,pace,pace
+b7abb123,JB Abega,,Right-arm fast-medium,pace,pace
+c4f8d754,L Erdenebulgan,,Right-arm fast-medium,pace,pace
+c6e10e5c,NK Patel,,Right-arm spin,spin,spin
+ccdd8308,ST Finn,,Right-arm fast-medium,pace,pace
+cebbf3c9,Myat Thu Aung,,None,none,middle_order
+cf59b3f0,Urvil Patel,,None,none,middle_order
+d2ebebbe,Kazim Somani,,None,none,middle_order
+d45c29b1,Ashwani Kumar,,Right-arm fast-medium,pace,middle_order
+d7af6207,S Kamate,,Right-arm fast-medium,pace,middle_order
+d85d52c2,M Dixit,,Right-arm fast-medium,pace,pace
+d8bee9a1,J Shaju,,Right-arm fast-medium,pace,pace
+e1b9f3a9,BJ Dwarshuis,,Right-arm fast-medium,pace,pace
+ef6d6883,A Alexander,,Right-arm fast-medium,pace,middle_order
+f4000a7d,SN Pathirana,,None,none,wk
+f78e7113,S Prasanna,,Right-arm spin,spin,spin
+01549705,J van Heerden,,Right-arm spin,spin,opener
+01c05b6c,RJ Hatchman,,Right-arm spin,spin,middle_order
+023f6b02,Nadeem Ahmed,,Right-arm fast-medium,pace,pace
+04420914,P Zuze,,None,none,middle_order
+1a8eebbe,Shafiul Islam,,Right-arm fast-medium,pace,pace
+1f943bef,H Rathod,,Right-arm spin,spin,spin
+21dbacff,Abdul Samad (2),,Right-arm fast-medium,pace,pace
+22fb205e,Praveen Santhanakrishnan,,None,none,wk
+2c31f58a,T Sandaruwan,,Right-arm spin,spin,middle_order
+30564b3e,Mazharul Islam,,Right-arm spin,spin,opener
+357484e9,Ilyas Ataullah,,Right-arm spin,spin,opener
+3e28808e,N Mugabe,,None,none,opener
+3f18724b,MC Sorensen,,Right-arm fast-medium,pace,middle_order
+443d1fd8,K Fletcher,,Right-arm fast-medium,pace,pace
+4895df9e,S Houghton,,None,none,opener
+48ad3373,BM Tickner,,Right-arm fast-medium,pace,pace
+4c61a0f9,NW Bracken,,Right-arm fast-medium,pace,pace
+5332fc2f,Hamid Mahmood,,Right-arm spin,spin,spin
+5772882c,Amal Jacob,,Right-arm spin,spin,middle_order
+5ad8c974,I Kaia,,None,none,opener
+5feead83,TT Maposa,,Right-arm fast-medium,pace,pace
+622be0d9,S Gooch,,Right-arm fast-medium,pace,opener
+68019a70,EF Beard,,None,none,middle_order
+6843a783,Shan Masood,,None,none,middle_order
+6b74c13b,Mirza Ahsan,,None,none,middle_order
+6d024ce3,Zabiullah Zahid,,Right-arm fast-medium,pace,pace
+6d24561a,Anwar Arudin,,None,none,opener
+72ef2c6b,V Jatinder Kumar,,Right-arm fast-medium,pace,pace
+737e595d,NK Yadav,,Right-arm fast-medium,pace,pace
+75de770f,T Taibu,,None,none,middle_order
+75f3aa00,BN Toube,,Right-arm fast-medium,pace,opener
+76b19864,Murid Ekrami,,Right-arm fast-medium,pace,pace
+80058153,Karma Dorji,,Right-arm fast-medium,pace,middle_order
+82b1e99f,Jakir Patel,,None,none,middle_order
+84880baf,Milad Momend,,Right-arm fast-medium,pace,pace
+866e9f3d,S Jegannathan,,Right-arm fast-medium,pace,opener
+915264c2,HN Ya France,,Right-arm spin,spin,middle_order
+947346d8,G Ganbold,,None,none,opener
+973006cc,Amir Zaib,,None,none,middle_order
+9b85a13a,Mohammad Ahnaff,,None,none,middle_order
+9d0344f3,Akif Raja,,Right-arm fast-medium,pace,pace
+ab23a6a1,Syed Haider,,None,none,wk
+ac166f77,S Shrivastava,,Right-arm spin,spin,spin
+ae5a7eb5,Saud Islam,,None,none,opener
+b24e0ffd,SB Patel,,None,none,middle_order
+b3e9555a,Aziz Mohammad,,Right-arm fast-medium,pace,opener
+b471ff6c,K Fubler,,Right-arm spin,spin,spin
+b68a30f0,IG Butler,,Right-arm fast-medium,pace,pace
+d12143bf,JM Anderson,,Right-arm fast-medium,pace,pace
+e01895bb,DT Johnston,,Right-arm fast-medium,pace,pace
+e1631e47,M Khojbariya,,Right-arm spin,spin,spin
+e2c882d1,AN Lascu,,Right-arm fast-medium,pace,opener
+e3540b8c,DS Bajwa,,Right-arm fast-medium,pace,opener
+e41dee27,W Maximo,,None,none,opener
+e56f4180,A Turkmen,,Right-arm fast-medium,pace,pace
+e8c95491,HB Dickson,,Right-arm fast-medium,pace,opener
+ef07f354,B Yadav,,None,none,middle_order
+f1e0417f,Mehboob Ali,,Right-arm fast-medium,pace,pace
+f2c936d7,MJ Owen,,None,none,middle_order
+fa308279,A Paul,,Right-arm spin,spin,middle_order
+ff0b1636,Zeerak Chughtai,,Right-arm fast-medium,pace,middle_order
+ff2b190e,Dylan Steyn,,None,none,opener
+ffb504b1,XM Marshall,,None,none,opener
+05ea0342,J Dzulfikar,,Right-arm fast-medium,pace,middle_order
+0730a707,SI Kamea,,Right-arm fast-medium,pace,pace
+073126d6,LS Barkania,,Right-arm spin,spin,spin
+0ac067e8,DR Hooper,,Right-arm fast-medium,pace,pace
+1087dd78,Mohamed Arief,,None,none,middle_order
+1399b39c,Anmolpreet Singh,,None,none,opener
+1647bd37,Karanveer Singh,,Right-arm spin,spin,middle_order
+1d8a3ca6,B Namsrai,,None,none,middle_order
+27df03d2,Shoaib Rafiq,,Right-arm fast-medium,pace,pace
+28adcce9,Anwar Rahman,,Right-arm spin,spin,spin
+2c12bc65,Abhishek Anand,,None,none,opener
+2c535f08,F Damiao Couana,,Right-arm fast-medium,pace,pace
+2d94751e,Omid Mailk Khel,,None,none,middle_order
+3758028b,JD Allan,,None,none,wk
+3a44a4e4,PSRK Sudarshan,,Right-arm fast-medium,pace,pace
+3b52d247,FA Cossa,,Right-arm spin,spin,spin
+42151725,GK Berg,,Right-arm fast-medium,pace,middle_order
+4277234d,Sufiyan Muqeem,,Right-arm spin,spin,spin
+431f2dd4,Jun Hyunwoo,,None,none,middle_order
+4885bbe6,Yudhvir Singh,,Right-arm fast-medium,pace,middle_order
+4a2ce060,M Jobarteh,,Right-arm fast-medium,pace,pace
+4a370769,Gagandeep Singh (3),,Right-arm fast-medium,pace,middle_order
+4c4a06fb,Nasir Jamshed,,None,none,opener
+507fc658,SFS Cheema,,Right-arm fast-medium,pace,middle_order
+524943f1,A Davidson Soler,,None,none,wk
+5249f9c4,AE Isesele,,None,none,middle_order
+53f27a35,BB Samantray,,None,none,middle_order
+5597338d,S Ravikumar,,Right-arm fast-medium,pace,middle_order
+5661ef90,Aryansh Sharma,,None,none,wk
+59792462,KM Jarvis,,Right-arm fast-medium,pace,pace
+62141a22,Gayan Munaweera,,Right-arm fast-medium,pace,pace
+62f6d8ce,Zaheer Zahiri,,Right-arm fast-medium,pace,pace
+6e991bd4,Amir Farooq,,Right-arm fast-medium,pace,pace
+6ef60d3a,Kamran Khan,,Right-arm fast-medium,pace,middle_order
+72b245dd,Anamul Haque,,None,none,opener
+736123bb,DN Wellalage,,Right-arm fast-medium,pace,pace
+756389bd,S Vidyut,,None,none,opener
+7ab1eab7,Salman Mirza,,Right-arm fast-medium,pace,pace
+81898acc,KJ Ferrary,,Right-arm spin,spin,middle_order
+8bd9fd13,L Steenkamp,,None,none,opener
+97b0e4ff,SC van Schalkwyk,,Right-arm fast-medium,pace,pace
+9c96b71f,J Martins,,Right-arm fast-medium,pace,middle_order
+9dca07d7,RJ Sidebottom,,Right-arm fast-medium,pace,pace
+a4a53adf,J Albin,,Right-arm fast-medium,pace,middle_order
+acc1aeda,SP Jackson,,None,none,wk
+acd4f5dc,DP Vijaykumar,,Right-arm fast-medium,pace,middle_order
+b0aadf4f,N Knights,,None,none,opener
+b561e8ea,Nimish Lathief,,Right-arm spin,spin,middle_order
+b8cd9955,W Ngowhuad,,Right-arm fast-medium,pace,middle_order
+b975210d,DAM Louis,,Right-arm spin,spin,spin
+c381cec5,M Kpaka,,Right-arm fast-medium,pace,middle_order
+c3ba4942,R Siriwardena,,Right-arm spin,spin,middle_order
+cf0ccafa,M Siddharth,,Right-arm fast-medium,pace,middle_order
+d02c40ab,YS Samra,,None,none,opener
+d405c0d5,AM Hardie,,Right-arm fast-medium,pace,middle_order
+d718440b,V Pratap Singh,,Right-arm fast-medium,pace,middle_order
+e2d1822f,AUKDS Kalugala,,None,none,opener
+e412cb64,HF Gurney,,Right-arm fast-medium,pace,middle_order
+e6127436,S Cotter,,None,none,opener
+e76c8732,T Amarmend,,Right-arm spin,spin,middle_order
+ea2c0aff,Zain Ahmad,,Right-arm spin,spin,middle_order
+ef503cfe,P Kumbhare,,Right-arm fast-medium,pace,pace
+f16e776a,Zubair Ali,,None,none,opener
+f49c401e,SH Obed,,Right-arm spin,spin,middle_order
+f681fa6e,DVD Madampage,,Right-arm fast-medium,pace,opener
+f6e160d7,Shaof Hassan,,None,none,middle_order
+f74b682b,AJ Ayannaike,,None,none,middle_order
+fa0d1410,Irfan Ringku,,Right-arm fast-medium,pace,pace
+fa2f1dde,K Khejroliya,,Right-arm fast-medium,pace,middle_order
+fb693839,S Ladda,,Right-arm fast-medium,pace,middle_order
+0813a8b1,D Marks,,Right-arm fast-medium,pace,pace
+089ebf89,K Juma,,Right-arm fast-medium,pace,pace
+11f56b14,HV Mandhyan,,Right-arm fast-medium,pace,pace
+18eaf2fa,Amjad Javed,,Right-arm fast-medium,pace,pace
+18fac429,SR Patel,,Right-arm spin,spin,middle_order
+191ee2f2,J Khadka,,Right-arm fast-medium,pace,pace
+24a93558,OE Taylor,,Right-arm fast-medium,pace,pace
+27af6414,BJ Rohrer,,None,none,middle_order
+298d9b83,Shariq Munir,,Right-arm fast-medium,pace,middle_order
+2b203501,Akhil Arjunan,,Right-arm spin,spin,spin
+2d02f041,S Sugaya-Slater,,Right-arm fast-medium,pace,middle_order
+30acd4b7,SP Gomes,,None,none,opener
+31865a5b,Gurdeep Singh,,None,none,opener
+3924b2ee,NR Johns-Wickberg,,Right-arm fast-medium,pace,pace
+39713d08,Mohammad Boota,,None,none,wk
+3de06845,S Vesawkar,,None,none,middle_order
+43449b1e,JEA Doctora,,Right-arm fast-medium,pace,middle_order
+43462314,Rohit Kumar,,None,none,opener
+45828106,Zaid Ahmad,,Right-arm fast-medium,pace,middle_order
+45f4af74,S Chophel,,None,none,wk
+469ccead,CB Sole,,Right-arm fast-medium,pace,pace
+49b6c09f,JC Tredwell,,Right-arm spin,spin,spin
+5335c5a7,M Vaik,,None,none,wk
+5360c9be,R Mangal,,Right-arm spin,spin,middle_order
+55a73018,Waqar Ali,,Right-arm fast-medium,pace,pace
+59bff8c7,JV Chand,,Right-arm spin,spin,middle_order
+5fbd0632,SA Wijeratne,,None,none,wk
+648d060e,Aung Ko Ko,,Right-arm spin,spin,middle_order
+6581d753,JM Kemp,,None,none,middle_order
+661e8a03,Ali Saleem,,None,none,middle_order
+6e397f37,Asif Javed,,Right-arm spin,spin,spin
+710dd98c,MN van Wyk,,None,none,opener
+77191792,Mohammad Mithun,,None,none,middle_order
+7f6c2dae,DC Stovell,,Right-arm fast-medium,pace,middle_order
+8012d0b8,CAK Rajitha,,Right-arm fast-medium,pace,pace
+8981deb8,Phon Bunthean,,None,none,middle_order
+8bee668b,G Burrows,,None,none,middle_order
+8cf61570,Shashikant Laxman,,Right-arm spin,spin,spin
+906b7d48,Muhammad Moiz,,Right-arm fast-medium,pace,middle_order
+97e36a0f,Mahmud Jasat,,None,none,middle_order
+9c821d2e,RA Herman,,None,none,middle_order
+9d103769,Saghar Manzoor,,None,none,middle_order
+9d75aec7,J Marples,,None,none,wk
+a1d3540a,PJ Moor,,None,none,middle_order
+aceb7654,JDF Vandersay,,Right-arm spin,spin,spin
+b2ae53f5,T Thushara,,Right-arm fast-medium,pace,middle_order
+b58b7db6,GSNFG Jayasuriya,,Right-arm fast-medium,pace,middle_order
+b85c0597,H Khogiyani,,Right-arm fast-medium,pace,middle_order
+b91083bd,Abhijeet Ahuja,,None,none,opener
+bad1af65,D Panda,,Right-arm spin,spin,middle_order
+bb9b51f4,JOA Gordon,,Right-arm fast-medium,pace,pace
+c03449e0,GD Elliott,,Right-arm spin,spin,middle_order
+c90346a0,D Jansen,,Right-arm spin,spin,middle_order
+c96f6ac5,PWA Mulder,,Right-arm fast-medium,pace,middle_order
+cdf59953,SW Poynter,,None,none,wk
+d613f046,M Whelan,,Right-arm spin,spin,middle_order
+d996ba33,J Kila,,Right-arm fast-medium,pace,middle_order
+da1f80f8,LJ Barker,,None,none,opener
+dd7dd27a,S Godara,,Right-arm fast-medium,pace,pace
+e2abcf16,Niv Nagavkar,,Right-arm fast-medium,pace,pace
+ee86a890,Rameez Khan,,Right-arm fast-medium,pace,middle_order
+ef4f539a,C Chete,,None,none,middle_order
+f58295c2,JM Iradukunda,,Right-arm fast-medium,pace,pace
+02dfebbe,Yash Raj Punja,,Right-arm spin,spin,middle_order
+034d3c52,A Husain,,Right-arm spin,spin,middle_order
+07e5bda2,L Monanthane,,Right-arm fast-medium,pace,middle_order
+0c432afb,P Parameswaran,,Right-arm fast-medium,pace,middle_order
+0e93ef92,SJ French,,None,none,middle_order
+0ec45a9a,Abubacarr Kuyateh,,Right-arm fast-medium,pace,pace
+10ae134c,Jai Sinh,,Right-arm fast-medium,pace,middle_order
+16084b50,LA Simango,,Right-arm fast-medium,pace,middle_order
+1d6d8a8b,Zaki Ul Hassan,,Right-arm fast-medium,pace,pace
+2090e94d,J Vira,,None,none,middle_order
+2af838ee,N Pradeep,,Right-arm fast-medium,pace,middle_order
+2b43be58,Edward Fleming,,Right-arm spin,spin,spin
+2deb4082,A Kheterpal,,Right-arm fast-medium,pace,pace
+34cb2f69,Hamza Tahir,,Right-arm spin,spin,spin
+35971419,Waqas Khan,,None,none,middle_order
+35f173a0,MP Breetzke,,None,none,middle_order
+3a026eb4,Rizwan Cheema,,Right-arm fast-medium,pace,opener
+3a1c34e6,D Gim,,None,none,middle_order
+3daaabaa,Ahmed Wardak,,Right-arm fast-medium,pace,middle_order
+42a01b52,Ilyas Ahmed,,Right-arm fast-medium,pace,pace
+45c6afaf,Z Shurentsetseg,,Right-arm spin,spin,middle_order
+460fc0ba,Muhammad Salman,,Right-arm spin,spin,spin
+47b33198,Chen Zhuo Yue,,Right-arm fast-medium,pace,middle_order
+4a51c045,Kim Daeyeon,,Right-arm fast-medium,pace,middle_order
+5319f95b,Nay Lin Htun,,None,none,middle_order
+531f0278,K Santokie,,Right-arm fast-medium,pace,middle_order
+5748e866,TD Paine,,None,none,wk
+58533699,SR Mohan,,None,none,wk
+58c0c30c,L Maximo,,None,none,wk
+5b9b8d98,CA Keita,,None,none,middle_order
+5f5ca1a7,Tanwir Afzal,,Right-arm fast-medium,pace,pace
+609d6c7c,W Peatfield,,Right-arm fast-medium,pace,pace
+619aa81f,W Jaffer,,None,none,opener
+63772ee4,D Finau,,Right-arm fast-medium,pace,middle_order
+653a7fa8,PV Vuniwaqa,,Right-arm fast-medium,pace,middle_order
+68832922,Taher Muhammad,,Right-arm spin,spin,opener
+6b96bebf,C Zavoiu,,None,none,middle_order
+6d9d2de7,AN Aminou,,None,none,middle_order
+71093272,BM Pecic,,None,none,opener
+75be3b2a,JC Balt,,Right-arm spin,spin,middle_order
+7f74b21d,ACF Stokes,,Right-arm spin,spin,spin
+7f8ecc51,AM Phangiso,,Right-arm spin,spin,spin
+898a21a4,J Fernando,,Right-arm fast-medium,pace,middle_order
+8e9d3dc4,PF Gallagher,,Right-arm spin,spin,spin
+8f5313ce,WJ Malinda,,Right-arm spin,spin,middle_order
+90624d37,AJ Jabiri,,None,none,middle_order
+91cc319d,Ma Qiancheng,,Right-arm fast-medium,pace,middle_order
+91cd337c,R Panchal,,Right-arm fast-medium,pace,middle_order
+95bd9407,E Karimi,,Right-arm spin,spin,spin
+9633359f,JS Malhotra,,None,none,wk
+972f217b,BJ Jacobs,,None,none,middle_order
+97b109d2,Y Naing Tun,,None,none,middle_order
+97f44626,NK Tiwari,,Right-arm spin,spin,middle_order
+98514dce,Ibrahim Nashath,,Right-arm fast-medium,pace,middle_order
+9ab2914d,S Samarawickrama,,None,none,wk
+9f16f7c8,J Dowling,,Right-arm fast-medium,pace,middle_order
+a15618fe,JM Vince,,None,none,middle_order
+a457cfb5,Mayank Dagar,,Right-arm spin,spin,middle_order
+a48fc79d,EC Joyce,,None,none,middle_order
+a64e3b89,SK Atai,,Right-arm fast-medium,pace,middle_order
+a768a762,AA Gajic,,Right-arm fast-medium,pace,middle_order
+a82e0db7,FFZ Nhaduate,,None,none,wk
+aea11d1d,D Birrell,,Right-arm fast-medium,pace,pace
+bb939fa3,Elan Talker,,Right-arm fast-medium,pace,middle_order
+bb9d73d8,Suraj Kumar,,None,none,middle_order
+bbafa5d6,Antonio Harris,,None,none,middle_order
+bbff906c,CAK Walton,,None,none,wk
+bddbf5ec,Manuel Iturbe,,None,none,middle_order
+be0077ba,J Khan,,Right-arm fast-medium,pace,pace
+c122fe73,Asad Ali Rehemtulla,,Right-arm fast-medium,pace,middle_order
+c28a293e,HS Gericke,,None,none,middle_order
+c7726eec,Atif Rasheed,,None,none,middle_order
+c9c19700,Ali Rahmon,,None,none,wk
+cc61ee8f,Gurjapneet Singh,,Right-arm spin,spin,middle_order
+d08fe309,TG Thamae,,Right-arm spin,spin,middle_order
+d0d32c30,Amandeep Singh,,Right-arm fast-medium,pace,middle_order
+d20e22f7,Atif-Ur-Rehman,,Right-arm fast-medium,pace,pace
+d2340a43,Anand Rajan,,Right-arm fast-medium,pace,middle_order
+d2fcce2f,HMRKB Herath,,Right-arm spin,spin,spin
+d300d274,Saim Hussain,,None,none,middle_order
+d3893060,FJ Mpegna,,None,none,middle_order
+d4eef961,M de Lange,,Right-arm fast-medium,pace,middle_order
+d52b13a6,Abdul Shakoor (2),,None,none,wk
+d5b52676,Idrees Ul Haque,,None,none,opener
+d5f96736,DPS Tyagi,,Right-arm fast-medium,pace,middle_order
+d6a2f3a5,A Magdalenic,,None,none,middle_order
+dbfb8218,DT Tiripano,,Right-arm fast-medium,pace,middle_order
+df1b4c8f,A Halbhavi,,None,none,opener
+e045c165,Rameez Shahzad,,None,none,middle_order
+e112732d,L Denny,,Right-arm fast-medium,pace,middle_order
+e9e37173,A Busing-Volschenk,,None,none,middle_order
+ea59139a,Wasim Ali,,Right-arm spin,spin,middle_order
+eb3c3cca,SG Mangela,,None,none,opener
+f0e722e0,Usman Shinwari,Right-hand bat,Left-arm fast,pace,pace
+f49935eb,BF Mailata,,Right-arm fast-medium,pace,middle_order
+f5c198fb,SP Patil,,None,none,wk
+012829ff,JW Hastings,,Right-arm fast-medium,pace,middle_order
+036b8660,BKB Corbin,,None,none,middle_order
+0474fd64,KB Patil,,None,none,middle_order
+04df9697,JAM Henri,,Right-arm fast-medium,pace,middle_order
+05f96194,MA Jones,,None,none,opener
+06b45b20,A Venkatesh,,Right-arm fast-medium,pace,middle_order
+0e0afd8b,MO Jones,,Right-arm fast-medium,pace,middle_order
+0ed66ce6,C Forshaw,,Right-arm fast-medium,pace,middle_order
+1c044b2e,EM Turay,,None,none,middle_order
+23f37c09,Azri Azhar,,Right-arm fast-medium,pace,middle_order
+24fcd95d,Kashif Daud,,Right-arm fast-medium,pace,middle_order
+2d5c6e88,Yusuf Ebrahim,,Right-arm fast-medium,pace,middle_order
+2dd90a40,Shujaat Rasool,,Right-arm fast-medium,pace,middle_order
+2e89652e,H Bharadwaj,,Right-arm spin,spin,spin
+2e966563,RM Hira,,Right-arm spin,spin,middle_order
+2f6f44bb,RDB Ahir,,Right-arm fast-medium,pace,middle_order
+34712b35,M Musinguzi,,Right-arm spin,spin,middle_order
+3883402f,Tian Sen Qun,,Right-arm fast-medium,pace,middle_order
+3d29b5fc,M Beitaki,,None,none,wk
+3e697d4a,Chaudhary Akram,,Right-arm fast-medium,pace,middle_order
+42581e6d,K Kubota,,Right-arm fast-medium,pace,middle_order
+44116edc,Mustapha Suwareh,,None,none,middle_order
+448dab1a,S Loday,,None,none,middle_order
+46821fbd,Shahil Momin,,Right-arm spin,spin,spin
+4758488e,T Tumursukh,,Right-arm fast-medium,pace,middle_order
+490f475a,RD Atangana,,Right-arm fast-medium,pace,middle_order
+49f6d023,AL Stephen,,Right-arm fast-medium,pace,middle_order
+4d0d5b7d,I Elec,,Right-arm spin,spin,opener
+52f96571,RJ Trott,,Right-arm spin,spin,middle_order
+587e65cc,Shahid Arshad,,None,none,middle_order
+5892ac75,R Kalimuthu,,Right-arm fast-medium,pace,pace
+58cb36aa,S Nsubuga,,Right-arm spin,spin,middle_order
+6084f6ee,Muhammed Manga,,None,none,opener
+65a60be7,V Ateak,,Right-arm fast-medium,pace,middle_order
+6978bff0,Sajad Ahmadzai,,Right-arm fast-medium,pace,middle_order
+78eb4223,KAJ Roach,,Right-arm fast-medium,pace,middle_order
+797ee165,SS Kang,,Right-arm spin,spin,middle_order
+79e23cc5,ML Kostic,,Right-arm spin,spin,middle_order
+7cff331d,RR Sharan,,Right-arm fast-medium,pace,opener
+82294960,P Sarraf,,Right-arm spin,spin,opener
+82623a3a,Waqas Ahmad,,Right-arm fast-medium,pace,pace
+8930a2a6,A Kalasi,,Right-arm spin,spin,middle_order
+8a4e101e,Izaz Ali,,Right-arm fast-medium,pace,middle_order
+8c8a3f08,GM Ntambalika,,Right-arm fast-medium,pace,middle_order
+8d646b49,Soyeb Pendi,,Right-arm fast-medium,pace,pace
+8e38d470,Robert Raina,,Right-arm fast-medium,pace,middle_order
+90a41671,L Karlsson,,Right-arm fast-medium,pace,middle_order
+95c2d309,SKDT Madusanka,,Right-arm spin,spin,middle_order
+98d05440,B Regmi,,Right-arm spin,spin,spin
+9bc324b5,JR Barry,,Right-arm fast-medium,pace,middle_order
+a21d62c9,Prasad Anish,,None,none,middle_order
+a46de6e0,Hassan Khan Mohammad,,Right-arm fast-medium,pace,middle_order
+a80cc0cc,Shahrukh Quddus,,Right-arm fast-medium,pace,middle_order
+a89433c5,K Boniface,,Right-arm spin,spin,middle_order
+a9520ac2,J Mubarak,,None,none,middle_order
+b7873c81,E Duff,,None,none,middle_order
+b794a78d,T Sandeep,,None,none,opener
+b91f2a31,KP Meiyappan,,Right-arm spin,spin,spin
+bdadf7da,JL Denly,,Right-arm fast-medium,pace,middle_order
+be3bdc15,NG Collins,,None,none,opener
+c1fdfb46,P Rathnayake,,None,none,middle_order
+c62a0327,N Krishna,,Right-arm spin,spin,middle_order
+ccd88623,O Lutbayar,,Right-arm fast-medium,pace,middle_order
+d3eedb51,I Mugisha,,Right-arm spin,spin,middle_order
+d5dea4e7,LG Moras,,Right-arm fast-medium,pace,middle_order
+d62f04f5,M Ozturk,,Right-arm fast-medium,pace,middle_order
+d99de998,ZB Lion-Cachet,,Right-arm spin,spin,middle_order
+da21531c,Waqar Khan,,None,none,middle_order
+e0f12392,Mohammed Alamgir,,Right-arm fast-medium,pace,middle_order
+eb2d5fe7,Anwar Ali,,Right-arm fast-medium,pace,middle_order
+f1c4f2ea,A Nathwani,,Right-arm fast-medium,pace,middle_order
+f46fbe60,K Shivam,,None,none,middle_order
+f7ce2ff9,J Ramanandi,,Right-arm fast-medium,pace,middle_order
+f7f7bee0,Virk Ali,,None,none,wk
+f892fcf9,L Sipamla,,Right-arm fast-medium,pace,middle_order
+ff60c8ba,K Krishnakumar,,None,none,wk
+0095a0e3,Noah Mead,,Right-arm fast-medium,pace,middle_order
+02c3024c,F Campbell,,None,none,middle_order
+032c7eab,Khaibar Deldar,,Right-arm spin,spin,opener
+03beb59f,Luis Hermida,,Right-arm fast-medium,pace,middle_order
+04ab1575,S Ivetic,,None,none,opener
+04ed04d2,Ali Zaheer,,None,none,middle_order
+056e3558,A Augastin,,Right-arm fast-medium,pace,middle_order
+0abb2525,M Heingo,,Right-arm fast-medium,pace,middle_order
+0ca1ea55,HMHE Parsons,,None,none,middle_order
+0e63259d,J Campbell,,None,none,middle_order
+0ecb4de6,Rehan Ahmed,,Right-arm spin,spin,middle_order
+11b37b2a,JL Tutty,,Right-arm fast-medium,pace,middle_order
+13598ebc,A Krishna,,Right-arm spin,spin,middle_order
+212aeedd,N Peter,,Right-arm spin,spin,middle_order
+21fe743b,STRA de Silva,,Right-arm fast-medium,pace,middle_order
+224a9f5e,DG Weakley,,Right-arm fast-medium,pace,middle_order
+260fd380,AM Salvi,,Right-arm fast-medium,pace,middle_order
+270b4de6,NMS Param,,None,none,middle_order
+2bfec670,H Kaushik,,Right-arm spin,spin,middle_order
+2feb5b8d,Akhil Kumar,,Right-arm fast-medium,pace,middle_order
+3346b14f,S Koppolu,,Right-arm fast-medium,pace,middle_order
+3812d56b,MH Yardy,,Right-arm spin,spin,middle_order
+384fa385,TL Cutler,,Right-arm fast-medium,pace,middle_order
+3b22ee4e,P Gheewala,,Right-arm fast-medium,pace,middle_order
+3bea1983,DT Doram,,Right-arm fast-medium,pace,pace
+3eb2a27b,V Hirlal,,None,none,opener
+3ed39f01,S Murari,,Right-arm spin,spin,middle_order
+40aea524,Abdul Wahid,,Right-arm fast-medium,pace,middle_order
+420431c9,K Jaikaran,,Right-arm fast-medium,pace,middle_order
+454a7269,Haseeb Ghafoor,,None,none,wk
+4612619b,AS Mehmi,,Right-arm fast-medium,pace,middle_order
+4c5a72e2,Romario Edwards,,Right-arm fast-medium,pace,middle_order
+4c7df2c8,Mohammad Shahzad (2),,Right-arm spin,spin,middle_order
+4e56e796,JOP Scamans,,None,none,middle_order
+4ebc70ca,GT Main,,Right-arm fast-medium,pace,middle_order
+50c09020,Ashok Sharma,,Right-arm fast-medium,pace,middle_order
+53ace082,Arun Yadav,,Right-arm fast-medium,pace,opener
+5493ad5c,Tanzeel Sheikh,,None,none,middle_order
+55f33b32,JL Ontong,,None,none,middle_order
+5791b840,Yasir Ali Chowdhury,,None,none,middle_order
+58c2fac4,A Athanaze,,None,none,opener
+5b1d6583,AK Sah,,None,none,opener
+5ea3a7c6,Esam Rahman,,Right-arm fast-medium,pace,middle_order
+5fbe14fc,Imrul Kayes,,None,none,opener
+61a7d6e9,DA Mehta,,None,none,opener
+670e6804,Junaid Khan (2),,Right-arm fast-medium,pace,middle_order
+67af6f81,RW Price,,Right-arm fast-medium,pace,middle_order
+753ada66,A Dhingra,,Right-arm fast-medium,pace,middle_order
+7595b47f,Shariz Ahmad,,Right-arm spin,spin,middle_order
+7804d401,R Davson,,None,none,middle_order
+798cc28e,KM Asif,,Right-arm fast-medium,pace,middle_order
+7b5c6c0b,CD Wallace,,None,none,middle_order
+7c885103,Ahmed Hassan,,None,none,opener
+7cd0a092,Haris Sohail,,None,none,middle_order
+7cd7eb50,JD Freyone,,None,none,middle_order
+7fcaa9f4,Z Makadji,,None,none,middle_order
+84212ffb,J Liyanage,,None,none,middle_order
+8f3c6b8a,Muhammad Farooq,,Right-arm spin,spin,middle_order
+9103ecdb,Muhammad Rohid,,Right-arm fast-medium,pace,middle_order
+93a77ad4,M Chadha,,Right-arm fast-medium,pace,middle_order
+940255af,A Mongar,,Right-arm spin,spin,middle_order
+9853b404,ML Castillo,,Right-arm fast-medium,pace,middle_order
+98e3f1de,S Burdekin,,Right-arm fast-medium,pace,middle_order
+990f1424,YP Dayal,,Right-arm fast-medium,pace,middle_order
+9c5c3408,Mongdara Sok,,None,none,middle_order
+a6cbe67b,Rhys Burinaga,,None,none,middle_order
+a7bc0f3d,Amir Khan,,None,none,middle_order
+aa867444,AD Dore,,None,none,opener
+ae4d0b45,Jonte Smith,,Right-arm fast-medium,pace,middle_order
+afe8ff08,M Aboagye,,Right-arm fast-medium,pace,middle_order
+b03db6fa,MJG Rippon,,Right-arm spin,spin,middle_order
+b5dcec37,TKP Rajapaksha,,Right-arm spin,spin,opener
+b7621723,Muhammad Usman (3),,None,none,middle_order
+bec5cab9,DK Mathias,,Right-arm spin,spin,middle_order
+c802af1c,Natim Hassam,,Right-arm fast-medium,pace,middle_order
+c9cac448,T Mishra,,None,none,middle_order
+cad40f5e,BA Carse,,Right-arm fast-medium,pace,middle_order
+ccd6b379,Olipa Gerald,,None,none,middle_order
+cf719840,Nirmaljit Singh,,None,none,middle_order
+d07dbc28,Zawar Farid,,Right-arm fast-medium,pace,middle_order
+d2d4bb0a,TR Birt,,None,none,middle_order
+d406e303,D Johnson,,Right-arm fast-medium,pace,middle_order
+d7265622,G Manan,,None,none,opener
+d77ecd14,B Fitchet,,None,none,opener
+db218528,GC Galanis,,Right-arm spin,spin,middle_order
+dd26ae6e,Marcelle Hanekom,,Right-arm fast-medium,pace,opener
+de4b0555,R Shukla,,Right-arm fast-medium,pace,middle_order
+e1824e7d,Iqbal Hossain,,None,none,opener
+e1bd3e2e,Kaung Htet Kyaw,,Right-arm fast-medium,pace,middle_order
+e5309baa,CP Rizwan,,None,none,middle_order
+e77c9807,DK Pallekonda,,Right-arm spin,spin,middle_order
+e7e14ecc,A Chenthamara,,Right-arm fast-medium,pace,middle_order
+ece7b6b3,PP Hinge,,Right-arm fast-medium,pace,middle_order
+ee95065d,Irfan Khan,,None,none,middle_order
+f4ccbe6f,K Namchaikul,,Right-arm spin,spin,middle_order
+f4f892a3,XSD Smith,,Right-arm spin,spin,middle_order
+f52961ea,P Jirapatananukul,,None,none,middle_order
+f5be7b08,S Rukmal,,Right-arm fast-medium,pace,middle_order
+f915844b,Tarun Sharma (2),,None,none,opener
+fb0abc20,Haseeb Amjad,,Right-arm fast-medium,pace,middle_order
+fe2432c4,PB Gouge,,None,none,wk
+fe3e9880,SG Diaby,,Right-arm fast-medium,pace,middle_order
+018f6488,M Gouws,,Right-arm fast-medium,pace,middle_order
+01b0d0a4,J Proctor,,Right-arm fast-medium,pace,middle_order
+06b387f1,Waseem Yaqoob,,Right-arm fast-medium,pace,middle_order
+0782aec3,Muhammad Ajmal,,Right-arm fast-medium,pace,middle_order
+0fc88c2a,SMK Waththage,,Right-arm fast-medium,pace,middle_order
+13bf1d91,Sulaiman Ali,,Right-arm fast-medium,pace,opener
+14318ae4,MS Maker,,None,none,middle_order
+175937f6,R Sandeep,,Right-arm fast-medium,pace,middle_order
+180e2c15,Ismaila Tanba,,Right-arm fast-medium,pace,middle_order
+1a353572,Saeed Waqar Ali,,Right-arm fast-medium,pace,middle_order
+1b77c4c6,Shaik Basha,,Right-arm spin,spin,middle_order
+1f41b702,Anique Uddin,,Right-arm spin,spin,middle_order
+209e91e6,B Kohler-Cadmore,,None,none,opener
+21db290f,Hammadullah Shinwari,,Right-arm fast-medium,pace,middle_order
+2472ad2c,Aamir Lal,,Right-arm fast-medium,pace,middle_order
+26f12506,CT Mutombodzi,,Right-arm spin,spin,middle_order
+2e3dc859,YYM Jakda,,Right-arm fast-medium,pace,middle_order
+2fff8b43,AK Gokoel,,Right-arm spin,spin,middle_order
+3029e282,Umar Amin,,None,none,middle_order
+31adde7f,L Emilio,,None,none,wk
+375322d1,A Osei,,None,none,middle_order
+3a82673c,V Mitari,,Right-arm fast-medium,pace,middle_order
+3b417422,T Panyangara,,Right-arm fast-medium,pace,middle_order
+3b8e7647,SP Krishnamurthi,,None,none,middle_order
+3cc58287,O Bascome,,None,none,wk
+3cf5ae43,Yasir Arafat,,Right-arm fast-medium,pace,middle_order
+3df3f50b,Waheed Ahmed,,Right-arm spin,spin,middle_order
+3e46c4f3,Junaid Mehmood,,None,none,middle_order
+4a6dbc50,Pel Vannak,,None,none,middle_order
+4a745f65,AR Nurse,,Right-arm spin,spin,middle_order
+4fe6be0c,Shah Faisal,,Right-arm fast-medium,pace,middle_order
+53dd7d8e,Andre Jarju,,Right-arm fast-medium,pace,middle_order
+57b3c398,R Drake,,Right-arm fast-medium,pace,middle_order
+5995707a,R Ankad,,Right-arm fast-medium,pace,middle_order
+5a22d91c,EMDY Munaweera,,Right-arm fast-medium,pace,opener
+5edaa34d,B Dugic,,Right-arm spin,spin,middle_order
+601544aa,Osama Mahmood,,Right-arm fast-medium,pace,opener
+61c48027,Kuldeep,,None,none,wk
+63b1093f,N Ndzeute,,Right-arm spin,spin,middle_order
+64457c72,Kamal Soukhiya,,Right-arm fast-medium,pace,pace
+6577a6ad,BK Stroud,,Right-arm fast-medium,pace,middle_order
+65cf74b4,Abhishek Ahuja,,None,none,wk
+6821ac10,JJ van der Wath,,Right-arm fast-medium,pace,middle_order
+68ddabdb,Mohammad Sami,,Right-arm fast-medium,pace,middle_order
+6efdad14,F Baleri,,None,none,wk
+705b8c5c,Mohammad Atif,,Right-arm fast-medium,pace,middle_order
+747209e0,AG Weligamage,,Right-arm fast-medium,pace,middle_order
+79f5bc26,BG Lister,,Right-arm fast-medium,pace,middle_order
+860f7b67,J Byrappa,,Right-arm fast-medium,pace,opener
+86d7a2d2,Mansoor Safi,,None,none,middle_order
+8db27a28,ARA Chambers,,None,none,middle_order
+8f75193e,Muhammad Zohaib,,None,none,opener
+90830f8d,Alam Nakash,,Right-arm fast-medium,pace,middle_order
+93720584,G Thakur,,None,none,middle_order
+95f0262b,IGTP Wiguna,,Right-arm fast-medium,pace,middle_order
+977b841a,SSJ Brooks,,None,none,opener
+99ad98b0,JM Vujinovich,,Right-arm fast-medium,pace,middle_order
+99bf1fb7,A Yon,,Right-arm spin,spin,opener
+9f542219,SH Venugopal,,None,none,middle_order
+a120e81b,Mohammed Qasim,,Right-arm spin,spin,opener
+a14b5f3c,Aslan Jafri,,Right-arm spin,spin,middle_order
+a21ea40c,CK Coventry,,None,none,middle_order
+a2dd9236,K Cawte,,Right-arm fast-medium,pace,middle_order
+a790df98,S Snater,,Right-arm fast-medium,pace,middle_order
+ac6be7ed,J Alegra,,None,none,middle_order
+ae624b05,C Trott,,None,none,middle_order
+b17d629e,Shadnan Khan,,Right-arm spin,spin,wk
+bd3cecc6,Zohaib Sarwar,,Right-arm fast-medium,pace,middle_order
+bed90114,JA Clarkson,,None,none,middle_order
+c10a581f,CR Richards,,None,none,middle_order
+c149b9ca,NJ Ferraby,,None,none,opener
+c1f05d1d,Jaweed Sadran,,Right-arm fast-medium,pace,middle_order
+c4e205e4,M Vivekanandan,,Right-arm fast-medium,pace,middle_order
+c8c9d60b,BBJL Perera,,None,none,opener
+c8e5012c,Nazwan Ismail,,Right-arm spin,spin,middle_order
+cb9b8664,W O'Rourke,,Right-arm fast-medium,pace,middle_order
+cc796077,Ghulam Abbas Butt,,Right-arm spin,spin,opener
+ccceaca9,Yasser Nazir,,None,none,middle_order
+d5966b42,RM Magare,,Right-arm spin,spin,opener
+d7074ddc,Zaker Taqawi,,Right-arm spin,spin,spin
+d92fb332,A Razmilic,,Right-arm fast-medium,pace,middle_order
+dacf556b,D Ramani,,Right-arm fast-medium,pace,middle_order
+ddc0828d,A Flintoff,,Right-arm fast-medium,pace,middle_order
+dee70255,J Lassayo,,Right-arm spin,spin,middle_order
+dfa6db1a,Vichanath Singh,,Right-arm spin,spin,middle_order
+e05dd44b,V Shaw,,None,none,middle_order
+e13f8b16,AR Leo,,Right-arm fast-medium,pace,middle_order
+e3a949be,D Cleaver,,None,none,wk
+e4f13acd,A Mene-Ejegi,,Right-arm fast-medium,pace,middle_order
+eeeebf82,HA Varaiya,,Right-arm fast-medium,pace,middle_order
+f06b5585,P Manning,,Right-arm spin,spin,middle_order
+f190c775,K Tathgur,,None,none,wk
+f2990906,Murat Yilmaz,,Right-arm spin,spin,middle_order
+f5932ad2,Zong Yuechao,,Right-arm spin,spin,middle_order
+f7cb7c3a,Abul Farhad,,Right-arm fast-medium,pace,middle_order
+fa39ad19,D Robson,,Right-arm fast-medium,pace,pace
+fe5175ce,Yasir Mohammad,,Right-arm spin,spin,middle_order
+ff154ecd,JM Cox,,None,none,middle_order
+ffb3b559,JJ Nyambo,,Right-arm spin,spin,middle_order
+033ac24e,Shafiq Sharif,,None,none,wk
+0697b5a1,NN Banner,,Right-arm fast-medium,pace,middle_order
+08a4f9ad,DC Thomas,,None,none,wk
+0939c670,MA Ouma,,None,none,middle_order
+10a2a1ff,PG Fulton,,None,none,middle_order
+1294ee6d,Muhammad Arfan,,Right-arm fast-medium,pace,middle_order
+138e30ab,Yair Nagavkar,,Right-arm spin,spin,middle_order
+1a54d618,Mohammed Irshad,,Right-arm fast-medium,pace,middle_order
+1cb14aa4,CJ Dala,,Right-arm fast-medium,pace,middle_order
+2278c4ca,Raoul Sharma,,None,none,middle_order
+261d591a,Firas Hussain,,Right-arm spin,spin,middle_order
+266473e2,Amoluk Singh,,Right-arm fast-medium,pace,opener
+28e0f645,Saad Khan,,None,none,middle_order
+2bc636df,Jamshid Nasiri,,Right-arm spin,spin,middle_order
+2fdd16fe,RG Aga,,Right-arm fast-medium,pace,middle_order
+32613355,M Akhigbe,,Right-arm fast-medium,pace,middle_order
+376557f7,A Bishnoi,,Right-arm fast-medium,pace,middle_order
+3bd52be1,Mustafa Omer,,None,none,opener
+3d6617c6,S Jamil,,None,none,middle_order
+3ec513ea,A Maheshwari,,Right-arm fast-medium,pace,middle_order
+3f778477,Muhammad Fahad,,Right-arm fast-medium,pace,opener
+402f8494,RJ Gleeson,,Right-arm fast-medium,pace,middle_order
+40a5bcf9,M Sohel Patel,,None,none,opener
+40f1590c,M Yambayamba,,None,none,wk
+41d333e3,Ibrahim Kpaka,,None,none,middle_order
+424a7994,Nilansh Keswani,,Right-arm spin,spin,middle_order
+456884dd,LJ Leokaoke,,Right-arm spin,spin,middle_order
+4a36c370,N Madziva,,Right-arm fast-medium,pace,middle_order
+4b83e65a,AR Balla,,None,none,middle_order
+4d290e7a,N Hirani,,Right-arm spin,spin,middle_order
+4e1b4323,TS Kamunhukamwe,,None,none,opener
+4f1d3f68,J Santhanam,,Right-arm fast-medium,pace,middle_order
+507dd87f,Gaurav Mishra,,Right-arm fast-medium,pace,middle_order
+5190900f,E Haven,,None,none,middle_order
+53967e23,Nazmus Sakib,,None,none,wk
+53984f75,N Tyagi,,Right-arm fast-medium,pace,middle_order
+54403333,N Salekar,,Right-arm fast-medium,pace,middle_order
+5c842df4,P Yevugah,,None,none,middle_order
+5cf163a5,Zada Sher,,Right-arm spin,spin,middle_order
+5eea345c,Khalid Latif,,None,none,middle_order
+62c713bf,AJ Staal,,None,none,middle_order
+6727fb4d,A Otwani,,None,none,opener
+6ad3a659,P Amarnath,,Right-arm spin,spin,middle_order
+6bd0d89e,B Mejaro,,Right-arm spin,spin,middle_order
+732f711b,MJ Hay,,None,none,wk
+73e749e1,LE Bosman,,None,none,opener
+770494eb,DAS Gunaratne,,Right-arm spin,spin,middle_order
+7bf39e5c,DE Burgess,,Right-arm fast-medium,pace,middle_order
+7c840f73,R Pathan,,None,none,opener
+7d990412,Suman Ghimire,,None,none,middle_order
+81a0e294,SA Engelbrecht,,None,none,middle_order
+851b0636,Santiago Iturbe,,None,none,middle_order
+856fc47a,S Bangera,,None,none,middle_order
+895ae8b6,D Kalvin,,Right-arm spin,spin,middle_order
+8ba04532,Muhammad Asim (2),,Right-arm spin,spin,opener
+8d995b86,S Gantulga,,Right-arm fast-medium,pace,middle_order
+95c214dd,Ousman Bah,,None,none,middle_order
+a316d663,GC Viljoen,,Right-arm fast-medium,pace,middle_order
+a482add2,KTK Rodrigo,,None,none,middle_order
+a61bcb94,K Pierre,,Right-arm fast-medium,pace,middle_order
+a7d6c101,Waseeq Ahmed,,Right-arm spin,spin,middle_order
+ab21795b,BAD Manenti,,Right-arm spin,spin,middle_order
+ac1ddea1,Garret Banner,,Right-arm fast-medium,pace,middle_order
+aeb893b4,GG Banner,,None,none,middle_order
+b0e16d9b,N Naranbaatar,,Right-arm fast-medium,pace,middle_order
+b18dbaff,A Prashar,,Right-arm fast-medium,pace,middle_order
+b56f5b6f,AE Paraam,,Right-arm fast-medium,pace,middle_order
+b6355062,Eric Phiri,,None,none,middle_order
+b70ec03e,S Gulecha,,Right-arm spin,spin,opener
+b858be20,AV Lalcheta,,Right-arm fast-medium,pace,middle_order
+b98cdbf0,AD Poynter,,None,none,middle_order
+b9c3ffcd,Tafseer Ali,,None,none,middle_order
+be37d889,R Walker,,None,none,middle_order
+bf07cc63,Rahimgul Naseri,,Right-arm fast-medium,pace,middle_order
+c17dcc29,F Khaliq,,Right-arm fast-medium,pace,middle_order
+c2409632,ML Bojang,,Right-arm spin,spin,middle_order
+c471750e,LC Le Tissier,,Right-arm spin,spin,opener
+c6c7d01b,KM Awala,,None,none,middle_order
+c7acf05f,A Kainessie,,None,none,opener
+c7bb2416,GG Alta,,Right-arm fast-medium,pace,middle_order
+c89474d1,TJ Murtagh,,Right-arm fast-medium,pace,middle_order
+d3bdc89c,C Potgieter,,None,none,middle_order
+db571b24,BS Stephenson,,Right-arm fast-medium,pace,middle_order
+e03ca117,K Kato-Stafford,,Right-arm fast-medium,pace,middle_order
+e205ce8b,FL Patel,,Right-arm fast-medium,pace,middle_order
+e20b9b34,Abdullahi Ismail,,Right-arm fast-medium,pace,middle_order
+e3fe4b49,F Hand,,Right-arm fast-medium,pace,middle_order
+e6082b10,BP Adapaka,,Right-arm spin,spin,middle_order
+e7db2a56,CM Mbebe,,Right-arm fast-medium,pace,middle_order
+e8550df5,Zahidullah Kamal,,None,none,middle_order
+ee3bfb9b,SR Rocket,,Right-arm fast-medium,pace,middle_order
+ee8f1a6d,Azam Khan,,None,none,middle_order
+ef9acbcc,C Esterhuizen,,None,none,middle_order
+f0f20cf8,Ibrahim Kursad Dalyan,,Right-arm fast-medium,pace,middle_order
+f7b2cbe8,C Viljoen,,Right-arm fast-medium,pace,middle_order
+f8035c2a,BDH Stevens,,Right-arm fast-medium,pace,middle_order
+fd9f43bb,SM Solia,,None,none,opener
+024fe464,PD McGlashan,,None,none,middle_order
+0996f198,Luka Woods,,Right-arm spin,spin,opener
+126f1e28,R Nath,,None,none,middle_order
+19b4fa25,Zain Muzaffar,,Right-arm fast-medium,pace,middle_order
+1a3295a1,Joe Wilson,,Right-arm spin,spin,middle_order
+1a710f40,Ali Rasool,,Right-arm fast-medium,pace,middle_order
+1ac8edcf,J Pickering,,None,none,wk
+1c5c65d6,S Jele,,None,none,middle_order
+22072cab,C De Freitas,,None,none,opener
+23f94c02,J Drysdale,,Right-arm fast-medium,pace,middle_order
+24ad97e7,BF Calitz,,None,none,middle_order
+2513b4fe,Kashif Siddique,,None,none,opener
+272d796e,BR Dunk,,None,none,wk
+2a00735b,Saran Aslam,,None,none,middle_order
+2df874e6,R Kumar,,Right-arm fast-medium,pace,middle_order
+2f28dc94,RAS Lakmal,,Right-arm fast-medium,pace,middle_order
+31803fac,Abu Hider,,Right-arm fast-medium,pace,middle_order
+32332eea,S Tharanga,,None,none,middle_order
+32a85e70,C Tchale,,Right-arm fast-medium,pace,middle_order
+3317dc7a,P Jayeshbhai Patel,,None,none,opener
+36101309,A Manepalli,,None,none,middle_order
+37137c8b,BV Vitori,,Right-arm fast-medium,pace,middle_order
+37753749,Shahid Mahmood,,Right-arm fast-medium,pace,middle_order
+384cebed,Abdul Majid,,Right-arm spin,spin,middle_order
+3b107df5,ME Leoela,,None,none,middle_order
+3bc18521,VF Bomnyuy,,None,none,middle_order
+3bf7c034,Sultan Ahmed,,None,none,wk
+3c370b92,Bosco Tuyizere,,None,none,middle_order
+3cb42681,OK Mohamed,,None,none,opener
+4175d211,SK Springer,,Right-arm fast-medium,pace,middle_order
+41eb66fd,Muhammad Younis,,None,none,opener
+430b7399,IP Swaney,,None,none,middle_order
+45df0e72,CJ Bowes,,None,none,opener
+4948a447,Farhad Reza,,Right-arm spin,spin,middle_order
+4b2d6789,TS Chisoro,,Right-arm fast-medium,pace,middle_order
+4e3fd330,S Kushretha,,Right-arm fast-medium,pace,middle_order
+502b2c81,XJ Doherty,,Right-arm fast-medium,pace,middle_order
+5038c022,Asad Mahmood,,None,none,middle_order
+514628bd,I Katzarski,,None,none,middle_order
+526e006d,Jay Odedra,,Right-arm spin,spin,middle_order
+53d0b0dc,A Kaul,,None,none,middle_order
+5485c999,P Dakainivanua,,Right-arm spin,spin,middle_order
+550c9b2c,O Duff,,Right-arm fast-medium,pace,middle_order
+5592153b,Kamran Wahid,,Right-arm fast-medium,pace,middle_order
+56e771ef,Rizwan Mahmood,,None,none,middle_order
+57888f3c,Muhammad Yasin,,None,none,opener
+5934e1b2,Y Konate,,None,none,middle_order
+5947220c,R Thapliyal,,Right-arm fast-medium,pace,middle_order
+62708dce,S Tabuisulu,,Right-arm fast-medium,pace,middle_order
+692d4cbe,M Gherasim,,None,none,middle_order
+69795fcd,MS Diakite,,None,none,middle_order
+69997d9d,S Sankar,,None,none,wk
+6d5bdc43,Nazril Rahman,,Right-arm spin,spin,middle_order
+6d6f52fc,Guido Angeletti,,Right-arm fast-medium,pace,opener
+6d9238ac,Serdar Burak Emir,,Right-arm fast-medium,pace,middle_order
+70ced7f2,Mohammad Aadil Alam,,Right-arm spin,spin,middle_order
+72c38d77,Rasheed Ali Mamadkhel,,None,none,middle_order
+740d29d5,Sai Hla Htwe,,Right-arm fast-medium,pace,middle_order
+745c3cbc,Adnan Mirza,,Right-arm spin,spin,opener
+7503149b,Nawazish Akhtar,,None,none,middle_order
+77eb2d60,MA Sherry,,None,none,middle_order
+780d1997,RK Kiseto,,Right-arm fast-medium,pace,middle_order
+7ccbb09f,Shahnawaz Dhani,,Right-arm fast-medium,pace,middle_order
+7d7ab238,MR Gillespie,,Right-arm fast-medium,pace,middle_order
+821a412e,FA Klokker,,None,none,wk
+82903f3a,A Gulati,,Right-arm fast-medium,pace,middle_order
+88fac705,TJ Draca,,Right-arm fast-medium,pace,middle_order
+8ad3d034,AB Mengoumou,,Right-arm spin,spin,middle_order
+8f1e023f,Sidhant Singh,,Right-arm spin,spin,middle_order
+91cd48e0,JF Smith,,None,none,middle_order
+927b34c9,S Pillai,,Right-arm fast-medium,pace,middle_order
+933b30c9,D Issiaka,,None,none,middle_order
+94238673,HK Bennett,,Right-arm fast-medium,pace,middle_order
+95382501,SN Swamy,,Right-arm spin,spin,middle_order
+97b9cb64,A Conteh,,Right-arm spin,spin,middle_order
+9ae09b37,QF Djakaridja,,Right-arm fast-medium,pace,middle_order
+9c48bdee,H Khuttan,,Right-arm spin,spin,middle_order
+a09323d8,AM Patel,,Right-arm fast-medium,pace,middle_order
+a127e6f5,Shenjian Zheng,,None,none,middle_order
+a354c917,NT Broom,,None,none,middle_order
+a56f4b65,PL Mommsen,,None,none,middle_order
+a6e5e144,Lovedeep Singh,,Right-arm fast-medium,pace,middle_order
+a76d4082,T Suri,,None,none,wk
+a92609f2,Muhammad Burhan,,Right-arm spin,spin,middle_order
+ad85a036,Vineet Shah,,None,none,middle_order
+af4c15c5,DV Macome,,Right-arm fast-medium,pace,middle_order
+b04e6811,S Pitabeddara,,Right-arm fast-medium,pace,middle_order
+b46b3d9b,Muhammad Siddiqui,,Right-arm fast-medium,pace,opener
+b5bd99da,Azhar Andani,,None,none,opener
+b76b2d25,Sachin Kumar,,Right-arm spin,spin,middle_order
+b929c3ae,Flynn Zahra,,None,none,wk
+bb5f73de,Mohammad Khan Rafah,,Right-arm fast-medium,pace,middle_order
+c251b048,Luo Shilin,,Right-arm spin,spin,middle_order
+c27518d2,Ziaur Rahman,,Right-arm spin,spin,middle_order
+c311564c,Ibrahim Jabarkhel,,Right-arm spin,spin,middle_order
+c7aae1f0,M Kadyan,,Right-arm fast-medium,pace,middle_order
+c872d657,DV Devjani Mutreja,,Right-arm spin,spin,middle_order
+cc65e4a4,Arsalan Arif,,None,none,middle_order
+ced0ec25,Ghulam Shabber,,None,none,middle_order
+cf17c429,Avi Dixit,,Right-arm spin,spin,middle_order
+d0178c53,S Kubheka,,None,none,middle_order
+d981a1de,J Jojo,,Right-arm fast-medium,pace,middle_order
+d9ba93c0,RV Nascimento,,Right-arm fast-medium,pace,middle_order
+dadb9703,B Mavuta,,Right-arm spin,spin,middle_order
+df3947f4,Muhammad Murad,,Right-arm fast-medium,pace,middle_order
+e401f8a5,Mayank Nagayach,,Right-arm spin,spin,middle_order
+e8c00c13,JDA Richardson,,None,none,middle_order
+e8cfd743,KMA Aziz,,Right-arm fast-medium,pace,middle_order
+ebb74564,A Simelane,,Right-arm fast-medium,pace,middle_order
+f27f89e8,AR White,,None,none,middle_order
+f4a2d087,Bukhar Illikkal,,Right-arm spin,spin,middle_order
+f5821615,JS Patel,,Right-arm fast-medium,pace,middle_order
+f76d7466,JN Malan,,None,none,opener
+fccc2d5a,Usman Arif (2),,Right-arm fast-medium,pace,middle_order
+fd34bcb0,M Machado,,None,none,middle_order
+017faef2,Z Groenewald,,Right-arm fast-medium,pace,middle_order
+026e1314,Ali Yalmaz,,Right-arm fast-medium,pace,middle_order
+02e83ac5,Naeem Islam,,Right-arm spin,spin,middle_order
+03521fd3,HM Nicholls,,None,none,middle_order
+03a83c50,V Viyaskanth,,Right-arm spin,spin,middle_order
+03adc956,DB Lakhani,,None,none,middle_order
+03b9ec54,E Packard,,Right-arm fast-medium,pace,middle_order
+06b766f4,R Francis,,Right-arm fast-medium,pace,middle_order
+096601c5,DKJ Claude,,Right-arm fast-medium,pace,middle_order
+0a92f0e2,Ismail Kara,,Right-arm fast-medium,pace,opener
+10885753,V Dhaniram,,Right-arm fast-medium,pace,middle_order
+118b0a7c,Aziz Sualley,,Right-arm spin,spin,middle_order
+11c35bf1,O Sam Arthur,,Right-arm fast-medium,pace,middle_order
+1200550f,MJ Prior,,None,none,wk
+1339f52a,M Fontaine,,None,none,middle_order
+15fe1668,O Casasola,,None,none,opener
+17a4ff00,Inshaf Farook,,Right-arm fast-medium,pace,middle_order
+17f507e7,MA Algi,,Right-arm fast-medium,pace,middle_order
+1c8ada57,T Ritawa,,Right-arm fast-medium,pace,middle_order
+1f7adc8a,Arafat Sunny,,Right-arm fast-medium,pace,middle_order
+20b90232,Muhammad Akram,,Right-arm fast-medium,pace,middle_order
+23eedcd3,Shahbaz Badar,,None,none,wk
+26b6a4e9,SL Verma,,None,none,middle_order
+2c89dbf9,Zeeshan Ali (3),,Right-arm fast-medium,pace,middle_order
+3094606e,AJ Prajapati,,Right-arm fast-medium,pace,middle_order
+30a307d3,J Baleicikoibia,,None,none,middle_order
+34b332d3,DC Drakes,,Right-arm fast-medium,pace,middle_order
+3a200eb2,MC Alex,,Right-arm fast-medium,pace,middle_order
+3b2ca392,Shunan Ali,,Right-arm spin,spin,middle_order
+3c6b4b2b,Aftab Hussain,,Right-arm spin,spin,middle_order
+3ddd957f,OSB Tilley,,None,none,middle_order
+4025c262,PJ van Biljon,,None,none,middle_order
+40ff8e58,LA Goncalves,,Right-arm fast-medium,pace,middle_order
+423d2b12,S Shailesh,,Right-arm fast-medium,pace,middle_order
+4286e899,Syed Aqeel Israr,,Right-arm fast-medium,pace,middle_order
+449d4f17,Iftikhar Kankhel,,Right-arm fast-medium,pace,middle_order
+44f5a3e4,Mohamed Mahfooz,,Right-arm spin,spin,middle_order
+49235be5,Gurpratap Singh,,Right-arm fast-medium,pace,opener
+4a70ca45,Ashish Bam,,None,none,middle_order
+4a78f962,V Zanko,,None,none,middle_order
+4b167ede,AWJ Auguste,,None,none,middle_order
+4c49c917,Naeem Gull,,None,none,middle_order
+4c72b407,Ahsan Khan,,Right-arm fast-medium,pace,middle_order
+4d3097d8,GJ Hopkins,,None,none,wk
+4e1b7998,Chare Smith,,Right-arm fast-medium,pace,middle_order
+4f7279a4,Raza Hasan,,Right-arm fast-medium,pace,middle_order
+50250426,Asad Shafiq,,None,none,middle_order
+52980a48,TN de Grooth,,None,none,middle_order
+53bc7b84,Aftab Ahmed,,None,none,middle_order
+548d4188,KS Airee,,Right-arm fast-medium,pace,middle_order
+54909313,Sajid Khan (2),,Right-arm spin,spin,middle_order
+56a94565,Karan Singh,,Right-arm fast-medium,pace,middle_order
+56f53516,DAP Darrell,,None,none,middle_order
+58a7f842,Baz Aybui,,Right-arm spin,spin,middle_order
+5a4c12ab,Sohag Gazi,,Right-arm fast-medium,pace,middle_order
+5bdeeed4,Shivam Sharma (3),,Right-arm spin,spin,middle_order
+5d38476c,Saqib Zulfiqar,,Right-arm spin,spin,middle_order
+5da43a10,R Sekaran,,None,none,wk
+5e72608f,KY Wilfried,,Right-arm fast-medium,pace,opener
+5eb51b97,V Sukumaran,,None,none,middle_order
+5f25b104,Sheikh Rasik,,Right-arm fast-medium,pace,middle_order
+65122d56,K Christie,,Right-arm fast-medium,pace,middle_order
+6575e3bc,Nazmul Islam,,Right-arm fast-medium,pace,middle_order
+67d0ca6d,R Lungu,,Right-arm spin,spin,middle_order
+67e21230,E Kasaija,,Right-arm fast-medium,pace,middle_order
+6a091f62,SJ Patel,,Right-arm fast-medium,pace,middle_order
+725c73f2,H Rashid,,Right-arm spin,spin,middle_order
+72ae14d0,Zeeshan Goraya,,Right-arm fast-medium,pace,middle_order
+77e321db,Aditya Panwar,,Right-arm fast-medium,pace,middle_order
+7990dc16,Muhammet Bicer,,None,none,middle_order
+7a27bee5,Parvindar Kumar,,Right-arm fast-medium,pace,middle_order
+80b92515,Harry Johnson,,Right-arm fast-medium,pace,middle_order
+835a58da,NA Karnik,,Right-arm fast-medium,pace,middle_order
+8361e524,SSB Magala,,Right-arm fast-medium,pace,middle_order
+87e87dd2,P Nedeljkovic,,Right-arm fast-medium,pace,middle_order
+8a28c5d4,Nadeem Khan (2),,Right-arm spin,spin,middle_order
+8a9e3cd0,C Forbes,,None,none,opener
+8bd614b2,Rony Talukdar,,None,none,opener
+8cc37805,Kaushal Kumar,,None,none,opener
+8f8d30be,S Ashwathnarayana,,None,none,middle_order
+909d9fac,Javed Maroofkhail,,None,none,middle_order
+90eac542,J Chialoufas,,None,none,middle_order
+90f9aedf,RGA Amah,,None,none,middle_order
+91ae10e1,SC de Oliveira,,Right-arm fast-medium,pace,middle_order
+93c8799e,N Acawei,,None,none,opener
+94eac556,CJ McKay,,Right-arm fast-medium,pace,middle_order
+99926083,Nasibullah Arab,,None,none,opener
+9d1f42c6,Ashfaq Ahmed,,None,none,opener
+a02b9f81,SM Tupou,,Right-arm fast-medium,pace,middle_order
+a2ec22d2,A Mutreja,,None,none,middle_order
+a9ee404e,Bakhtiar Tahiri,,Right-arm spin,spin,middle_order
+ad37baac,Tejwinder Singh,,Right-arm fast-medium,pace,middle_order
+b1a4226c,CV Ranasinghe,,Right-arm fast-medium,pace,middle_order
+b2431c60,Sheraz Sirwari,,Right-arm fast-medium,pace,middle_order
+b504e8b8,P Hatchman,,None,none,middle_order
+b6924e3f,RJ Ainsworth,,None,none,middle_order
+b8fe81be,Ali Hussain,,Right-arm spin,spin,middle_order
+baf3cf01,I Uboh,,Right-arm spin,spin,middle_order
+c1077ba3,Pratis GC,,Right-arm fast-medium,pace,middle_order
+c4ff0618,H Patel,,None,none,opener
+c6614fc0,DNA Ankrah,,Right-arm fast-medium,pace,middle_order
+c810b349,JAD Lawrenson,,None,none,middle_order
+c821e504,Bipin Kumar,,Right-arm fast-medium,pace,middle_order
+c85bea6b,Yogev Nagavkar,,None,none,opener
+c9c356e2,P Florin,,Right-arm fast-medium,pace,middle_order
+ca72ea31,SJ Hughes-Pinan,,Right-arm spin,spin,middle_order
+cae17490,Ali Hasan,,Right-arm fast-medium,pace,middle_order
+cc18ba92,PS Airee,,None,none,opener
+cc550389,B Keganne,,Right-arm spin,spin,middle_order
+cd3d4e8c,Brima Ansumana,,None,none,middle_order
+cdd9fa95,Shahab Alam,,Right-arm spin,spin,middle_order
+d0e2e8ea,H Niaz,,None,none,opener
+d1317833,A Oxley,,None,none,opener
+d3a1c63d,T de Zorzi,,None,none,opener
+d6f139ee,Vamshi Reddy,,Right-arm fast-medium,pace,opener
+da09ca26,Breeze Ahir,,None,none,opener
+da4a1e46,M Spoors,,None,none,opener
+dad64776,MV Matsau,,Right-arm fast-medium,pace,middle_order
+dd968a7b,Naveena Shetty,,None,none,middle_order
+e4ad57ea,Ahmad Khalid Ahmadzai,,Right-arm spin,spin,middle_order
+e4f6147b,N Advani,,Right-arm spin,spin,middle_order
+e7458e4b,Muhammad Kashif,,Right-arm fast-medium,pace,middle_order
+efbd35a9,LA Musiani,,None,none,opener
+f4d1184a,Kulwinderjeet Singh,,None,none,opener
+f55c526f,T Maruma,,None,none,middle_order
+f7bf6004,C Webster,,None,none,middle_order
+f8ce577b,Aminul Islam Biplob,,Right-arm spin,spin,middle_order
+fb266d70,Sageer Ahmad,,Right-arm fast-medium,pace,opener
+fb68e13e,TV Badri Narayanan,,None,none,opener
+fcd92ab0,Nooruddin Mujadady,,Right-arm fast-medium,pace,middle_order
+fd201eb4,Shahzaib Hasan,,None,none,opener
+fd94c29f,L Bonner,,Right-arm fast-medium,pace,opener
+fdee4a01,Shoaib Khan (2),,None,none,middle_order
+0226b73a,Imran Haider,,Right-arm spin,spin,middle_order
+02789d88,Shamsur Rahman,,None,none,opener
+039cabd9,TS Waqavakatoga,,Right-arm fast-medium,pace,middle_order
+041db176,B Botcha,,None,none,middle_order
+0daf3ffc,P Bhart,,Right-arm spin,spin,middle_order
+0ec2277a,H Jangariya,,None,none,wk
+123ab754,Syed Faizan Tahir,,None,none,middle_order
+16fa34cf,D Marsic,,None,none,opener
+1c4161b3,Bilal Safdar,,Right-arm spin,spin,middle_order
+1cad1601,K Sathish,,Right-arm spin,spin,opener
+1ed476fe,Umar Nawaz (2),,None,none,opener
+201facae,N Mokoena,,Right-arm fast-medium,pace,middle_order
+214cf493,KB Ahir,,Right-arm fast-medium,pace,middle_order
+21526a38,E Jabarkhel,,Right-arm fast-medium,pace,middle_order
+218d4d78,MT Renshaw,,None,none,middle_order
+21e5f325,TA Blundell,,None,none,opener
+22bdbba3,M Bhatia,,None,none,opener
+24c1844e,S Chaudhary,,Right-arm fast-medium,pace,middle_order
+25550d06,GI Hume,,Right-arm fast-medium,pace,middle_order
+27159c6a,RM Haq,,Right-arm spin,spin,middle_order
+2764133a,L Vincent,,None,none,opener
+28496266,CT Mumba,,Right-arm fast-medium,pace,middle_order
+29663fda,HL Harji,,Right-arm fast-medium,pace,middle_order
+2c8d5886,David Demba,,Right-arm spin,spin,middle_order
+2d7b09ce,BJ Lazarus,,None,none,opener
+3377f988,Y Jasti,,Right-arm fast-medium,pace,middle_order
+33e59f48,Ashar Abbas,,None,none,middle_order
+3559290a,E Ul Haq,,None,none,opener
+3847f098,Saqib Anwar,,Right-arm fast-medium,pace,middle_order
+38702fb5,I Kamara,,Right-arm fast-medium,pace,middle_order
+3bc56bd6,CJ Delany,,None,none,middle_order
+4040951f,S Crowie,,Right-arm spin,spin,opener
+44c69e2b,S Vijayakumar,,Right-arm spin,spin,middle_order
+479da8f9,JW Chilia,,Right-arm fast-medium,pace,middle_order
+4d21a67a,WSLK Narayana,,Right-arm spin,spin,opener
+4e7d882f,A Beresford-Peirse,,Right-arm fast-medium,pace,middle_order
+58431ca0,MADI Hemantha,,Right-arm spin,spin,middle_order
+591cf573,P Madhukar,,Right-arm spin,spin,middle_order
+5bdf2343,Amir Butt,,Right-arm fast-medium,pace,middle_order
+5c57229d,Muhammad Fahim,,Right-arm fast-medium,pace,middle_order
+5e67d4e0,Imran Yousaf,,Right-arm spin,spin,middle_order
+6264d645,CP Turkich,,None,none,opener
+63bff7f9,SM Harwood,,Right-arm fast-medium,pace,middle_order
+63f306ac,Mudassir Iqbal,,Right-arm fast-medium,pace,middle_order
+67ae5a56,Aslam Mohammad,,Right-arm fast-medium,pace,opener
+6a685375,JB Reva,,Right-arm spin,spin,middle_order
+797f52cc,AAhan Achar,,Right-arm fast-medium,pace,middle_order
+79a29279,Ida Bagus Nara,,Right-arm spin,spin,middle_order
+7a7bc7a4,Vasmiakram Chand,,None,none,opener
+7b0ea09e,Raja Shoaib,,None,none,opener
+7b2b4e29,C Musemez,,None,none,wk
+7bbeac6d,GH O'Brien,,Right-arm fast-medium,pace,middle_order
+7ec9711d,P Subrayen,,Right-arm spin,spin,middle_order
+8160713d,AW Hawkins-Kay,,Right-arm fast-medium,pace,middle_order
+832b77c6,DKD Warnakulasuriya,,Right-arm spin,spin,middle_order
+86ea6123,Mohamed Coulibaly,,None,none,opener
+871cf744,Deng Jinqi,,Right-arm spin,spin,middle_order
+87c93848,Wei Guo Lei,,None,none,opener
+884905a1,S Heath,,None,none,wk
+8eb7c5a6,L Berthe,,None,none,middle_order
+90a8dfec,P Abanda,,None,none,middle_order
+96013995,DJ Turkich,,Right-arm spin,spin,middle_order
+9865ed99,Asif Bevinje,,Right-arm fast-medium,pace,middle_order
+98c13758,PEA Karunarathna,,Right-arm fast-medium,pace,middle_order
+993281c2,Muhammad Naeem (3),,None,none,middle_order
+9ac1dc9f,Qadeer Ahmed,,Right-arm fast-medium,pace,middle_order
+9ac70727,Sohel Patel,,Right-arm spin,spin,middle_order
+9c9f8dbc,H Davids,,None,none,opener
+9cf15e95,Boio Ray,,None,none,middle_order
+9f9b903e,TK Musakanda,,None,none,middle_order
+a03ee6e1,Zhuang Zelin,,None,none,middle_order
+a3b9191a,PD Hennessy,,None,none,opener
+a3bfec5d,SR Clark,,Right-arm spin,spin,middle_order
+a5e1e2d4,Muhammad Soban,,Right-arm spin,spin,middle_order
+ab54f9e7,J Jarvis,,Right-arm fast-medium,pace,middle_order
+b3179e21,CB Ondoa,,None,none,middle_order
+b9d8abd3,Vishal Sharma (2),,None,none,middle_order
+bf50e8de,Aslam Bera,,Right-arm fast-medium,pace,middle_order
+c391d077,L Nyarko,,Right-arm fast-medium,pace,middle_order
+c5445834,S Stanikzay,,Right-arm spin,spin,middle_order
+c593fbb3,Anas Baig,,None,none,opener
+c83c594d,M Cope,,Right-arm spin,spin,middle_order
+cc62ec8a,Ngawang Thinley,,Right-arm spin,spin,middle_order
+ce9ce42f,Muhammad Amin,,None,none,opener
+ce9ee68f,DK Dahyabhai Ahir,,Right-arm spin,spin,middle_order
+d482c8b8,Musawar Shah,,Right-arm fast-medium,pace,middle_order
+dcc76384,IC Simao,,Right-arm fast-medium,pace,middle_order
+de896b79,DF Jacobs,,None,none,opener
+e204b898,Syed Maisam Ali,,Right-arm spin,spin,middle_order
+e27cff77,A Khan,,Right-arm fast-medium,pace,middle_order
+e4bc45e0,T Brown,,Right-arm spin,spin,middle_order
+e901d179,Musa Khan Ahmadzai,,Right-arm fast-medium,pace,middle_order
+ea3ffd1b,NO Miller,,Right-arm spin,spin,middle_order
+ec5160d7,J Broad,,Right-arm fast-medium,pace,opener
+ecdfdd3c,C Bogdanos,,None,none,middle_order
+f1e7f97c,Ziaurahman Shinwari,,Right-arm fast-medium,pace,middle_order
+f3e65a4b,E Ndubudem,,Right-arm spin,spin,middle_order
+f43dcdc1,Gurpreet Singh (2),,Right-arm fast-medium,pace,middle_order
+f456ad17,RR Naik,,None,none,middle_order
+f8648b9b,R Goodwin,,None,none,opener
+f8bd71c9,Atif Kamal,,Right-arm fast-medium,pace,middle_order
+f8dcfe4e,JK Mukhiya,,Right-arm fast-medium,pace,middle_order
+fb27d38c,S Waqas Ahmed,,Right-arm spin,spin,middle_order
+ff1e08eb,Azam Khalil,,Right-arm fast-medium,pace,middle_order
+ff92e604,G Schachat,,None,none,middle_order
+00d69fa4,SO Tikolo,,Right-arm fast-medium,pace,opener
+01127aa9,J Buchanan,,Right-arm spin,spin,middle_order
+027662be,J Evans,,Right-arm fast-medium,pace,middle_order
+086f5984,Junaid Khan,,Right-arm fast-medium,pace,middle_order
+08df0bd3,A Rangaswamy,,Right-arm fast-medium,pace,middle_order
+094ebfb6,R Avery,,Right-arm spin,spin,middle_order
+099135ad,Aryan Lakra,,None,none,middle_order
+09e5baeb,GF Cardos,,None,none,middle_order
+1786a21b,BJ Curran,,None,none,opener
+1c790f4f,Rumman Raees,,Right-arm fast-medium,pace,middle_order
+1e78c51c,J Sebanja,,Right-arm fast-medium,pace,middle_order
+2237eb05,Bilal Ahmad Mir,,Right-arm fast-medium,pace,middle_order
+251eb801,Sinan Khan,,Right-arm fast-medium,pace,middle_order
+25bc2d36,N Pathan,,None,none,middle_order
+28c7d721,S Bhari,,Right-arm spin,spin,middle_order
+2dcad6fa,Surinder Singh,,Right-arm fast-medium,pace,middle_order
+33155d1b,IR Bell,,None,none,opener
+356bf068,Shamsullah Ehsan,,None,none,opener
+3847ec84,JI de Villiers,,Right-arm spin,spin,middle_order
+3b282e51,Bashir Shah,,Right-arm fast-medium,pace,middle_order
+3ee0050f,PM Liyanagamage,,Right-arm fast-medium,pace,middle_order
+3f05c34d,Raihan Hossain,,None,none,middle_order
+407d13cc,Ashiqullah Said,,Right-arm fast-medium,pace,middle_order
+462d7c62,D Paterson,,Right-arm fast-medium,pace,middle_order
+492ff0c2,R Mondol,,Right-arm fast-medium,pace,middle_order
+4a0a532f,O Isiyaku,,Right-arm fast-medium,pace,middle_order
+4fc115af,RJ Pierre,,Right-arm fast-medium,pace,middle_order
+530b20e3,JRMVB Sanjaya,,Right-arm fast-medium,pace,middle_order
+55e6c23c,Mustafa Balkis,,None,none,middle_order
+5992c2ba,J Guatam,,None,none,opener
+5cdf8304,JD Davies,,Right-arm fast-medium,pace,middle_order
+5ffb535d,Suhail Sattar,,Right-arm fast-medium,pace,middle_order
+656fc15b,Jobayer Hossen,,Right-arm fast-medium,pace,middle_order
+6969d364,Maidul Islam,,None,none,middle_order
+69c994e4,SHA Rance,,Right-arm fast-medium,pace,middle_order
+6a11facf,Dhananjay Rao,,Right-arm fast-medium,pace,middle_order
+709525fc,J Vijay,,None,none,opener
+71b7b75a,Asghar Ali Khan,,None,none,middle_order
+72918338,AHT Donald,,None,none,opener
+740a5b6d,Arif Ullah,,Right-arm fast-medium,pace,middle_order
+755819f4,Zafer Durmaz,,Right-arm spin,spin,middle_order
+75657526,Patrick Nou,,None,none,middle_order
+7662cf7a,Bilawal Bhatti,,Right-arm fast-medium,pace,middle_order
+77bedcce,Hadisullah Tarakhel,,Right-arm fast-medium,pace,opener
+78a3ae4b,ZXM Vukusic,,Right-arm fast-medium,pace,middle_order
+79c2f9bf,J Madan,,Right-arm fast-medium,pace,middle_order
+7a5f232a,JA Burns,,None,none,middle_order
+7b953689,MP Kuhnemann,,Right-arm fast-medium,pace,middle_order
+8399a7af,R Dhakal,,Right-arm fast-medium,pace,middle_order
+84624717,Dhanush Ganesh,,Right-arm fast-medium,pace,middle_order
+85ba5659,C Bisson,,None,none,opener
+85dcc96d,N Wijesekera,,None,none,middle_order
+86b4bf88,MJ Swepson,,Right-arm spin,spin,middle_order
+88228580,MMR Obili,,Right-arm fast-medium,pace,middle_order
+8a5a8cf0,SM Warnakulasuriya,,Right-arm fast-medium,pace,middle_order
+8c3cbee9,Imran Ahmed Kaneez,,Right-arm fast-medium,pace,middle_order
+8c7b9bfc,Mohamed Ishmath,,Right-arm fast-medium,pace,middle_order
+8c7d6cbe,MW Machan,,Right-arm fast-medium,pace,middle_order
+8ca63417,MY Bawa,,Right-arm fast-medium,pace,opener
+8d913205,Vishaul Singh,,None,none,opener
+8da9a284,E Solomon,,None,none,opener
+95c434f7,GDR Eranga,,Right-arm fast-medium,pace,middle_order
+9bb259b4,Ashraful Shuvo,,Right-arm fast-medium,pace,middle_order
+9dc8bc5c,Ibrar Ahmad (2),,Right-arm fast-medium,pace,middle_order
+9e76cdb3,Ansh Patel,,Right-arm spin,spin,middle_order
+a06c81fd,M Bhaiji,,None,none,middle_order
+a17a9548,H Satheedevi,,Right-arm fast-medium,pace,middle_order
+a20e61b2,Shadreck Malama,,None,none,middle_order
+a6bab2a9,K Gore,,Right-arm fast-medium,pace,middle_order
+a7a6c1c2,AR Odedara,,None,none,opener
+aa86d9d4,Shahnawaz Patel,,None,none,middle_order
+ad05692c,Sami Ullah,,Right-arm fast-medium,pace,middle_order
+adb629f6,AL Kerai,,None,none,middle_order
+b743f01b,Syed Rasel,,Right-arm fast-medium,pace,middle_order
+b8f10b60,HJ Jordaan,,None,none,middle_order
+b9fd3959,Iqbal Hussain,,Right-arm fast-medium,pace,middle_order
+c4ab9b94,Abdullah Rana,,Right-arm fast-medium,pace,middle_order
+c57a486f,Khalid Niazi,,Right-arm spin,spin,middle_order
+cc6b0cda,Kalhan Challu,,None,none,middle_order
+cda3625c,D Rawat,,Right-arm spin,spin,opener
+d09615c8,Mansoor Shah,,Right-arm fast-medium,pace,middle_order
+d1f14716,Yahya Suhail,,None,none,opener
+d22287a8,KA Bazil,,Right-arm spin,spin,middle_order
+d376bbaa,Adnan Ilyas,,None,none,middle_order
+d424d06a,Nitesh Hooda,,Right-arm fast-medium,pace,middle_order
+d4bebd88,Rahat Kazi,,None,none,opener
+d516a95f,NSK Mehta,,Right-arm spin,spin,middle_order
+d73891ad,PK Mohanarangam,,Right-arm spin,spin,middle_order
+ded9ff1e,JNT Seales,,Right-arm fast-medium,pace,middle_order
+e0a2f58e,B van Zyl,,Right-arm fast-medium,pace,middle_order
+e1c92333,G Chaturvedi,,None,none,opener
+e1fe58ad,S Chilemanya,,None,none,opener
+e38e240a,NT Rajendran,,Right-arm spin,spin,middle_order
+e6b3c3cc,Parveen Kumar (2),,Right-arm spin,spin,middle_order
+e82543d5,M Vandrasi,,Right-arm spin,spin,middle_order
+e87c009a,A Gasteratos,,None,none,middle_order
+e94d1dcd,Usman Tariq,,Right-arm spin,spin,middle_order
+ed524599,RA Abolarin,,Right-arm fast-medium,pace,middle_order
+edc950ce,Sajid Khan Afridi,,Right-arm fast-medium,pace,opener
+f97e4db3,D Dewald,,Right-arm spin,spin,middle_order
+fd1041d2,Rudolph Fox,,Right-arm spin,spin,middle_order
+fed92736,P Bosnjak,,None,none,middle_order
+0f9c9d1d,DC Delany,,Right-arm spin,spin,middle_order
+11406bad,Mohammad Asaduzzaman,,Right-arm spin,spin,middle_order
+28392e11,Zaman Khan,,Right-arm fast-medium,pace,middle_order
+2c13defe,TM Odoyo,,Right-arm fast-medium,pace,middle_order
+2d8aae2f,SP Gauchan,,Right-arm fast-medium,pace,middle_order
+3465e307,R Athapaththu,,Right-arm fast-medium,pace,middle_order
+39f0b039,Baljit Singh,,Right-arm fast-medium,pace,middle_order
+3abe1ef6,A Ndlovu,,Right-arm fast-medium,pace,middle_order
+3cf5a041,VN Veetil,,Right-arm spin,spin,middle_order
+51a60c16,CJ Boyce,,Right-arm spin,spin,middle_order
+52c952d9,T Sangha,,Right-arm spin,spin,middle_order
+57618587,G Newton,,Right-arm fast-medium,pace,middle_order
+5a42db78,Abdullah Jasat,,Right-arm fast-medium,pace,middle_order
+5be810ba,MD Dai,,Right-arm spin,spin,middle_order
+679af2e2,Salman Nazar,,Right-arm spin,spin,middle_order
+6876264c,Santiago Duggan,,Right-arm fast-medium,pace,middle_order
+68f500c8,Z Hoque,,Right-arm fast-medium,pace,middle_order
+7839bf3a,HS Baidwan,,Right-arm fast-medium,pace,middle_order
+7a80ddf2,D Bishoo,,Right-arm spin,spin,middle_order
+7fc8bb18,M Faheem,,Right-arm fast-medium,pace,middle_order
+823a57a9,S di Bartolomeo,,Right-arm spin,spin,middle_order
+8c2aa0f9,PKD Chase,,Right-arm fast-medium,pace,middle_order
+943ca0cd,NT Nyamhuri,,Right-arm fast-medium,pace,middle_order
+95fcbfb7,TK Patel,,Right-arm spin,spin,middle_order
+98614193,IKO Aboagye,,Right-arm spin,spin,middle_order
+98dae38e,TK Lal,,Right-arm fast-medium,pace,middle_order
+a323465c,RR Joshi,,Right-arm fast-medium,pace,middle_order
+a628a5c8,D Wabwire,,Right-arm fast-medium,pace,middle_order
+a6881817,K Venkatraman,,Right-arm fast-medium,pace,middle_order
+a945bb28,T Muzarabani,,Right-arm fast-medium,pace,middle_order
+af98bf5b,Ammar Khalid,,Right-arm fast-medium,pace,middle_order
+b68b1633,P Vekaria,,Right-arm fast-medium,pace,middle_order
+d094e7d1,Abdur Rehman,,Right-arm spin,spin,middle_order
+d6d2ac95,Shubhang Sharma,,Right-arm spin,spin,middle_order
+f16953c5,Sareer Shah,,Right-arm fast-medium,pace,middle_order
+f96933f0,Izatullah Dawlatzai,,Right-arm fast-medium,pace,middle_order
+fa4f5a0b,Ali Sheikh,,Right-arm spin,spin,middle_order
+fbd4f01f,AY Patel,,Right-arm fast-medium,pace,middle_order
+05e0fab5,CS Martin,,Right-arm fast-medium,pace,middle_order
+068c47d2,JJ Davidson,,Right-arm fast-medium,pace,middle_order
+13a1dc01,P Stroud,,Right-arm spin,spin,middle_order
+19708692,MW Parkinson,,Right-arm spin,spin,middle_order
+397f4d3a,BM Wheeler,,Right-arm fast-medium,pace,middle_order
+3a0f6df2,Zulfiqar Babar,,Right-arm fast-medium,pace,middle_order
+5b8fffb4,GD Drummond,,Right-arm fast-medium,pace,middle_order
+5c124657,Irfan Ahmed,,Right-arm spin,spin,opener
+61da7440,D Mullen,,Right-arm fast-medium,pace,middle_order
+658c2e71,MGSM Fernando,,Right-arm spin,spin,middle_order
+681af475,M Ansari,,Right-arm fast-medium,pace,middle_order
+6f852c49,N Venables,,Right-arm spin,spin,middle_order
+730d2283,Saghir Khan,,Right-arm fast-medium,pace,middle_order
+7955eb15,RK Kleinveldt,,Right-arm fast-medium,pace,middle_order
+7bb926a7,Tamoor Sajjad,,Right-arm spin,spin,middle_order
+80cbcb34,D Hercules,,Right-arm fast-medium,pace,middle_order
+85ae67b2,Pramod Chilka,,Right-arm fast-medium,pace,middle_order
+874c2cb3,Sameer Othman,,Right-arm spin,spin,middle_order
+88ec1765,MFW Ara,,Right-arm fast-medium,pace,middle_order
+8955b928,S Dhakal,,Right-arm spin,spin,middle_order
+9d793590,E Gildenhuys,,Right-arm fast-medium,pace,middle_order
+a14b3bc0,Kawsar Khan,,Right-arm fast-medium,pace,middle_order
+a300e810,PRP Boissevain,,Right-arm spin,spin,middle_order
+a819f6c8,Zahid Zadran,,Right-arm fast-medium,pace,middle_order
+a9a4df9f,JO Ngoche,,Right-arm fast-medium,pace,middle_order
+b3ffd60f,P Gunathilake,,Right-arm spin,spin,middle_order
+d18b7f34,Fazil Rahman,,Right-arm fast-medium,pace,middle_order
+d77ddc9f,JQK Moala,,Right-arm fast-medium,pace,middle_order
+db767b89,TL Best,,Right-arm fast-medium,pace,middle_order
+e21ef7ec,Ronald Ebanks,,Right-arm spin,spin,middle_order
+e6d298e8,CD de Lange,,Right-arm spin,spin,middle_order
+1439e6b5,CM Carroll,,Right-arm fast-medium,pace,opener
+1f1b4c89,JC Tongue,,Right-arm fast-medium,pace,middle_order
+21fcad4e,JR Newton,,Right-arm fast-medium,pace,middle_order
+4167f30b,IG Holland,,Right-arm fast-medium,pace,middle_order
+5318ee68,Nahid Rana,Right-hand bat,Right-arm fast,pace,pace
+5e0bb751,Shagharai Sefat,,Right-arm fast-medium,pace,middle_order
+6dd8b88c,Usama Mir,,Right-arm spin,spin,middle_order
+a7a7a2d5,DJ Hall,,Right-arm spin,spin,middle_order
+ce7936a5,S Ravoka,,Right-arm fast-medium,pace,middle_order

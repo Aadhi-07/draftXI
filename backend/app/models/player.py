@@ -32,6 +32,8 @@ class Player(Base):
     bowling_type: Mapped[str | None] = mapped_column(String(16), nullable=True)
     primary_role: Mapped[str] = mapped_column(String(32), nullable=False, index=True)
     auction_role: Mapped[str | None] = mapped_column(String(32), nullable=True, index=True)
+    image_url: Mapped[str | None] = mapped_column(String(512), nullable=True)
+    player_category: Mapped[str | None] = mapped_column(String(64), nullable=True)
     metadata_source: Mapped[str] = mapped_column(
         String(64), nullable=False, default="cricsheet_inferred"
     )

@@ -10,6 +10,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
 from app.core.database import async_session_maker
+from app.core.player_profiles import enrich_player_payload
 from app.draft.auction_roles import (
     AUCTION_SET_ORDER,
     SET_LABELS,
@@ -697,6 +698,68 @@ class DraftRoomManager:
             return False
         return True
 
+    async def _serialize_picks(
+        self,
+        db: AsyncSession,
+        picks: list[DraftPick],
+        candidates: dict[uuid.UUID, DraftCandidate],
+    ) -> list[dict[str, Any]]:
+        if not picks:
+            return []
+        pids = list({pk.player_id for pk in picks})
+        players_map = {
+            p.id: p
+            for p in (await db.scalars(select(Player).where(Player.id.in_(pids)))).all()
+        }
+        ext_map = {
+            pid: eid
+            for pid, eid in (
+                await db.execute(
+                    select(PlayerExternalId.player_id, PlayerExternalId.external_id).where(
+                        PlayerExternalId.player_id.in_(pids),
+                        PlayerExternalId.source == "cricsheet",
+                    )
+                )
+            ).all()
+        }
+        out: list[dict[str, Any]] = []
+        for pk in picks:
+            cand = candidates.get(pk.player_id)
+            p_obj = players_map.get(pk.player_id)
+            base_name = cand.name if cand else (p_obj.name if p_obj else "Unknown")
+            base_role = cand.primary_role if cand else (p_obj.primary_role if p_obj else "unknown")
+            enr = enrich_player_payload(
+                cricsheet_id=ext_map.get(pk.player_id),
+                name=base_name,
+                country=p_obj.country if p_obj else None,
+                primary_role=base_role,
+                batting_hand=p_obj.batting_hand if p_obj else None,
+                bowling_style=p_obj.bowling_style if p_obj else None,
+                bowling_type=(p_obj.bowling_type if p_obj else None) or "none",
+                image_url=p_obj.image_url if p_obj else None,
+                player_category=p_obj.player_category if p_obj else None,
+                raw_stats=None,
+            )
+            out.append(
+                {
+                    "pick_number": pk.pick_number,
+                    "round_number": pk.round_number,
+                    "team_id": str(pk.team_id),
+                    "player_id": str(pk.player_id),
+                    "player_name": enr["name"],
+                    "primary_role": enr["primary_role"],
+                    "country": enr["country"],
+                    "batting_hand": enr["batting_hand"],
+                    "bowling_style": enr["bowling_style"],
+                    "image_url": enr["image_url"],
+                    "player_category": enr["player_category"],
+                    "primary_overall": cand.primary_overall if cand else 0,
+                    "price": pk.price,
+                    "is_auto_pick": pk.is_auto_pick,
+                }
+            )
+        return out
+
     async def serialize_state(self, db: AsyncSession, league_id: uuid.UUID) -> dict[str, Any]:
         league = await db.scalar(
             select(League)
@@ -779,6 +842,7 @@ class DraftRoomManager:
 
             nom_rating: PlayerRating | None = None
             nom_player_obj: Player | None = None
+            nom_enriched: dict[str, Any] | None = None
             if nom_cand is not None:
                 nom_player_obj = await db.get(Player, uuid.UUID(nom_cand.player_id))
                 nom_rating = await db.scalar(
@@ -787,16 +851,41 @@ class DraftRoomManager:
                         PlayerRating.player_id == uuid.UUID(nom_cand.player_id),
                     )
                 )
+                nom_cs_id = await db.scalar(
+                    select(PlayerExternalId.external_id).where(
+                        PlayerExternalId.player_id == uuid.UUID(nom_cand.player_id),
+                        PlayerExternalId.source == "cricsheet",
+                    )
+                )
+                nom_enriched = enrich_player_payload(
+                    cricsheet_id=nom_cs_id,
+                    name=nom_cand.name,
+                    country=(nom_player_obj.country if nom_player_obj else None)
+                    or ((nom_rating.raw_stats or {}).get("country") if nom_rating else None),
+                    primary_role=nom_cand.primary_role,
+                    batting_hand=nom_player_obj.batting_hand if nom_player_obj else None,
+                    bowling_style=nom_player_obj.bowling_style if nom_player_obj else None,
+                    bowling_type=(nom_rating.bowling_type if nom_rating else None)
+                    or (nom_player_obj.bowling_type if nom_player_obj else None)
+                    or "none",
+                    image_url=nom_player_obj.image_url if nom_player_obj else None,
+                    player_category=nom_player_obj.player_category if nom_player_obj else None,
+                    raw_stats=nom_rating.raw_stats if nom_rating else None,
+                )
 
             auction_payload = {
                 "phase": phase,
                 "nominator_team_id": auc.current_nominator_team_id,
                 "nominated_player": {
                     "player_id": nom_cand.player_id,
-                    "name": nom_cand.name,
-                    "country": (nom_player_obj.country if nom_player_obj else None)
-                    or ((nom_rating.raw_stats or {}).get("country") if nom_rating else None),
-                    "primary_role": nom_cand.primary_role,
+                    "name": nom_enriched["name"],
+                    "country": nom_enriched["country"],
+                    "primary_role": nom_enriched["primary_role"],
+                    "batting_hand": nom_enriched["batting_hand"],
+                    "bowling_style": nom_enriched["bowling_style"],
+                    "bowling_type": nom_enriched["bowling_type"],
+                    "image_url": nom_enriched["image_url"],
+                    "player_category": nom_enriched["player_category"],
                     "primary_overall": nom_cand.primary_overall,
                     "bat_power": nom_rating.bat_power if nom_rating else 50,
                     "bat_tempo": nom_rating.bat_tempo if nom_rating else 50,
@@ -807,9 +896,13 @@ class DraftRoomManager:
                     "bat_clutch": nom_rating.bat_clutch if nom_rating else 50,
                     "bowl_wicket_taking": nom_rating.bowl_wicket_taking if nom_rating else 50,
                     "bowl_control": nom_rating.bowl_control if nom_rating else 50,
+                    "bowl_powerplay": nom_rating.bowl_powerplay if nom_rating else 50,
+                    "bowl_death": nom_rating.bowl_death if nom_rating else 50,
                     "fielding": nom_rating.fielding if nom_rating else 50,
+                    "keeping": nom_rating.keeping if nom_rating else 0,
+                    "raw_stats": nom_enriched["raw_stats"],
                 }
-                if nom_cand
+                if nom_cand and nom_enriched
                 else None,
                 "current_bid": auc.current_bid,
                 "next_min_bid": auc.next_min_bid() if nom_cand else auc.min_bid,
@@ -891,26 +984,7 @@ class DraftRoomManager:
                 }
                 for t in teams
             ],
-            "picks": [
-                {
-                    "pick_number": pk.pick_number,
-                    "round_number": pk.round_number,
-                    "team_id": str(pk.team_id),
-                    "player_id": str(pk.player_id),
-                    "player_name": candidates[pk.player_id].name
-                    if pk.player_id in candidates
-                    else "Unknown",
-                    "primary_role": candidates[pk.player_id].primary_role
-                    if pk.player_id in candidates
-                    else "unknown",
-                    "primary_overall": candidates[pk.player_id].primary_overall
-                    if pk.player_id in candidates
-                    else 0,
-                    "price": pk.price,
-                    "is_auto_pick": pk.is_auto_pick,
-                }
-                for pk in picks
-            ],
+            "picks": await self._serialize_picks(db, picks, candidates),
             "chat": [
                 {
                     "id": str(c.id),

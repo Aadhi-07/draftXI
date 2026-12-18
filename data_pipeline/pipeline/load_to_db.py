@@ -68,6 +68,8 @@ def load_snapshot(
                 "bowling_type": str(row["bowling_type"]),
                 "primary_role": str(row["primary_role"]),
                 "auction_role": str(row["auction_role"]) if "auction_role" in row and pd.notna(row["auction_role"]) else None,
+                "image_url": str(row["image_url"]) if "image_url" in row and pd.notna(row["image_url"]) else None,
+                "player_category": str(row["player_category"]) if "player_category" in row and pd.notna(row["player_category"]) else None,
                 "metadata_source": str(row["metadata_source"]),
             }
             if pid is None:
@@ -94,8 +96,8 @@ def load_snapshot(
             conn.execute(
                 text(
                     """
-                    INSERT INTO players (id, name, country, batting_hand, bowling_style, bowling_type, primary_role, auction_role, metadata_source)
-                    VALUES (:id, :name, :country, :batting_hand, :bowling_style, :bowling_type, :primary_role, :auction_role, :metadata_source)
+                    INSERT INTO players (id, name, country, batting_hand, bowling_style, bowling_type, primary_role, auction_role, image_url, player_category, metadata_source)
+                    VALUES (:id, :name, :country, :batting_hand, :bowling_style, :bowling_type, :primary_role, :auction_role, :image_url, :player_category, :metadata_source)
                     """
                 ),
                 new_players,
@@ -123,6 +125,8 @@ def load_snapshot(
                         bowling_type = :bowling_type,
                         primary_role = :primary_role,
                         auction_role = COALESCE(:auction_role, auction_role),
+                        image_url = COALESCE(:image_url, image_url),
+                        player_category = COALESCE(:player_category, player_category),
                         metadata_source = :metadata_source
                     WHERE id = :id
                     """
