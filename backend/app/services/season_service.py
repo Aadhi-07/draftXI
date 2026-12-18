@@ -233,7 +233,8 @@ async def start_season(
     lock_mins = int(rules.get("lineup_lock_minutes", 30))
 
     for rnd, home_id, away_id in pairings:
-        sched_at = now + timedelta(minutes=max(rnd * 2, lock_mins + rnd * 2))
+        open_window_mins = max(15, rnd * 10)
+        sched_at = now + timedelta(minutes=lock_mins + open_window_mins)
         db.add(
             Fixture(
                 season_id=season.id,
