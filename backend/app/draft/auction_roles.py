@@ -442,7 +442,7 @@ def build_league_auction_pool(
         slots = int(slots_map.get(set_role, 0))
         if slots <= 0:
             continue
-        target_size = (multiplier * slots + extra_buf) * num_managers
+        target_size = math.ceil(multiplier * slots * num_managers)
         chosen = []
         for factor in relaxations:
             active_min = int(min_active * factor) if factor > 0 else 1
