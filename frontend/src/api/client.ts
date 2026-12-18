@@ -425,10 +425,31 @@ async function request<T>(
     headers["Authorization"] = `Bearer ${token}`;
   }
 
-  const res = await fetch(`${API_URL}${path}`, { ...options, headers });
+  let res: Response;
+  try {
+    res = await fetch(`${API_URL}${path}`, { ...options, headers });
+  } catch (err) {
+    throw new Error(
+      err instanceof Error ? `${err.message} (${path})` : `Network error (${path})`
+    );
+  }
   if (!res.ok) {
-    const body = await res.json().catch(() => ({}));
-    throw new Error(body.detail || `Request failed (${res.status})`);
+    const rawText = await res.text().catch(() => "");
+    let detailMsg = "";
+    try {
+      const parsed = rawText ? JSON.parse(rawText) : {};
+      const d = parsed?.detail;
+      if (typeof d === "string") {
+        detailMsg = d;
+      } else if (d && typeof d === "object" && "message" in d) {
+        detailMsg = String(d.message);
+      } else if (Array.isArray(d)) {
+        detailMsg = d.map((item) => item?.msg || JSON.stringify(item)).join("; ");
+      }
+    } catch {
+      detailMsg = rawText.slice(0, 200);
+    }
+    throw new Error(detailMsg || `Request failed (${res.status})`);
   }
   return res.json() as Promise<T>;
 }

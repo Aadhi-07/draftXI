@@ -1,4 +1,5 @@
 import asyncio
+import logging
 import random
 import uuid
 from datetime import UTC, datetime, timedelta
@@ -28,6 +29,8 @@ from app.models.draft import DraftChatMessage, DraftPick, DraftSession, DraftSta
 from app.models.league import League, LeagueStatus, LeagueTeam
 from app.models.player import Player, PlayerExternalId, PlayerRating, RatingSnapshot
 from app.models.user import User
+
+logger = logging.getLogger(__name__)
 
 _pool_cfg = load_auction_pool_config()
 BID_TIMER_SECONDS = int(_pool_cfg.get("bid_timer_seconds", 30))
@@ -380,7 +383,30 @@ class DraftRoomManager:
             slots_override=slots_override,
         )
         if relaxation_logs:
-            print(f"[AuctionPool] Threshold relaxations: {relaxation_logs}")
+            logger.info("[AuctionPool] Threshold relaxations: %s", relaxation_logs)
+
+        if not sets or sum(len(s.get("player_ids") or []) for s in sets) == 0:
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail=f"Not enough eligible players to start {fmt} auction.",
+            )
+
+        # In real pools (>= 20 players), fail clearly if total pool cannot fill minimum required squads
+        if len(entries) >= 20:
+            pool_cfg = load_auction_pool_config()
+            slots_map = slots_override or pool_cfg["slots_per_manager"]
+            by_role = {s["role"]: s for s in sets}
+            for set_role in AUCTION_SET_ORDER:
+                slots = int(slots_map.get(set_role, 0))
+                if slots <= 0:
+                    continue
+                found = len((by_role.get(set_role) or {}).get("player_ids") or [])
+                need = slots * max(1, num_managers)
+                if found < need:
+                    raise HTTPException(
+                        status_code=status.HTTP_400_BAD_REQUEST,
+                        detail=f"Not enough eligible players for {set_role}: need {need}, found {found}.",
+                    )
 
         return {
             "sets": sets,

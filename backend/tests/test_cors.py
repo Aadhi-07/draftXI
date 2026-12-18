@@ -45,3 +45,23 @@ async def test_cors_preflight_allowed_and_blocked_origins(client: AsyncClient) -
         headers={**headers_base, "Origin": "https://random-origin.example.com"},
     )
     assert "access-control-allow-origin" not in res_evil.headers
+
+
+@pytest.mark.asyncio
+async def test_unhandled_500_returns_json_with_cors_headers() -> None:
+    from httpx import ASGITransport
+    from app.main import app
+
+    @app.get("/_test_boom")
+    async def _boom() -> None:
+        raise RuntimeError("boom")
+
+    transport = ASGITransport(app=app, raise_app_exceptions=False)
+    async with AsyncClient(transport=transport, base_url="http://test") as ac:
+        res = await ac.get(
+            "/_test_boom",
+            headers={"Origin": "https://draft-11.vercel.app"},
+        )
+    assert res.status_code == 500
+    assert res.headers.get("access-control-allow-origin") == "https://draft-11.vercel.app"
+    assert "RuntimeError: boom" in res.json()["detail"]

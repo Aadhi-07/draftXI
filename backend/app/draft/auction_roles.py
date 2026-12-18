@@ -1,7 +1,11 @@
+import logging
+import math
 from pathlib import Path
 from typing import Any
 
 import yaml
+
+logger = logging.getLogger(__name__)
 
 AUCTION_SET_ORDER: tuple[str, ...] = (
     "OPENER",
@@ -408,14 +412,26 @@ def build_league_auction_pool(
 
             if len(chosen) < target_size:
                 logs.append(
-                    f"{set_role}: shrunk pool to {len(chosen)}/{target_size} (no unfiltered fallback)"
+                    f"{set_role}: shrunk pool to {len(chosen)}/{target_size} (eligible={len(candidates)}, no unfiltered fallback)"
                 )
+            logger.info(
+                "Auction pool set %s: eligible=%d final=%d target=%d",
+                set_role,
+                len(candidates),
+                len(chosen),
+                target_size,
+            )
 
             for c in chosen:
                 used_ids.add(str(c["player_id"]))
             if chosen:
                 sets_out.append(
-                    {"role": set_role, "player_ids": [str(c["player_id"]) for c in chosen]}
+                    {
+                        "role": set_role,
+                        "player_ids": [str(c["player_id"]) for c in chosen],
+                        "eligible_count": len(candidates),
+                        "target_size": target_size,
+                    }
                 )
         return sets_out, logs
 
