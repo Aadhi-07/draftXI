@@ -17,7 +17,6 @@ export interface TokenResponse {
 }
 
 export interface RoleMinimums {
-export interface RoleMinimums {
   opener: number;
   middle_order?: number;
   wk: number;
