@@ -193,10 +193,7 @@ export interface DraftState {
     purse?: number;
     min_squad?: number;
     max_squad?: number;
-    done_user_ids?: string[];
-    done_team_ids?: string[];
     unmet_minimums?: Record<string, Record<string, number>>;
-    can_mark_done?: Record<string, boolean>;
     bid_timer_seconds?: number;
     bid_reset_min_seconds?: number;
     min_increment: number;

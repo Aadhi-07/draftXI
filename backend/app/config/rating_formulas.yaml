@@ -184,11 +184,9 @@ auction_pool:
   min_purse: 50
   max_purse: 1000
   purse_presets: [100, 150, 200, 250]
-  min_squad: 15
-  max_squad: 20
-  squad_size: 20
-  role_cap_extra: 2
-  extra_buffer_per_manager: 1
+  min_squad: 11
+  max_squad: 12
+  squad_size: 12
   bid_timer_seconds: 30
   bid_reset_min_seconds: 10
   slots_per_manager:
@@ -212,8 +210,8 @@ auction_pool:
       step: 2
     - max_bid_exclusive: 999999
       step: 5
-  pool_multiplier: 2
-  min_pool_buffer: 2
+  pool_multiplier: 1.5
+  min_pool_buffer: 0
   classification_window_months: 24
   active_window_months: 18
   relaxation_factors: [1.0, 0.7, 0.4, 0.0]

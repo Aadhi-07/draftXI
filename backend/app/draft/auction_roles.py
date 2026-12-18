@@ -62,11 +62,9 @@ def load_auction_pool_config() -> dict[str, Any]:
         "min_purse": 50,
         "max_purse": 1000,
         "purse_presets": [100, 150, 200, 250],
-        "min_squad": 15,
-        "max_squad": 20,
-        "squad_size": 20,
-        "role_cap_extra": 2,
-        "extra_buffer_per_manager": 1,
+        "min_squad": 11,
+        "max_squad": 12,
+        "squad_size": 12,
         "bid_timer_seconds": 30,
         "bid_reset_min_seconds": 10,
         "slots_per_manager": {
@@ -83,8 +81,8 @@ def load_auction_pool_config() -> dict[str, Any]:
             {"max_bid_exclusive": 51, "step": 2},
             {"max_bid_exclusive": 999999, "step": 5},
         ],
-        "pool_multiplier": 2,
-        "min_pool_buffer": 2,
+        "pool_multiplier": 1.5,
+        "min_pool_buffer": 0,
         "classification_window_months": 24,
         "active_window_months": 18,
         "relaxation_factors": [1.0, 0.7, 0.4, 0.0],
@@ -326,14 +324,14 @@ def build_league_auction_pool(
     blocked_ids: set[str] | None = None,
 ) -> tuple[list[dict[str, Any]], list[str]]:
     """Build disjoint pools per set using the hard fame+activity gate and fame_score ranking."""
+    import math
     import random
 
     cfg = pool_cfg or load_auction_pool_config()
     fcfg = fame_cfg or load_fame_filter_config()
     rc = load_role_classification_config(fmt)
     slots_map = slots_override or cfg["slots_per_manager"]
-    multiplier = int(cfg.get("pool_multiplier", 2))
-    extra_buf = int(cfg.get("extra_buffer_per_manager", 1))
+    multiplier = float(cfg.get("pool_multiplier", 1.5))
 
     if featured_ids is None or blocked_ids is None:
         feat_csv, blk_csv, _ = load_manual_player_lists()
@@ -363,7 +361,7 @@ def build_league_auction_pool(
             slots = int(slots_map.get(set_role, 0))
             if slots <= 0:
                 continue
-            target_size = (multiplier * slots + extra_buf) * num_managers
+            target_size = math.ceil(multiplier * slots * num_managers)
             chosen: list[dict[str, Any]] = []
 
             for step_idx, (caps_req, ipl_req) in enumerate(steps):

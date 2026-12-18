@@ -205,19 +205,6 @@ async def _run_league_socket(
                         user_id=user.id,
                         player_id=uuid.UUID(str(pid_raw)),
                     )
-                elif msg_type in ("mark_done", "toggle_done"):
-                    if msg_type == "toggle_done":
-                        async with async_session_maker() as db:
-                            sess = await db.scalar(
-                                select(DraftSession).where(DraftSession.league_id == league_id)
-                            )
-                            already = sess is not None and str(user.id) in (sess.done_user_ids or [])
-                        want_done = not already
-                    else:
-                        want_done = bool(data.get("done", True))
-                    await draft_manager.mark_done(
-                        league_id=league_id, user_id=user.id, done=want_done
-                    )
                 elif msg_type == "skip_player":
                     await draft_manager.skip_player(league_id, user)
                 elif msg_type == "skip_set_break":

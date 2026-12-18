@@ -58,9 +58,9 @@ export function DashboardPage({ token, onSelectLeague }: DashboardPageProps) {
         format,
         max_teams: maxTeams,
         rules: {
-          squad_size: 20,
-          min_squad: 15,
-          max_squad: 20,
+          squad_size: 12,
+          min_squad: 11,
+          max_squad: 12,
           role_minimums: { opener: 2, middle_order: 4, wk: 2, all_rounder: 2, pace: 3, spin: 2 },
           pick_timer_seconds: 60,
           draft_type: draftType,

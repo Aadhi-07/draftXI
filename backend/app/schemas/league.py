@@ -16,9 +16,9 @@ class RoleMinimums(BaseModel):
 
 
 class LeagueRules(BaseModel):
-    squad_size: int = Field(default=20, ge=11, le=25)
-    min_squad: int = Field(default=15, ge=11, le=20)
-    max_squad: int = Field(default=20, ge=11, le=25)
+    squad_size: int = Field(default=12, ge=11, le=25)
+    min_squad: int = Field(default=11, ge=11, le=12)
+    max_squad: int = Field(default=12, ge=11, le=12)
     role_minimums: RoleMinimums = Field(default_factory=RoleMinimums)
     pick_timer_seconds: int = Field(default=60, ge=15, le=300)
     draft_type: str = Field(default="snake", pattern=r"^(snake|auction)$")
@@ -41,18 +41,6 @@ class LeagueRules(BaseModel):
 
         if self.min_squad > self.max_squad:
             raise ValueError("min_squad cannot exceed max_squad.")
-        min_sum = (
-            self.role_minimums.opener
-            + self.role_minimums.middle_order
-            + self.role_minimums.wk
-            + self.role_minimums.all_rounder
-            + self.role_minimums.pace
-            + self.role_minimums.spin
-        )
-        if self.min_squad < min_sum:
-            raise ValueError(
-                f"min_squad ({self.min_squad}) must be at least sum of role minimums ({min_sum})."
-            )
         return self
 
 

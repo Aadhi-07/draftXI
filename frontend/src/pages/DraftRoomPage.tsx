@@ -668,26 +668,9 @@ export function DraftRoomPage({
           <div className="bg-slate-900 border border-slate-800 rounded-xl p-4 space-y-3">
             <div className="flex items-center justify-between gap-2">
               <h2 className="text-sm font-semibold text-white">
-                My Squad ({myPicks.length}/{auc?.max_squad ?? draftState.rules.max_squad ?? draftState.rules.squad_size}
-                {isAuction ? ` (min ${auc?.min_squad ?? draftState.rules.min_squad ?? 15})` : ""})
+                My Squad ({myPicks.length}/{auc?.max_squad ?? draftState.rules.max_squad ?? 12})
               </h2>
-              <div className="flex items-center gap-2">
-                {isAuction && auc && myTeam && draftState.session.status === "ACTIVE" && (
-                  <button
-                    type="button"
-                    disabled={!auc.can_mark_done?.[myTeam.id] && !(auc.done_team_ids ?? []).includes(myTeam.id)}
-                    onClick={() => send({ type: "toggle_done" })}
-                    className={`px-2.5 py-1 rounded text-[11px] font-semibold transition ${
-                      (auc.done_team_ids ?? []).includes(myTeam.id)
-                        ? "bg-amber-600 hover:bg-amber-500 text-white"
-                        : "bg-sky-700 hover:bg-sky-600 disabled:bg-slate-800 disabled:text-slate-500 text-white"
-                    }`}
-                  >
-                    {(auc.done_team_ids ?? []).includes(myTeam.id) ? "Undo Done" : "I'm done"}
-                  </button>
-                )}
-                <span className="text-xs text-slate-400">{myTeam?.team_name}</span>
-              </div>
+              <span className="text-xs text-slate-400">{myTeam?.team_name}</span>
             </div>
             <div className="flex flex-wrap gap-2 text-[11px]">
               {Object.entries(draftState.rules.role_minimums).map(([role, min]) => {

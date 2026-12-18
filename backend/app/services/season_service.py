@@ -195,26 +195,13 @@ async def start_season(
     active_teams = [t for t in league.teams if not t.is_kicked]
     rules = league.rules or {}
     pool_cfg = load_auction_pool_config()
-    min_squad = int(rules.get("min_squad", pool_cfg.get("min_squad", 15)))
-    role_mins = rules.get("role_minimums") or {}
+    req_squad = int(rules.get("max_squad", rules.get("squad_size", pool_cfg.get("max_squad", 12))))
 
     incomplete_teams: list[str] = []
     for t in active_teams:
         squad = await get_team_squad(db, league.id, t.id)
-        if len(squad) < min_squad:
-            incomplete_teams.append(f"{t.team_name} ({len(squad)}/{min_squad})")
-            continue
-        rcounts: dict[str, int] = {}
-        for s in squad:
-            rcounts[s["primary_role"]] = rcounts.get(s["primary_role"], 0) + 1
-        unmet = []
-        for s_role in AUCTION_SET_ORDER:
-            p_role = SET_TO_PRIMARY_ROLE[s_role]
-            req = int(role_mins.get(p_role, 0))
-            if rcounts.get(p_role, 0) < req:
-                unmet.append(f"{p_role} {rcounts.get(p_role, 0)}/{req}")
-        if unmet:
-            incomplete_teams.append(f"{t.team_name} (missing {', '.join(unmet)})")
+        if len(squad) < req_squad:
+            incomplete_teams.append(f"{t.team_name} ({len(squad)}/{req_squad})")
 
     if incomplete_teams and not force:
         raise HTTPException(

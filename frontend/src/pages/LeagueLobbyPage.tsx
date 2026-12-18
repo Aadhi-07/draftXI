@@ -94,7 +94,7 @@ export function LeagueLobbyPage({
           </div>
           <p className="text-sm text-slate-400 mt-1">
             {league.team_count} of {league.max_teams} teams joined &middot; Squad{" "}
-            {league.rules.min_squad ?? 15}&ndash;{league.rules.max_squad ?? league.rules.squad_size}
+            {league.rules.min_squad ?? 11}&ndash;{league.rules.max_squad ?? league.rules.squad_size}
             {league.rules.draft_type === "auction" && (
               <>
                 {" "}
@@ -348,7 +348,7 @@ export function LeagueLobbyPage({
         </div>
 
         <div className="bg-slate-900 border border-slate-800 rounded-xl p-5 space-y-3">
-          <h2 className="text-base font-semibold text-white">Squad Minimums</h2>
+          <h2 className="text-base font-semibold text-white">Squad Role Slots (Max {league.rules.max_squad ?? 12})</h2>
           <dl className="text-sm space-y-2 text-slate-300">
             <div className="flex justify-between">
               <dt className="text-slate-400">Openers</dt>
