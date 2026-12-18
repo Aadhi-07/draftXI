@@ -250,6 +250,18 @@ export function SeasonPage({ token, leagueId, currentUser, onBack }: SeasonPageP
                   </div>
                   <div className="text-xs text-slate-400 mt-0.5">
                     Pitch: {fx.pitch_type} &middot; Status: {fx.status}
+                    {fx.status === "SCHEDULED" && fx.lineup_lock_at && (
+                      <>
+                        {" "}
+                        &middot; Lock:{" "}
+                        <span className="text-amber-300">
+                          {new Date(fx.lineup_lock_at).toLocaleTimeString([], {
+                            hour: "2-digit",
+                            minute: "2-digit",
+                          })}
+                        </span>
+                      </>
+                    )}
                     {fx.result_summary ? ` — ${fx.result_summary}` : ""}
                   </div>
                 </div>
@@ -274,12 +286,31 @@ export function SeasonPage({ token, leagueId, currentUser, onBack }: SeasonPageP
                     </>
                   )}
                   {fx.status === "SCHEDULED" && isCommissioner && (
-                    <button
-                      onClick={() => handleSimulateNow(fx.id)}
-                      className="px-3 py-1.5 rounded bg-emerald-600 hover:bg-emerald-500 text-xs font-medium"
-                    >
-                      Simulate Now
-                    </button>
+                    <>
+                      <button
+                        onClick={async () => {
+                          setError(null);
+                          try {
+                            const updated = await api.overrideLineupLock(token, leagueId, fx.id, {
+                              extend_minutes: 15,
+                            });
+                            setSeasonData(updated);
+                            setNotice("Lineup lock extended by 15 minutes (logged).");
+                          } catch (err) {
+                            setError(err instanceof Error ? err.message : "Override failed");
+                          }
+                        }}
+                        className="px-2.5 py-1.5 rounded bg-amber-700/80 hover:bg-amber-600 text-xs font-medium"
+                      >
+                        +15m Lock
+                      </button>
+                      <button
+                        onClick={() => handleSimulateNow(fx.id)}
+                        className="px-3 py-1.5 rounded bg-emerald-600 hover:bg-emerald-500 text-xs font-medium"
+                      >
+                        Simulate Now
+                      </button>
+                    </>
                   )}
                   {fx.status === "COMPLETED" && (
                     <button

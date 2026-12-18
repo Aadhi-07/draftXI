@@ -14,13 +14,14 @@ from app.core.database import async_session_maker, get_db
 from app.core.security import decode_access_token
 from app.draft.manager import draft_manager
 from app.models.league import League, LeagueTeam
-from app.models.season import Fixture, FixtureStatus, Lineup, MatchBallEvent, Season
+from app.models.season import Fixture, FixtureStatus, LeagueAuditLog, Lineup, MatchBallEvent, Season
 from app.models.user import User
 from app.services.season_service import (
     compute_standings,
     get_lineup_context,
     get_team_squad,
     lock_fixture_lineups,
+    override_fixture_lineup_lock,
     serialize_lineup,
     set_lineup,
     simulate_fixture_and_advance,
@@ -148,14 +149,75 @@ async def _serialize_season(db: AsyncSession, league_id: uuid.UUID) -> dict[str,
     }
 
 
+class LineupLockOverrideIn(BaseModel):
+    extend_minutes: int | None = Field(default=None, ge=1, le=240)
+    reopen_team_id: uuid.UUID | None = None
+
+
 @router.post("/api/leagues/{league_id}/season/start")
 async def api_start_season(
     league_id: uuid.UUID,
+    force: bool = Query(default=False),
     db: AsyncSession = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ) -> dict[str, Any]:
-    await start_season(db, league_id, current_user)
+    await start_season(db, league_id, current_user, force=force)
     return await _serialize_season(db, league_id)
+
+
+@router.post("/api/leagues/{league_id}/matches/{fixture_id}/lineup-lock-override")
+async def api_lineup_lock_override(
+    league_id: uuid.UUID,
+    fixture_id: uuid.UUID,
+    payload: LineupLockOverrideIn,
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+) -> dict[str, Any]:
+    fx = await override_fixture_lineup_lock(
+        db,
+        league_id,
+        fixture_id,
+        current_user,
+        extend_minutes=payload.extend_minutes,
+        reopen_team_id=payload.reopen_team_id,
+    )
+    await season_hub.broadcast(
+        league_id,
+        {
+            "type": "lineup_lock_extended",
+            "fixture_id": str(fx.id),
+            "lineup_lock_at": fx.lineup_lock_at.isoformat() if fx.lineup_lock_at else None,
+            "reopen_team_id": str(payload.reopen_team_id) if payload.reopen_team_id else None,
+        },
+    )
+    return await _serialize_season(db, league_id)
+
+
+@router.get("/api/leagues/{league_id}/audit-logs")
+async def api_get_audit_logs(
+    league_id: uuid.UUID,
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+) -> list[dict[str, Any]]:
+    await _require_member(db, league_id, current_user.id)
+    logs = (
+        await db.scalars(
+            select(LeagueAuditLog)
+            .where(LeagueAuditLog.league_id == league_id)
+            .order_by(LeagueAuditLog.created_at.desc())
+            .limit(50)
+        )
+    ).all()
+    return [
+        {
+            "id": str(lg.id),
+            "action": lg.action,
+            "actor_user_id": str(lg.actor_user_id) if lg.actor_user_id else None,
+            "details": lg.details or {},
+            "created_at": lg.created_at.isoformat(),
+        }
+        for lg in logs
+    ]
 
 
 @router.get("/api/leagues/{league_id}/season")
@@ -394,7 +456,52 @@ async def season_scheduler_loop() -> None:
             await asyncio.sleep(10)
             now = datetime.now(UTC)
             async with async_session_maker() as db:
-                # 1. Lock lineups for fixtures past lineup_lock_at
+                # 0. Send lineup reminders at 30, 10, 2 minutes before lock
+                upcoming = (
+                    await db.scalars(
+                        select(Fixture)
+                        .where(
+                            Fixture.status == FixtureStatus.SCHEDULED,
+                            Fixture.lineup_lock_at.is_not(None),
+                            Fixture.lineup_lock_at > now,
+                        )
+                        .options(selectinload(Fixture.season), selectinload(Fixture.lineups))
+                        .limit(20)
+                    )
+                ).all()
+                for fx in upcoming:
+                    lock_at = fx.lineup_lock_at
+                    if lock_at is None:
+                        continue
+                    if lock_at.tzinfo is None:
+                        lock_at = lock_at.replace(tzinfo=UTC)
+                    mins_left = (lock_at - now).total_seconds() / 60.0
+                    sent = list(fx.reminders_sent or [])
+                    saved_tids = {l.team_id for l in fx.lineups}
+                    missing_tids = [
+                        str(tid)
+                        for tid in (fx.home_team_id, fx.away_team_id)
+                        if tid not in saved_tids
+                    ]
+                    if not missing_tids:
+                        continue
+                    for thresh in (30, 10, 2):
+                        if mins_left <= thresh and thresh not in sent:
+                            sent.append(thresh)
+                            fx.reminders_sent = sent
+                            await db.commit()
+                            await season_hub.broadcast(
+                                fx.season.league_id,
+                                {
+                                    "type": "lineup_reminder",
+                                    "fixture_id": str(fx.id),
+                                    "minutes_remaining": thresh,
+                                    "missing_team_ids": missing_tids,
+                                    "lineup_lock_at": lock_at.isoformat(),
+                                },
+                            )
+
+                # 1. Lock saved lineups for fixtures past lineup_lock_at
                 to_lock = (
                     await db.scalars(
                         select(Fixture)
@@ -408,7 +515,7 @@ async def season_scheduler_loop() -> None:
                     )
                 ).all()
                 for fx in to_lock:
-                    if len(fx.lineups) < 2 or any(not l.is_locked for l in fx.lineups):
+                    if any(not l.is_locked for l in fx.lineups):
                         _, home_l, away_l, newly_locked = await lock_fixture_lineups(db, fx.id)
                         if newly_locked:
                             await season_hub.broadcast(
@@ -416,8 +523,8 @@ async def season_scheduler_loop() -> None:
                                 {
                                     "type": "lineups_locked",
                                     "fixture_id": str(fx.id),
-                                    "home_lineup": serialize_lineup(home_l),
-                                    "away_lineup": serialize_lineup(away_l),
+                                    "home_lineup": serialize_lineup(home_l) if home_l else None,
+                                    "away_lineup": serialize_lineup(away_l) if away_l else None,
                                 },
                             )
 

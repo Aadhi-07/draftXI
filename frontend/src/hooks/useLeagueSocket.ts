@@ -190,8 +190,16 @@ export function useLeagueSocket(
           pushActivity(
             `Set Break: ${msg.set_label ?? msg.set_role} (${msg.player_count ?? 0} players)`
           );
-        } else if (msg.type === "auto_fill_completed") {
-          pushActivity(`Auto-filled ${msg.picks?.length ?? 0} remaining squad slots at base price`);
+        } else if (msg.type === "unsold_claimed") {
+          pushActivity(`${msg.team_name} claimed ${msg.player_name} at base price (${msg.price})`);
+        } else if (msg.type === "lineup_reminder") {
+          setSeasonNotice(
+            `Lineup reminder: ${msg.minutes_remaining}m left before lock! Save your Playing XI to avoid forfeit.`
+          );
+          setSeasonEventTick((t) => t + 1);
+        } else if (msg.type === "lineup_lock_extended") {
+          setSeasonNotice("Commissioner extended the lineup lock deadline.");
+          setSeasonEventTick((t) => t + 1);
         } else if (msg.type === "lineups_locked") {
           setSeasonNotice("Lineups locked for upcoming match!");
           setSeasonEventTick((t) => t + 1);

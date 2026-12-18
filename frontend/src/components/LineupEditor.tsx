@@ -38,12 +38,21 @@ export function LineupEditor({
         if (!active) return;
         setCtx(data);
         const l = data.lineup;
-        setXi(l.playing_xi);
-        setBowlerPids(l.bowler_indices.map((i) => l.playing_xi[i]).filter(Boolean));
-        setCaptainId(l.captain_id ?? l.playing_xi[0] ?? "");
-        setVcId(l.vice_captain_id ?? l.playing_xi[1] ?? "");
-        setOpeningBowlers(l.bowling_plan?.opening_bowlers ?? []);
-        setDeathBowlers(l.bowling_plan?.death_bowlers ?? []);
+        if (l) {
+          setXi(l.playing_xi);
+          setBowlerPids(l.bowler_indices.map((i) => l.playing_xi[i]).filter(Boolean));
+          setCaptainId(l.captain_id ?? l.playing_xi[0] ?? "");
+          setVcId(l.vice_captain_id ?? l.playing_xi[1] ?? "");
+          setOpeningBowlers(l.bowling_plan?.opening_bowlers ?? []);
+          setDeathBowlers(l.bowling_plan?.death_bowlers ?? []);
+        } else {
+          setXi([]);
+          setBowlerPids([]);
+          setCaptainId("");
+          setVcId("");
+          setOpeningBowlers([]);
+          setDeathBowlers([]);
+        }
       })
       .catch((err) => {
         if (active) setError(err instanceof Error ? err.message : "Failed to load lineup");
@@ -193,6 +202,7 @@ export function LineupEditor({
           over_assignments: {},
         },
       });
+      setCtx((prev) => (prev ? { ...prev, is_saved: true } : prev));
       setSavedMsg("Lineup saved!");
       onSaved();
     } catch (err) {
@@ -251,22 +261,21 @@ export function LineupEditor({
         </div>
       )}
 
+      {!ctx.is_saved && !isLocked && (
+        <div className="text-xs font-medium text-rose-200 bg-rose-950/60 border border-rose-700/80 rounded-lg px-3 py-2">
+          Lineup missing &mdash; you must select 11 players and click Save Lineup before the lock deadline, or your team will forfeit.
+        </div>
+      )}
+
       {!isLocked && (
         <div className="flex flex-wrap gap-2">
-          <button
-            type="button"
-            onClick={() => applyPreset(ctx.best_xi)}
-            className="px-3 py-1.5 rounded-lg bg-sky-700 hover:bg-sky-600 text-xs font-medium text-white"
-          >
-            Auto-pick best XI
-          </button>
           {ctx.last_lineup && (
             <button
               type="button"
               onClick={() => applyPreset(ctx.last_lineup!)}
               className="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-medium text-slate-200"
             >
-              Copy last match lineup
+              Copy last match lineup (must still Save)
             </button>
           )}
         </div>

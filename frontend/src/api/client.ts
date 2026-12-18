@@ -34,6 +34,7 @@ export interface LeagueRules {
   draft_type: "snake" | "auction";
   purse?: number;
   auction_budget?: number;
+  lineup_lock_minutes?: number;
 }
 
 export interface LeagueTeam {
@@ -215,7 +216,7 @@ export interface DraftState {
       total_sets: number;
       player_position: number;
       set_total: number;
-      in_unsold_round: boolean;
+      in_unsold_round?: boolean;
     };
     set_break?: {
       role: string;
@@ -225,6 +226,13 @@ export interface DraftState {
       total_sets: number;
       break_until: string;
     } | null;
+    can_claim_unsold?: Record<string, boolean>;
+    unsold_players?: {
+      player_id: string;
+      name: string;
+      primary_role: string;
+      primary_overall: number;
+    }[];
   } | null;
   session: {
     id: string;
@@ -348,10 +356,10 @@ export interface LineupContext {
   lineup_lock_at: string | null;
   scheduled_at: string;
   is_locked: boolean;
+  is_saved: boolean;
   min_bowling_rating: number;
-  lineup: LineupData;
-  best_xi: Omit<LineupData, "status" | "is_locked">;
-  last_lineup: LineupData | null;
+  lineup: LineupData | null;
+  last_lineup: Omit<LineupData, "status" | "is_locked"> | null;
   opponent_lineup: LineupData | null;
   squad: SquadPlayer[];
 }
@@ -508,8 +516,31 @@ export const api = {
   startDraft: (token: string, leagueId: string) =>
     request<DraftState>(`/api/leagues/${leagueId}/draft/start`, { method: "POST" }, token),
 
-  startSeason: (token: string, leagueId: string) =>
-    request<SeasonData>(`/api/leagues/${leagueId}/season/start`, { method: "POST" }, token),
+  startSeason: (token: string, leagueId: string, force = false) =>
+    request<SeasonData>(
+      `/api/leagues/${leagueId}/season/start${force ? "?force=true" : ""}`,
+      { method: "POST" },
+      token
+    ),
+
+  claimUnsoldPlayer: (token: string, leagueId: string, player_id: string) =>
+    request<DraftState>(
+      `/api/leagues/${leagueId}/draft/claim-unsold`,
+      { method: "POST", body: JSON.stringify({ player_id }) },
+      token
+    ),
+
+  overrideLineupLock: (
+    token: string,
+    leagueId: string,
+    fixtureId: string,
+    payload: { extend_minutes?: number; reopen_team_id?: string }
+  ) =>
+    request<SeasonData>(
+      `/api/leagues/${leagueId}/matches/${fixtureId}/lineup-lock-override`,
+      { method: "POST", body: JSON.stringify(payload) },
+      token
+    ),
 
   getSeason: (token: string, leagueId: string) =>
     request<SeasonData>(`/api/leagues/${leagueId}/season`, {}, token),

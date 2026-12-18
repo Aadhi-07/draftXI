@@ -23,6 +23,8 @@ auction_roles:
 
 lineup_validation:
   min_bowling_rating: 35
+  walkover_points: 2
+  default_lineup_lock_minutes: 30
 
 formats:
   T20:

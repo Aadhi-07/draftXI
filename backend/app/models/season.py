@@ -94,6 +94,12 @@ class Fixture(Base):
     scorecard: Mapped[dict[str, Any] | None] = mapped_column(
         JSON().with_variant(JSONB(), "postgresql"), nullable=True
     )
+    reminders_sent: Mapped[list[int] | None] = mapped_column(
+        JSON().with_variant(JSONB(), "postgresql"), nullable=True
+    )
+    reopened_team_ids: Mapped[list[str] | None] = mapped_column(
+        JSON().with_variant(JSONB(), "postgresql"), nullable=True
+    )
 
     season: Mapped["Season"] = relationship("Season", back_populates="fixtures")
     lineups: Mapped[list["Lineup"]] = relationship(
@@ -166,3 +172,22 @@ class MatchBallEvent(Base):
     total_wickets: Mapped[int] = mapped_column(SmallInteger, nullable=False)
 
     fixture: Mapped["Fixture"] = relationship("Fixture", back_populates="ball_events")
+
+
+class LeagueAuditLog(Base):
+    __tablename__ = "league_audit_logs"
+
+    id: Mapped[uuid.UUID] = mapped_column(Uuid, primary_key=True, default=uuid.uuid4)
+    league_id: Mapped[uuid.UUID] = mapped_column(
+        Uuid, ForeignKey("leagues.id", ondelete="CASCADE"), nullable=False, index=True
+    )
+    actor_user_id: Mapped[uuid.UUID | None] = mapped_column(
+        Uuid, ForeignKey("users.id", ondelete="SET NULL"), nullable=True
+    )
+    action: Mapped[str] = mapped_column(String(64), nullable=False)
+    details: Mapped[dict[str, Any] | None] = mapped_column(
+        JSON().with_variant(JSONB(), "postgresql"), nullable=True
+    )
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), nullable=False, server_default=func.now()
+    )

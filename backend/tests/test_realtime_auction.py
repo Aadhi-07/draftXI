@@ -454,7 +454,7 @@ async def test_server_restart_mid_set_resumes_at_right_player(
 
 
 @pytest.mark.asyncio
-async def test_unsold_players_return_only_in_configured_round(
+async def test_unsold_players_do_not_reappear_and_fcfs_claim_works(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     monkeypatch.setattr(manager_mod, "NEXT_LOT_DELAY_SECONDS", 0.0)
@@ -473,7 +473,7 @@ async def test_unsold_players_return_only_in_configured_round(
         db.add_all(users)
         league = League(
             id=uuid.uuid4(),
-            name="Unsold Round Auction",
+            name="No Reauction Test",
             invite_code="UNSD1234",
             commissioner_id=users[0].id,
             format=MatchFormat.T20,
@@ -481,13 +481,13 @@ async def test_unsold_players_return_only_in_configured_round(
             max_teams=4,
             rules={
                 "squad_size": 2,
+                "min_squad": 1,
                 "role_minimums": {},
                 "pick_timer_seconds": 15,
                 "draft_type": "auction",
                 "auction_budget": 100,
                 "set_order": "rating_desc",
                 "set_break_seconds": 0,
-                "unsold_mode": "end_of_auction",
             },
         )
         db.add(league)
@@ -497,29 +497,47 @@ async def test_unsold_players_return_only_in_configured_round(
         db.add(snap)
         await db.flush()
 
+        pids = []
         for pname, prole, ovr in [("Opener Unsold", "opener", 90), ("Pacer Next", "pace", 85)]:
             p = Player(id=uuid.uuid4(), name=pname, primary_role=prole)
             db.add(p)
             await db.flush()
             db.add(PlayerRating(snapshot_id=snap.id, player_id=p.id, format=MatchFormat.T20, overall_by_role={prole: ovr}, primary_overall=ovr))
+            pids.append(p.id)
         await db.commit()
 
         state = await mgr.start_draft(db, league.id, users[0])
         assert state["auction"]["nominated_player"]["name"] == "Opener Unsold"
 
-        # Pass Opener Unsold -> should move to Pacer Next (not re-auction immediately)
+        # Pass Opener Unsold -> moves to Pacer Next
         for u in users[:-1]:
             await mgr.pass_lot(league.id, u.id)
         state = await mgr.pass_lot(league.id, users[-1].id)
         assert state["auction"]["nominated_player"]["name"] == "Pacer Next"
-        assert state["auction"]["current_set"]["in_unsold_round"] is False
 
-        # Pass Pacer Next -> now enters end_of_auction UNSOLD round with Opener Unsold
+        # Pass Pacer Next -> auction completes immediately (no re-auction, no auto-fill)
         for u in users[:-1]:
             await mgr.pass_lot(league.id, u.id)
         state = await mgr.pass_lot(league.id, users[-1].id)
-        assert state["auction"]["current_set"]["in_unsold_round"] is True
-        assert state["auction"]["nominated_player"]["name"] == "Opener Unsold"
+        assert state["auction"]["phase"] == "COMPLETED"
+        assert len(state["picks"]) == 0
+        assert len(state["auction"]["unsold_players"]) == 2
+
+        # Two simultaneous FCFS claims of Opener Unsold -> exactly one wins, one fails
+        r1, r2 = await asyncio.gather(
+            mgr.claim_unsold_player(league.id, users[0].id, pids[0]),
+            mgr.claim_unsold_player(league.id, users[1].id, pids[0]),
+            return_exceptions=True,
+        )
+        wins = [r for r in (r1, r2) if not isinstance(r, Exception)]
+        errs = [r for r in (r1, r2) if isinstance(r, Exception)]
+        assert len(wins) == 1
+        assert len(errs) == 1
+
+        # Winner now meets min_squad (1) -> claiming another unsold player is refused
+        winner_uid = users[0].id if not isinstance(r1, Exception) else users[1].id
+        with pytest.raises(DraftRuleError):
+            await mgr.claim_unsold_player(league.id, winner_uid, pids[1])
 
     for t in mgr._timers.values():
         t.cancel()

@@ -11,6 +11,7 @@ from sqlalchemy import desc, select
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
+from app.draft.auction_roles import AUCTION_SET_ORDER, SET_TO_PRIMARY_ROLE, load_auction_pool_config
 from app.models.draft import DraftPick, DraftSession, DraftStatus
 from app.models.league import League, LeagueStatus, LeagueTeam, MatchFormat
 from app.models.player import Player, PlayerRating
@@ -18,6 +19,7 @@ from app.models.season import (
     Fixture,
     FixtureStage,
     FixtureStatus,
+    LeagueAuditLog,
     Lineup,
     MatchBallEvent,
     Season,
@@ -77,16 +79,36 @@ def compute_standings(
         for t in teams
     }
 
+    walkover_pts = load_walkover_points()
     for fx in fixtures:
         if fx.stage != FixtureStage.LEAGUE or fx.status != FixtureStatus.COMPLETED or not fx.scorecard:
-            continue
-        inns = fx.scorecard.get("innings", [])
-        if not inns:
             continue
 
         h_id = str(fx.home_team_id)
         a_id = str(fx.away_team_id)
         if h_id not in stats or a_id not in stats:
+            continue
+
+        if fx.scorecard.get("void"):
+            stats[h_id]["played"] += 1
+            stats[a_id]["played"] += 1
+            continue
+
+        if fx.scorecard.get("forfeit"):
+            stats[h_id]["played"] += 1
+            stats[a_id]["played"] += 1
+            if str(fx.winner_team_id) == h_id:
+                stats[h_id]["won"] += 1
+                stats[h_id]["points"] += walkover_pts
+                stats[a_id]["lost"] += 1
+            elif str(fx.winner_team_id) == a_id:
+                stats[a_id]["won"] += 1
+                stats[a_id]["points"] += walkover_pts
+                stats[h_id]["lost"] += 1
+            continue
+
+        inns = fx.scorecard.get("innings", [])
+        if not inns:
             continue
 
         stats[h_id]["played"] += 1
@@ -139,7 +161,13 @@ def compute_standings(
     return table
 
 
-async def start_season(db: AsyncSession, league_id: uuid.UUID, user: User) -> Season:
+async def start_season(
+    db: AsyncSession,
+    league_id: uuid.UUID,
+    user: User,
+    *,
+    force: bool = False,
+) -> Season:
     league = await db.scalar(
         select(League).where(League.id == league_id).options(selectinload(League.teams))
     )
@@ -165,6 +193,47 @@ async def start_season(db: AsyncSession, league_id: uuid.UUID, user: User) -> Se
         )
 
     active_teams = [t for t in league.teams if not t.is_kicked]
+    rules = league.rules or {}
+    pool_cfg = load_auction_pool_config()
+    min_squad = int(rules.get("min_squad", pool_cfg.get("min_squad", 15)))
+    role_mins = rules.get("role_minimums") or {}
+
+    incomplete_teams: list[str] = []
+    for t in active_teams:
+        squad = await get_team_squad(db, league.id, t.id)
+        if len(squad) < min_squad:
+            incomplete_teams.append(f"{t.team_name} ({len(squad)}/{min_squad})")
+            continue
+        rcounts: dict[str, int] = {}
+        for s in squad:
+            rcounts[s["primary_role"]] = rcounts.get(s["primary_role"], 0) + 1
+        unmet = []
+        for s_role in AUCTION_SET_ORDER:
+            p_role = SET_TO_PRIMARY_ROLE[s_role]
+            req = int(role_mins.get(p_role, 0))
+            if rcounts.get(p_role, 0) < req:
+                unmet.append(f"{p_role} {rcounts.get(p_role, 0)}/{req}")
+        if unmet:
+            incomplete_teams.append(f"{t.team_name} (missing {', '.join(unmet)})")
+
+    if incomplete_teams and not force:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail=(
+                "Cannot start season until all teams meet minimum squad and role minimums: "
+                + "; ".join(incomplete_teams)
+            ),
+        )
+    if incomplete_teams and force:
+        db.add(
+            LeagueAuditLog(
+                league_id=league.id,
+                actor_user_id=user.id,
+                action="SEASON_FORCE_START",
+                details={"incomplete_teams": incomplete_teams},
+            )
+        )
+
     pairings = generate_round_robin_pairings([t.id for t in active_teams])
 
     season = Season(league_id=league.id, status=SeasonStatus.ROUND_ROBIN)
@@ -174,7 +243,7 @@ async def start_season(db: AsyncSession, league_id: uuid.UUID, user: User) -> Se
     now = datetime.now(UTC)
     pitches = [PitchType.FLAT.value, PitchType.SEAMING.value, PitchType.TURNING.value]
     rng = random.Random(int(league.id.int & 0x7FFFFFFF))
-    lock_mins = int((league.rules or {}).get("lineup_lock_minutes", 10))
+    lock_mins = int(rules.get("lineup_lock_minutes", 30))
 
     for rnd, home_id, away_id in pairings:
         sched_at = now + timedelta(minutes=max(rnd * 2, lock_mins + rnd * 2))
@@ -255,6 +324,15 @@ def load_min_bowling_rating() -> int:
             data = yaml.safe_load(f) or {}
         return int((data.get("lineup_validation") or {}).get("min_bowling_rating", 35))
     return 35
+
+
+def load_walkover_points() -> int:
+    cfg_path = Path(__file__).resolve().parent.parent / "config" / "rating_formulas.yaml"
+    if cfg_path.exists():
+        with open(cfg_path, encoding="utf-8") as f:
+            data = yaml.safe_load(f) or {}
+        return int((data.get("lineup_validation") or {}).get("walkover_points", 2))
+    return 2
 
 
 def is_wicketkeeper_entry(entry: dict[str, Any]) -> bool:
@@ -378,68 +456,6 @@ def validate_lineup_payload(
     return list(playing_xi), resolved_bowlers, norm_plan
 
 
-def _auto_build_valid_xi(
-    squad: list[dict[str, Any]],
-    fmt: MatchFormat,
-    min_bowling_rating: int | None = None,
-) -> tuple[list[str], list[int], str, str, dict[str, Any]]:
-    """Build best valid XI by Overall rating respecting WK and format bowler minimums."""
-    min_bwl_rating = load_min_bowling_rating() if min_bowling_rating is None else min_bowling_rating
-    req_bowlers = 4 if fmt == MatchFormat.TEST else 5
-
-    eligible = [s for s in squad if not s.get("is_injured") and int(s.get("form", 50)) > 0]
-    if len(eligible) < 11:
-        eligible = list(squad)
-
-    by_ovr = sorted(eligible, key=lambda s: s["primary_overall"], reverse=True)
-    chosen: list[dict[str, Any]] = []
-    chosen_ids: set[str] = set()
-
-    # 1. Pick best WK
-    wks = [s for s in by_ovr if is_wicketkeeper_entry(s)]
-    if wks:
-        chosen.append(wks[0])
-        chosen_ids.add(wks[0]["player_id"])
-
-    # 2. Pick top bowling options up to req_bowlers
-    bowlers = [s for s in by_ovr if s["player_id"] not in chosen_ids and is_bowler_option_entry(s, min_bwl_rating)]
-    for b in bowlers[:req_bowlers]:
-        chosen.append(b)
-        chosen_ids.add(b["player_id"])
-
-    # 3. Fill remaining slots up to 11 by overall
-    for s in by_ovr:
-        if len(chosen) >= 11:
-            break
-        if s["player_id"] not in chosen_ids:
-            chosen.append(s)
-            chosen_ids.add(s["player_id"])
-
-    role_order = {"opener": 0, "wk": 1, "middle_order": 2, "all_rounder": 3, "spin": 4, "pace": 5}
-    chosen.sort(key=lambda s: (role_order.get(s["primary_role"], 9), -s["primary_overall"]))
-
-    xi_ids = [s["player_id"] for s in chosen]
-    bowler_indices = [
-        i for i, s in enumerate(chosen) if is_bowler_option_entry(s, min_bwl_rating)
-    ]
-    if len(bowler_indices) < req_bowlers:
-        for i in range(len(chosen) - 1, -1, -1):
-            if len(bowler_indices) >= req_bowlers:
-                break
-            if i not in bowler_indices:
-                bowler_indices.append(i)
-
-    cap_id = xi_ids[0]
-    vc_id = xi_ids[1]
-    b_pids = [xi_ids[i] for i in bowler_indices]
-    plan = {
-        "opening_bowlers": b_pids[:2],
-        "death_bowlers": b_pids[-2:] if len(b_pids) >= 2 else b_pids,
-        "over_assignments": {},
-    }
-    return xi_ids, bowler_indices, cap_id, vc_id, plan
-
-
 async def _get_last_lineup(
     db: AsyncSession, league_id: uuid.UUID, team_id: uuid.UUID, exclude_fixture_id: uuid.UUID | None = None
 ) -> Lineup | None:
@@ -479,7 +495,7 @@ def _is_fixture_locked(fixture: Fixture, lineups: list[Lineup]) -> bool:
     lock_at = _ensure_utc(fixture.lineup_lock_at)
     if lock_at is not None and datetime.now(UTC) >= lock_at:
         return True
-    if lineups and all(l.is_locked or l.status in ("LOCKED", "AUTO") for l in lineups) and len(lineups) >= 2:
+    if lineups and all(l.is_locked or l.status == "LOCKED" for l in lineups) and len(lineups) >= 2:
         return True
     return False
 
@@ -548,19 +564,13 @@ async def get_lineup_context(
     last_l = await _get_last_lineup(db, league_id, view_team.id, exclude_fixture_id=fixture.id)
     min_bwl_rating = load_min_bowling_rating()
 
-    best_xi, best_bwl, best_cap, best_vc, best_plan = _auto_build_valid_xi(
-        squad, league.format, min_bwl_rating
-    )
-    suggested_payload = {
-        "playing_xi": best_xi,
-        "bowler_indices": best_bwl,
-        "captain_id": best_cap,
-        "vice_captain_id": best_vc,
-        "bowling_plan": best_plan,
-        "status": "DRAFT",
-        "is_locked": False,
-        "is_saved": False,
-    }
+    reopened = str(view_team.id) in (fixture.reopened_team_ids or [])
+    lock_at = _ensure_utc(fixture.lineup_lock_at)
+    team_locked = locked
+    if reopened and fixture.status == FixtureStatus.SCHEDULED and (lock_at is None or datetime.now(UTC) < lock_at):
+        team_locked = False
+
+    last_lineup_payload: dict[str, Any] | None = None
     if last_l is not None:
         try:
             xi, bwl, plan = validate_lineup_payload(
@@ -573,18 +583,15 @@ async def get_lineup_context(
                 last_l.bowling_plan,
                 min_bowling_rating=min_bwl_rating,
             )
-            suggested_payload = {
+            last_lineup_payload = {
                 "playing_xi": xi,
                 "bowler_indices": bwl,
                 "captain_id": last_l.captain_id or xi[0],
                 "vice_captain_id": last_l.vice_captain_id or xi[1],
                 "bowling_plan": plan,
-                "status": "DRAFT",
-                "is_locked": False,
-                "is_saved": False,
             }
         except HTTPException:
-            pass
+            last_lineup_payload = None
 
     opponent_lineup_out: dict[str, Any] | None = None
     if locked:
@@ -615,17 +622,11 @@ async def get_lineup_context(
         if fixture.lineup_lock_at
         else None,
         "scheduled_at": _ensure_utc(fixture.scheduled_at).isoformat(),
-        "is_locked": locked,
+        "is_locked": team_locked,
+        "is_saved": existing is not None,
         "min_bowling_rating": min_bwl_rating,
-        "lineup": {**serialize_lineup(existing), "is_saved": True} if existing else suggested_payload,
-        "best_xi": {
-            "playing_xi": best_xi,
-            "bowler_indices": best_bwl,
-            "captain_id": best_cap,
-            "vice_captain_id": best_vc,
-            "bowling_plan": best_plan,
-        },
-        "last_lineup": serialize_lineup(last_l) if last_l else None,
+        "lineup": {**serialize_lineup(existing), "is_saved": True} if existing else None,
+        "last_lineup": last_lineup_payload,
         "opponent_lineup": opponent_lineup_out,
         "squad": squad_out,
     }
@@ -696,8 +697,9 @@ async def set_lineup(
     existing = await db.scalar(
         select(Lineup).where(Lineup.fixture_id == fixture_id, Lineup.team_id == team.id)
     )
+    reopened = str(team.id) in (fixture.reopened_team_ids or [])
     if existing is not None:
-        if existing.is_locked or existing.status in ("LOCKED", "AUTO"):
+        if (existing.is_locked or existing.status == "LOCKED") and not reopened:
             raise HTTPException(
                 status_code=status.HTTP_409_CONFLICT, detail="Lineup is locked."
             )
@@ -709,6 +711,7 @@ async def set_lineup(
         existing.vice_captain_id = resolved_vc
         existing.bowling_plan = norm_plan
         existing.status = "DRAFT"
+        existing.is_locked = False
         existing.updated_at = datetime.now(UTC)
         lineup = existing
     else:
@@ -727,6 +730,9 @@ async def set_lineup(
         )
         db.add(lineup)
 
+    if reopened and fixture.reopened_team_ids:
+        fixture.reopened_team_ids = [tid for tid in fixture.reopened_team_ids if tid != str(team.id)]
+
     await db.commit()
     await db.refresh(lineup)
     return lineup
@@ -734,8 +740,8 @@ async def set_lineup(
 
 async def lock_fixture_lineups(
     db: AsyncSession, fixture_id: uuid.UUID
-) -> tuple[Fixture, Lineup, Lineup, bool]:
-    """Lock both lineups for a fixture; auto-fill missing lineups with last valid or best XI."""
+) -> tuple[Fixture, Lineup | None, Lineup | None, bool]:
+    """Lock only user-saved lineups for a fixture. Never auto-fill missing lineups."""
     fixture = await db.scalar(
         select(Fixture)
         .where(Fixture.id == fixture_id)
@@ -744,76 +750,107 @@ async def lock_fixture_lineups(
     if fixture is None:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Fixture not found.")
 
-    league_id = fixture.season.league_id
-    league = await db.scalar(select(League).where(League.id == league_id))
-    fmt = league.format if league is not None else MatchFormat.T20
-    min_bwl_rating = load_min_bowling_rating()
-
-    teams = (
-        await db.scalars(select(LeagueTeam).where(LeagueTeam.league_id == league_id))
-    ).all()
-    team_map = {t.id: t for t in teams}
-
     newly_locked = False
-    locked_map: dict[uuid.UUID, Lineup] = {}
+    locked_map: dict[uuid.UUID, Lineup | None] = {
+        fixture.home_team_id: None,
+        fixture.away_team_id: None,
+    }
 
     for tid in (fixture.home_team_id, fixture.away_team_id):
         existing = next((l for l in fixture.lineups if l.team_id == tid), None)
-        if existing is not None and existing.is_locked and existing.status in ("LOCKED", "AUTO"):
+        if existing is None:
+            continue
+        if existing.is_locked and existing.status == "LOCKED":
             locked_map[tid] = existing
             continue
-
         newly_locked = True
-        if existing is not None:
-            existing.status = "LOCKED"
-            existing.is_locked = True
-            existing.updated_at = datetime.now(UTC)
-            locked_map[tid] = existing
-        else:
-            squad = await get_team_squad(db, league_id, tid)
-            last_l = await _get_last_lineup(db, league_id, tid, exclude_fixture_id=fixture.id)
-            used_last = False
-            if last_l is not None:
-                try:
-                    xi, bwl, plan = validate_lineup_payload(
-                        squad,
-                        fmt,
-                        last_l.player_ids,
-                        last_l.captain_id or last_l.player_ids[0],
-                        last_l.vice_captain_id or last_l.player_ids[1],
-                        last_l.bowler_indices,
-                        last_l.bowling_plan,
-                        min_bowling_rating=min_bwl_rating,
-                    )
-                    cap = last_l.captain_id or xi[0]
-                    vc = last_l.vice_captain_id or xi[1]
-                    used_last = True
-                except HTTPException:
-                    used_last = False
-            if not used_last:
-                xi, bwl, cap, vc, plan = _auto_build_valid_xi(squad, fmt, min_bwl_rating)
+        existing.status = "LOCKED"
+        existing.is_locked = True
+        existing.updated_at = datetime.now(UTC)
+        locked_map[tid] = existing
 
-            team_obj = team_map.get(tid)
-            auto_lineup = Lineup(
-                league_id=league_id,
-                fixture_id=fixture.id,
-                team_id=tid,
-                user_id=team_obj.user_id if team_obj else None,
-                player_ids=xi,
-                bowler_indices=bwl,
-                captain_id=cap,
-                vice_captain_id=vc,
-                bowling_plan=plan,
-                status="AUTO",
-                is_locked=True,
-            )
-            db.add(auto_lineup)
-            locked_map[tid] = auto_lineup
-
-    await db.commit()
-    for l in locked_map.values():
-        await db.refresh(l)
+    if newly_locked:
+        await db.commit()
+        for l in locked_map.values():
+            if l is not None:
+                await db.refresh(l)
     return fixture, locked_map[fixture.home_team_id], locked_map[fixture.away_team_id], newly_locked
+
+
+async def override_fixture_lineup_lock(
+    db: AsyncSession,
+    league_id: uuid.UUID,
+    fixture_id: uuid.UUID,
+    user: User,
+    *,
+    extend_minutes: int | None = None,
+    reopen_team_id: uuid.UUID | None = None,
+) -> Fixture:
+    """Commissioner-only override to extend lineup_lock_at or reopen a team's lineup before sim."""
+    league = await db.scalar(select(League).where(League.id == league_id))
+    if league is None:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="League not found.")
+    if league.commissioner_id != user.id:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Only the commissioner can override lineup locks.",
+        )
+
+    fixture = await db.scalar(
+        select(Fixture)
+        .where(Fixture.id == fixture_id)
+        .options(selectinload(Fixture.season), selectinload(Fixture.lineups))
+    )
+    if fixture is None or fixture.season.league_id != league_id:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Fixture not found.")
+    if fixture.status != FixtureStatus.SCHEDULED:
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail="Cannot override lock after the match has already been simulated.",
+        )
+
+    now = datetime.now(UTC)
+    details: dict[str, Any] = {"fixture_id": str(fixture.id)}
+
+    if extend_minutes is not None and extend_minutes > 0:
+        base_lock = _ensure_utc(fixture.lineup_lock_at) or now
+        new_lock = max(base_lock, now) + timedelta(minutes=extend_minutes)
+        fixture.lineup_lock_at = new_lock
+        sched = _ensure_utc(fixture.scheduled_at)
+        if sched is None or sched <= new_lock:
+            fixture.scheduled_at = new_lock + timedelta(minutes=5)
+        fixture.reminders_sent = [
+            t for t in (fixture.reminders_sent or []) if (new_lock - now).total_seconds() / 60.0 < t
+        ]
+        details["extend_minutes"] = extend_minutes
+        details["new_lineup_lock_at"] = new_lock.isoformat()
+
+    if reopen_team_id is not None:
+        if reopen_team_id not in (fixture.home_team_id, fixture.away_team_id):
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail="Team is not playing in this fixture.",
+            )
+        reopened = set(fixture.reopened_team_ids or [])
+        reopened.add(str(reopen_team_id))
+        fixture.reopened_team_ids = sorted(reopened)
+        existing = next((l for l in fixture.lineups if l.team_id == reopen_team_id), None)
+        if existing is not None:
+            existing.is_locked = False
+            existing.status = "DRAFT"
+        details["reopen_team_id"] = str(reopen_team_id)
+
+    db.add(
+        LeagueAuditLog(
+            league_id=league_id,
+            actor_user_id=user.id,
+            action="LINEUP_LOCK_OVERRIDE",
+            details=details,
+        )
+    )
+    await db.commit()
+    await db.refresh(fixture)
+    return fixture
 
 
 def _to_sim_player(entry: dict[str, Any]) -> SimPlayer:
@@ -859,13 +896,47 @@ async def simulate_fixture_and_advance(db: AsyncSession, fixture_id: uuid.UUID) 
     ).all()
     team_map = {t.id: t for t in teams}
 
-    async def _prepare_sim_team(team_id: uuid.UUID) -> SimTeam:
-        lineup = next((l for l in fixture.lineups if l.team_id == team_id), None)
-        if lineup is None or not lineup.is_locked or lineup.status not in ("LOCKED", "AUTO"):
-            raise HTTPException(
-                status_code=status.HTTP_409_CONFLICT,
-                detail="Both lineups must be locked (LOCKED or AUTO) before simulating.",
-            )
+    home_lineup = next(
+        (l for l in fixture.lineups if l.team_id == fixture.home_team_id and l.is_locked and l.status == "LOCKED"),
+        None,
+    )
+    away_lineup = next(
+        (l for l in fixture.lineups if l.team_id == fixture.away_team_id and l.is_locked and l.status == "LOCKED"),
+        None,
+    )
+
+    if home_lineup is None and away_lineup is None:
+        fixture.status = FixtureStatus.COMPLETED
+        fixture.winner_team_id = None
+        fixture.result_summary = "Match void (both teams missed lineup lock)"
+        fixture.scorecard = {"forfeit": False, "void": True, "innings": []}
+        await db.flush()
+        await _maybe_advance_playoffs(db, season, teams)
+        await db.commit()
+        await db.refresh(fixture)
+        return fixture
+
+    if home_lineup is None or away_lineup is None:
+        loser_id = fixture.home_team_id if home_lineup is None else fixture.away_team_id
+        winner_id = fixture.away_team_id if home_lineup is None else fixture.home_team_id
+        winner_name = team_map[winner_id].team_name if winner_id in team_map else "Opponent"
+        loser_name = team_map[loser_id].team_name if loser_id in team_map else "Team"
+        fixture.status = FixtureStatus.COMPLETED
+        fixture.winner_team_id = winner_id
+        fixture.result_summary = f"{winner_name} won by forfeit ({loser_name} missed lineup lock)"
+        fixture.scorecard = {
+            "forfeit": True,
+            "void": False,
+            "forfeiting_team_id": str(loser_id),
+            "innings": [],
+        }
+        await db.flush()
+        await _maybe_advance_playoffs(db, season, teams)
+        await db.commit()
+        await db.refresh(fixture)
+        return fixture
+
+    async def _prepare_sim_team(team_id: uuid.UUID, lineup: Lineup) -> SimTeam:
         squad = await get_team_squad(db, league_id, team_id)
         squad_by_id = {s["player_id"]: s for s in squad}
         p_ids = lineup.player_ids
@@ -879,8 +950,8 @@ async def simulate_fixture_and_advance(db: AsyncSession, fixture_id: uuid.UUID) 
             bowler_indices=b_idx,
         )
 
-    home_sim = await _prepare_sim_team(fixture.home_team_id)
-    away_sim = await _prepare_sim_team(fixture.away_team_id)
+    home_sim = await _prepare_sim_team(fixture.home_team_id, home_lineup)
+    away_sim = await _prepare_sim_team(fixture.away_team_id, away_lineup)
 
     league = await db.scalar(select(League).where(League.id == league_id))
     fmt = league.format if league is not None else MatchFormat.T20
@@ -963,7 +1034,7 @@ async def _maybe_advance_playoffs(
         top4 = [uuid.UUID(r["team_id"]) for r in standings[:4]]
         max_rnd = max((f.round_number for f in fixtures), default=0)
         season.status = SeasonStatus.PLAYOFFS
-        sched_semi = now + timedelta(minutes=12)
+        sched_semi = now + timedelta(minutes=35)
         db.add(
             Fixture(
                 season_id=season.id,
@@ -973,7 +1044,7 @@ async def _maybe_advance_playoffs(
                 away_team_id=top4[3],
                 pitch_type=rng.choice(pitches),
                 scheduled_at=sched_semi,
-                lineup_lock_at=sched_semi - timedelta(minutes=10),
+                lineup_lock_at=sched_semi - timedelta(minutes=30),
                 status=FixtureStatus.SCHEDULED,
                 seed=rng.randint(1, 2_000_000_000),
             )
@@ -987,7 +1058,7 @@ async def _maybe_advance_playoffs(
                 away_team_id=top4[2],
                 pitch_type=rng.choice(pitches),
                 scheduled_at=sched_semi,
-                lineup_lock_at=sched_semi - timedelta(minutes=10),
+                lineup_lock_at=sched_semi - timedelta(minutes=30),
                 status=FixtureStatus.SCHEDULED,
                 seed=rng.randint(1, 2_000_000_000),
             )
@@ -1000,7 +1071,7 @@ async def _maybe_advance_playoffs(
             w1 = semi1.winner_team_id or semi1.home_team_id
             w2 = semi2.winner_team_id or semi2.home_team_id
             max_rnd = max(f.round_number for f in fixtures)
-            sched_final = now + timedelta(minutes=12)
+            sched_final = now + timedelta(minutes=35)
             db.add(
                 Fixture(
                     season_id=season.id,
@@ -1010,7 +1081,7 @@ async def _maybe_advance_playoffs(
                     away_team_id=w2,
                     pitch_type=rng.choice(pitches),
                     scheduled_at=sched_final,
-                    lineup_lock_at=sched_final - timedelta(minutes=10),
+                    lineup_lock_at=sched_final - timedelta(minutes=30),
                     status=FixtureStatus.SCHEDULED,
                     seed=rng.randint(1, 2_000_000_000),
                 )

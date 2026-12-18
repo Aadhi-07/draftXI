@@ -351,9 +351,7 @@ export function DraftRoomPage({
             <div className="space-y-2 pb-3 border-b border-slate-800">
               <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
                 <span className="font-semibold text-amber-300">
-                  {auc.current_set?.in_unsold_round
-                    ? "Unsold Re-Auction Round"
-                    : `Set ${(auc.current_set?.set_index ?? 0) + 1} of ${auc.current_set?.total_sets ?? auc.set_order_list.length}: ${auc.current_set?.label ?? ""}`}
+                  {`Set ${(auc.current_set?.set_index ?? 0) + 1} of ${auc.current_set?.total_sets ?? auc.set_order_list.length}: ${auc.current_set?.label ?? ""}`}
                 </span>
                 {auc.current_set && auc.current_set.set_total > 0 && (
                   <span className="text-slate-400">
@@ -364,8 +362,8 @@ export function DraftRoomPage({
               <div className="grid grid-cols-3 sm:grid-cols-6 gap-1.5">
                 {auc.set_order_list.map((roleKey, idx) => {
                   const curIdx = auc.current_set?.set_index ?? 0;
-                  const isActive = !auc.current_set?.in_unsold_round && idx === curIdx;
-                  const isDone = auc.current_set?.in_unsold_round || idx < curIdx;
+                  const isActive = idx === curIdx;
+                  const isDone = idx < curIdx;
                   return (
                     <div
                       key={roleKey}
@@ -503,6 +501,54 @@ export function DraftRoomPage({
           )}
             </>
           )}
+        </div>
+      )}
+
+      {/* Post-auction FCFS Unsold Claim for under-minimum managers */}
+      {isAuction && auc?.phase === "COMPLETED" && auc.unsold_players && auc.unsold_players.length > 0 && (
+        <div className="bg-slate-900 border border-emerald-700/70 rounded-xl p-4 space-y-3">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 className="text-sm font-semibold text-white">
+                Unsold Players — Base Price Claim ({auc.unsold_players.length})
+              </h2>
+              <p className="text-xs text-slate-400">
+                First-come, first-served at base price ({auc.base_price ?? 2}) for managers below{" "}
+                {auc.min_squad ?? 15} players or with unmet role minimums.
+              </p>
+            </div>
+            {myTeam && !auc.can_claim_unsold?.[myTeam.id] && (
+              <span className="text-xs px-2.5 py-1 rounded bg-slate-800 text-slate-300">
+                Your squad meets minimums (or insufficient budget)
+              </span>
+            )}
+          </div>
+          <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-2 max-h-64 overflow-y-auto pr-1">
+            {auc.unsold_players.map((up) => {
+              const canClaim = Boolean(myTeam && auc.can_claim_unsold?.[myTeam.id]);
+              return (
+                <div
+                  key={up.player_id}
+                  className="bg-slate-950 border border-slate-800 rounded-lg p-2.5 flex items-center justify-between gap-2 text-xs"
+                >
+                  <div className="min-w-0">
+                    <div className="font-semibold text-white truncate">{up.name}</div>
+                    <div className="text-[11px] text-slate-400">
+                      {ROLE_LABELS[up.primary_role] ?? up.primary_role} &middot; OVR {up.primary_overall}
+                    </div>
+                  </div>
+                  <button
+                    type="button"
+                    disabled={!canClaim}
+                    onClick={() => send({ type: "claim_unsold", player_id: up.player_id })}
+                    className="px-2.5 py-1.5 rounded bg-emerald-600 hover:bg-emerald-500 disabled:bg-slate-800 disabled:text-slate-500 text-[11px] font-semibold shrink-0"
+                  >
+                    Claim ({auc.base_price ?? 2})
+                  </button>
+                </div>
+              );
+            })}
+          </div>
         </div>
       )}
 

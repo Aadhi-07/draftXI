@@ -274,24 +274,22 @@ async def test_invalid_lineups_rejected(lineup_env) -> None:
 
 
 @pytest.mark.asyncio
-async def test_saving_after_lock_returns_409_and_missing_auto_filled(lineup_env) -> None:
+async def test_saving_after_lock_returns_409_and_missing_not_auto_filled(lineup_env) -> None:
     lid = lineup_env["league_id"]
     fid = lineup_env["fixture_id"]
     tok1 = lineup_env["tok1"]
     valid_xi = [pid for pid, _ in lineup_env["p1"][:11]]
 
-    # Expire lineup_lock_at and run lock_fixture_lineups
+    # Expire lineup_lock_at and run lock_fixture_lineups -> must NOT auto-fill
     async with lineup_env["session_maker"]() as db:
         fx = await db.get(Fixture, fid)
         assert fx is not None
         fx.lineup_lock_at = datetime.now(UTC) - timedelta(seconds=5)
         await db.commit()
         _, home_l, away_l, newly_locked = await lock_fixture_lineups(db, fid)
-        assert newly_locked is True
-        assert home_l.status == "AUTO"
-        assert away_l.status == "AUTO"
-        assert len(home_l.player_ids) == 11
-        assert len(away_l.player_ids) == 11
+        assert newly_locked is False
+        assert home_l is None
+        assert away_l is None
 
     transport = ASGITransport(app=app)
     async with AsyncClient(transport=transport, base_url="http://test") as client:
@@ -309,13 +307,32 @@ async def test_saving_after_lock_returns_409_and_missing_auto_filled(lineup_env)
 
 
 @pytest.mark.asyncio
-async def test_sim_never_runs_with_unlocked_lineup(lineup_env) -> None:
+async def test_missing_lineup_forfeit_and_both_missing_void(lineup_env) -> None:
     lid = lineup_env["league_id"]
     fid = lineup_env["fixture_id"]
     tok1 = lineup_env["tok1"]
+    t1 = lineup_env["t1"]
     valid_xi = [pid for pid, _ in lineup_env["p1"][:11]]
 
-    # Save a DRAFT lineup for team 1 only
+    # Both missing at lock -> void match (0 points each)
+    async with lineup_env["session_maker"]() as db:
+        fx = await db.get(Fixture, fid)
+        assert fx is not None
+        fx.lineup_lock_at = datetime.now(UTC) - timedelta(seconds=5)
+        await db.commit()
+        await lock_fixture_lineups(db, fid)
+        done_fx = await simulate_fixture_and_advance(db, fid)
+        assert done_fx.winner_team_id is None
+        assert done_fx.scorecard and done_fx.scorecard.get("void") is True
+
+        # Reset fixture to SCHEDULED and test 1 saved lineup vs 1 missing -> forfeit win for t1
+        done_fx.status = FixtureStatus.SCHEDULED
+        done_fx.winner_team_id = None
+        done_fx.scorecard = None
+        done_fx.result_summary = None
+        done_fx.lineup_lock_at = datetime.now(UTC) + timedelta(minutes=10)
+        await db.commit()
+
     transport = ASGITransport(app=app)
     async with AsyncClient(transport=transport, base_url="http://test") as client:
         res = await client.put(
@@ -329,10 +346,55 @@ async def test_sim_never_runs_with_unlocked_lineup(lineup_env) -> None:
             },
         )
         assert res.status_code == 200
-        assert res.json()["status"] == "DRAFT"
 
-    # Attempting to simulate directly with unlocked/missing lineups must fail with 409
     async with lineup_env["session_maker"]() as db:
-        with pytest.raises(HTTPException) as exc:
-            await simulate_fixture_and_advance(db, fid)
-        assert exc.value.status_code == 409
+        fx = await db.get(Fixture, fid)
+        assert fx is not None
+        fx.lineup_lock_at = datetime.now(UTC) - timedelta(seconds=5)
+        await db.commit()
+        await lock_fixture_lineups(db, fid)
+        done_fx = await simulate_fixture_and_advance(db, fid)
+        assert done_fx.winner_team_id == t1
+        assert done_fx.scorecard and done_fx.scorecard.get("forfeit") is True
+
+
+@pytest.mark.asyncio
+async def test_commissioner_override_extends_lock_and_logs_audit(lineup_env) -> None:
+    lid = lineup_env["league_id"]
+    fid = lineup_env["fixture_id"]
+    tok1 = lineup_env["tok1"]
+    valid_xi = [pid for pid, _ in lineup_env["p1"][:11]]
+
+    async with lineup_env["session_maker"]() as db:
+        fx = await db.get(Fixture, fid)
+        assert fx is not None
+        fx.lineup_lock_at = datetime.now(UTC) - timedelta(seconds=10)
+        await db.commit()
+
+    transport = ASGITransport(app=app)
+    async with AsyncClient(transport=transport, base_url="http://test") as client:
+        ov = await client.post(
+            f"/api/leagues/{lid}/matches/{fid}/lineup-lock-override",
+            headers={"Authorization": f"Bearer {tok1}"},
+            json={"extend_minutes": 15},
+        )
+        assert ov.status_code == 200
+
+        res = await client.put(
+            f"/api/leagues/{lid}/matches/{fid}/lineup",
+            headers={"Authorization": f"Bearer {tok1}"},
+            json={
+                "playing_xi": valid_xi,
+                "captain_id": valid_xi[0],
+                "vice_captain_id": valid_xi[1],
+                "bowler_indices": [1, 2, 3, 4, 5],
+            },
+        )
+        assert res.status_code == 200
+
+        logs = await client.get(
+            f"/api/leagues/{lid}/audit-logs",
+            headers={"Authorization": f"Bearer {tok1}"},
+        )
+        assert logs.status_code == 200
+        assert any(l["action"] == "LINEUP_LOCK_OVERRIDE" for l in logs.json())

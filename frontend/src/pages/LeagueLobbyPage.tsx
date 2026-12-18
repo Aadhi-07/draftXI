@@ -28,6 +28,7 @@ export function LeagueLobbyPage({
   const [editFormat, setEditFormat] = useState<MatchFormat>("T20");
   const [editMaxTeams, setEditMaxTeams] = useState(8);
   const [editPurse, setEditPurse] = useState(150);
+  const [editLockMins, setEditLockMins] = useState(30);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
@@ -108,7 +109,8 @@ export function LeagueLobbyPage({
                 )}
               </>
             )}{" "}
-            &middot; {league.rules.pick_timer_seconds}s timer
+            &middot; {league.rules.pick_timer_seconds}s timer &middot; Lineup lock{" "}
+            {league.rules.lineup_lock_minutes ?? 30}m before sim
           </p>
         </div>
 
@@ -234,6 +236,17 @@ export function LeagueLobbyPage({
                 onChange={(e) => setEditPurse(Number(e.target.value))}
                 className="w-20 px-2.5 py-1.5 rounded bg-slate-950 border border-slate-800 text-slate-200"
               />
+              <div>
+                <label className="block text-slate-400 mb-1">Lineup Lock (min)</label>
+                <input
+                  type="number"
+                  min={1}
+                  max={240}
+                  value={editLockMins}
+                  onChange={(e) => setEditLockMins(Number(e.target.value))}
+                  className="w-20 px-2.5 py-1.5 rounded bg-slate-950 border border-slate-800 text-slate-200"
+                />
+              </div>
             </div>
           </div>
           <button
@@ -247,6 +260,7 @@ export function LeagueLobbyPage({
                     pick_timer_seconds: editTimer,
                     purse: editPurse,
                     auction_budget: editPurse,
+                    lineup_lock_minutes: editLockMins,
                   },
                 });
                 setLeagueLocal(updated);

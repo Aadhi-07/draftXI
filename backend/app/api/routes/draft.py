@@ -51,6 +51,31 @@ async def get_draft(
     return await draft_manager.serialize_state(db, league_id)
 
 
+@router.post("/api/leagues/{league_id}/draft/claim-unsold")
+async def claim_unsold_player_route(
+    league_id: uuid.UUID,
+    payload: dict[str, Any],
+    current_user: User = Depends(get_current_user),
+) -> dict[str, Any]:
+    pid_raw = payload.get("player_id")
+    if not pid_raw:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="player_id is required.",
+        )
+    try:
+        return await draft_manager.claim_unsold_player(
+            league_id=league_id,
+            user_id=current_user.id,
+            player_id=uuid.UUID(str(pid_raw)),
+        )
+    except (DraftRuleError, ValueError) as exc:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail=str(exc),
+        ) from exc
+
+
 @router.websocket("/ws/leagues/{league_id}")
 async def league_websocket(
     websocket: WebSocket,
@@ -171,6 +196,15 @@ async def _run_league_socket(
                     )
                 elif msg_type == "pass":
                     await draft_manager.pass_lot(league_id=league_id, user_id=user.id)
+                elif msg_type == "claim_unsold":
+                    pid_raw = data.get("player_id")
+                    if not pid_raw:
+                        raise DraftRuleError("player_id is required.")
+                    await draft_manager.claim_unsold_player(
+                        league_id=league_id,
+                        user_id=user.id,
+                        player_id=uuid.UUID(str(pid_raw)),
+                    )
                 elif msg_type in ("mark_done", "toggle_done"):
                     if msg_type == "toggle_done":
                         async with async_session_maker() as db:

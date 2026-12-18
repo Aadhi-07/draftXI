@@ -19,7 +19,6 @@ SET_LABELS: dict[str, str] = {
     "ALL_ROUNDER": "All-Rounders",
     "PACE": "Pace Bowlers",
     "SPIN": "Spin Bowlers",
-    "UNSOLD": "Unsold Re-Auction",
 }
 
 SET_TO_PRIMARY_ROLE: dict[str, str] = {
